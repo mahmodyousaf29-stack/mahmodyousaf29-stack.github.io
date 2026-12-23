@@ -251,13 +251,18 @@
         var bSrc = h.before ? heroSrc(h.before) : hv;
         var bPst = h.before ? (h.beforePoster ? ' poster="' + esc(h.beforePoster) + '"' : "") : pst;
         var bFlat = h.before ? "" : " cmp-flat";
+        /* no separate raw file? the before half is the same frame painted on a
+           canvas, so the phone downloads the clip once instead of twice */
+        var beforeLayer = h.before
+          ? '<video class="cmp-v' + bFlat + '" id="cmpBefore" src="' + esc(bSrc) + '"' + bPst +
+              ' muted loop playsinline preload="auto" disablepictureinpicture></video>'
+          : '<canvas class="cmp-v' + bFlat + '" id="cmpBefore"></canvas>';
         box.innerHTML =
           '<div class="cmp" id="cmp">' +
-            '<video class="cmp-v" id="cmpAfter" src="' + esc(hv) + '"' + pst +
+            '<video class="cmp-v" id="cmpAfter" src="' + esc(hv) + '"' + pst + ' crossorigin="anonymous"' +
               ' muted loop playsinline preload="auto" disablepictureinpicture></video>' +
             '<div class="cmp-cut" id="cmpCut">' +
-              '<video class="cmp-v' + bFlat + '" id="cmpBefore" src="' + esc(bSrc) + '"' + bPst +
-                ' muted loop playsinline preload="auto" disablepictureinpicture></video>' +
+              beforeLayer +
             '</div>' +
             '<span class="cmp-tag cmp-tag-l">' + esc(t("before")) + '</span>' +
             '<span class="cmp-tag cmp-tag-r">' + esc(t("after")) + '</span>' +
@@ -292,6 +297,12 @@
     var conn = navigator.connection || {};
     var calm = (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) || conn.saveData;
     var pct = 50;
+
+    /* one clip, two halves: play the video and mirror each frame onto the canvas */
+    if (before.tagName === "CANVAS") {
+      paintBefore(after, before);
+      var pl = after.play(); if (pl && pl.catch) pl.catch(function () {});
+    }
 
     function paint(p) {
       pct = Math.max(0, Math.min(100, p));
@@ -373,6 +384,25 @@
       } else sr.innerHTML = "";
     }
     drawGrid();
+  }
+
+  function paintBefore(v, cv) {
+    if (!v || !cv || !cv.getContext) return;
+    var w = 540, h = 960;
+    if (v.videoWidth && v.videoHeight) h = Math.round(w * v.videoHeight / v.videoWidth);
+    cv.width = w; cv.height = h;
+    var ctx = cv.getContext("2d");
+    ctx.filter = "saturate(.62) contrast(.9) brightness(1.055) hue-rotate(-8deg)";
+    function frame() {
+      if (!cv.isConnected) return;
+      if (v.readyState >= 2 && !v.paused) {
+        try { ctx.drawImage(v, 0, 0, w, h); } catch (e) {}
+        if (window.requestAnimationFrame) requestAnimationFrame(frame); else setTimeout(frame, 40);
+      } else {
+        setTimeout(frame, 220);
+      }
+    }
+    frame();
   }
 
   function toggleWorkLinks() {
