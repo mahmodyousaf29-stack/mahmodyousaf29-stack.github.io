@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050506">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة التحكم — محمود يوسف</title>
+<link rel="icon" type="image/png" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/site.css?v=28">
+<style>
+  .dash{padding:22px 0 120px}
+  .dash h1{font-size:clamp(24px,5.4vw,34px);margin:6px 0 6px;letter-spacing:-.4px}
+  .dash .sub{color:var(--mut);font-size:13px;line-height:1.9;margin:0 0 18px}
+  .stat{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:800;
+    padding:5px 11px;border-radius:999px;border:1px solid var(--line2);color:var(--mut)}
+  .stat.ok{color:#6ee7a8;border-color:rgba(110,231,168,.32);background:rgba(110,231,168,.07)}
+  details.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:16px;margin-bottom:12px;overflow:hidden}
+  details.panel>summary{cursor:pointer;list-style:none;padding:16px 18px;font-weight:900;font-size:14.5px;
+    display:flex;align-items:center;justify-content:space-between;gap:10px}
+  details.panel>summary::-webkit-details-marker{display:none}
+  details.panel>summary:after{content:"+";color:var(--gold);font-size:18px;font-weight:900}
+  details.panel[open]>summary:after{content:"–"}
+  details.panel[open]>summary{border-bottom:1px solid var(--line)}
+  .body{padding:16px 18px 18px}
+  .fld{display:grid;gap:6px;margin-bottom:12px}
+  .fld label{font-size:11.5px;color:var(--mut);font-weight:800}
+  .fld input,.fld textarea,.fld select{background:#08080b;border:1px solid var(--line2);color:var(--txt);
+    border-radius:11px;padding:11px 12px;font-family:inherit;font-size:13.5px;width:100%}
+  .fld textarea{min-height:74px;resize:vertical;line-height:1.7}
+  .fld input:focus,.fld textarea:focus,.fld select:focus{outline:none;border-color:rgba(212,175,55,.55)}
+  .mini{font-size:11px;color:var(--mut);line-height:1.7;margin:-4px 0 10px}
+  .item{border:1px solid var(--line);border-radius:13px;padding:12px;margin-bottom:10px;background:#0a0a0d}
+  .item .hd{display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  .item .hd b{font-size:13px;flex:1 1 120px;min-width:0;line-height:1.5}
+  .item .hd .btn.xs{padding:6px 9px;font-size:11px}
+  .item .hd img{width:34px;height:34px;border-radius:8px;object-fit:cover;border:1px solid var(--line2)}
+  .btn.xs{padding:7px 11px;font-size:11.5px;border-radius:9px}
+  .btn.danger{background:rgba(252,165,165,.1);border:1px solid rgba(252,165,165,.3);color:#fca5a5}
+  .btn.gold{background:linear-gradient(165deg,#f3dc9a,#d4af37 45%,#9c7522);color:#1a1206;
+    box-shadow:0 10px 28px rgba(212,175,55,.22)}
+  .btn.ghost{background:rgba(255,255,255,.05);border:1px solid var(--line2);color:#e8ebf0}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .savebar{position:fixed;inset-inline:0;bottom:0;z-index:80;background:rgba(5,5,6,.92);
+    backdrop-filter:blur(14px);border-top:1px solid rgba(212,175,55,.22);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+  .savebar .wrap{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:0}
+  .savebar .msg{font-size:11.5px;color:var(--mut);line-height:1.6}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--mut);display:inline-block}
+  .dot.dirty{background:var(--gold);box-shadow:0 0 10px rgba(212,175,55,.8)}
+  .thumbrow{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+  .thumbrow img{width:52px;height:52px;border-radius:10px;object-fit:cover;border:1px solid var(--line2)}
+  .thumbrow .ph{width:52px;height:52px;border-radius:10px;border:1px dashed var(--line2)}
+  a.inline{color:var(--gold-l);text-decoration:none;font-weight:800}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img id="brandLogo" src="assets/logo-mark.png" alt=""><span>لوحة التحكم</span></a>
+    <nav class="nav"><a href="index.html" target="_blank" rel="noopener">الموقع</a></nav>
+  </div>
+</header>
+
+<div class="dash">
+  <div class="wrap">
+    <h1>لوحة التحكم</h1>
+    <p class="sub">كل حاجة في الموقع بتتعدل من هنا وتظهر للعملاء لوحدها. الصفحة دي لك لوحدك.</p>
+
+    <div id="connect" class="panel" style="padding:16px 18px;margin-bottom:12px">
+      <div id="tokOff">
+        <div class="fld"><label>توكن جيت هب — محدود على الريبو ده بس</label>
+          <input id="tok" placeholder="github_pat_..." autocomplete="off" spellcheck="false" dir="ltr"></div>
+        <div class="toolbar">
+          <a class="btn ghost xs" href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">افتح صفحة التوكن المحدود</a>
+          <button class="btn gold xs" id="saveTok" type="button">حفظ واختبار</button>
+        </div>
+        <ol class="mini" style="margin-top:12px;padding-inline-start:18px">
+          <li>في الصفحة اللي هتفتح: دوس <b>Generate new token</b>.</li>
+          <li><b>Token name</b>: portfolio · <b>Expiration</b>: 90 days.</li>
+          <li><b>Repository access</b> → <b>Only select repositories</b> → اختار <b>mahmodyousaf29-stack.github.io</b>.</li>
+          <li><b>Repository permissions</b> → <b>Contents</b> → <b>Read and write</b> (سيب الباقي زي ما هو).</li>
+          <li><b>Generate token</b> → انسخ الكود اللي بيبدأ بـ <code>github_pat_</code> → الصقه فوق.</li>
+        </ol>
+        <p class="mini" style="margin-top:8px">متستخدمش توكن classic بتاع الحساب كله — ده بيدّي صلاحية على كل الريبوهات.</p>
+        <p class="mini">التوكن بيتحفظ على الجهاز ده بس، فمش هتحتاج تلصقه تاني كل مرة. وبيتشال في أي وقت من زرار «امسح التوكن من الجهاز».</p>
+        <div class="msg" id="tokStat" style="font-size:11.5px;color:var(--mut)"></div>
+      </div>
+      <div id="tokOn" style="display:none">
+        <span class="stat ok" id="tokWho">متصل</span>
+        <div class="toolbar"><button class="btn ghost xs" id="resetTok" type="button">خروج / امسح التوكن من الجهاز</button></div>
+        <p class="mini" style="margin-top:10px">التوكن محفوظ على الجهاز ده — مش هتحتاج تلصقه تاني. لو الجهاز مش بتاعك، دوس «امسح التوكن من الجهاز».</p>
+      </div>
+    </div>
+
+    <div id="panels" style="display:none"></div>
+  </div>
+</div>
+
+<div class="savebar" id="savebar" style="display:none">
+  <div class="wrap">
+    <div class="msg"><span class="dot" id="dot"></span> <span id="saveMsg">كل حاجة محفوظة</span></div>
+    <button class="btn gold" id="save" type="button">حفظ ونشر</button>
+  </div>
+</div>
+
+<script src="assets/dash.js?v=29"></script>
+</body>
+</html>
