@@ -335,7 +335,7 @@ html[dir="ltr"] body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Robo
   touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 26px 70px rgba(0,0,0,.55)}
 .cmp-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .cmp-cut{position:absolute;inset:0;will-change:clip-path}
-.cmp-flat{filter:saturate(.2) contrast(.8) brightness(1.09) sepia(.14) blur(.7px)}
+.cmp-flat{filter:saturate(.62) contrast(.9) brightness(1.055) hue-rotate(-8deg)}
 .cmp-line{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;
   background:linear-gradient(180deg,rgba(243,220,154,.9),#d4af37,rgba(243,220,154,.9));
   box-shadow:0 0 16px rgba(212,175,55,.55);pointer-events:none}
