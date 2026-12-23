@@ -345,7 +345,7 @@
       waBtn.href = wa(body);
       waBtn.style.display = "inline-flex";
       waBtn.textContent = "ابعت الفيديو على واتساب";
-      try { waBtn.scrollIntoView({ block: "center" }); } catch (e) {}
+      try { waBtn.scrollIntoView({ block: "center", inline: "nearest" }); } catch (e) {}
     }
 
     inp.addEventListener("change", function () {
