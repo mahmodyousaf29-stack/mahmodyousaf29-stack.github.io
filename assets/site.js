@@ -7,7 +7,7 @@
       kicker: "متاح لمشاريع جديدة",
       title: "مونتاج يخلّي\nالفيديو يوقف السكرول",
       text: "مونتير فيديو — ريلز وإعلانات وموشن جرافيك. شغل جاهز للنشر، سريع الإيقاع، وبصوت وصورة نضيفين.",
-      video: "hero.mp4", poster: "reel1.jpg",
+      video: "", poster: "", image: "assets/hero-brand.png",
       cta1: { label: "شوف الشغل", href: "#work" },
       cta2: { label: "عني أكتر", href: "about.html" }
     },
@@ -15,8 +15,8 @@
     work: {
       title: "الشغل", sub: "اختار تصنيف وشوف القطع. دوس على أي كارت يتفرج.",
       categories: [{ key: "ريل", label: "ريلز" }, { key: "إعلان", label: "إعلانات" }, { key: "موشن", label: "موشن" }],
-      showreel: { label: "تحميل الشوريل", file: "reel1.mp4" },
-      items: [{ id: "khatwa-oman", title: "ريل — الدراسة في عُمان", client: "", tag: "ريل", src: "reel1.mp4", poster: "reel1.jpg", duration: "0:45" }]
+      showreel: { label: "تحميل الشوريل", file: "" },
+      items: []
     },
     services: {
       title: "بعمل إيه",
