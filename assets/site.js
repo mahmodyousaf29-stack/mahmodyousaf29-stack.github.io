@@ -92,12 +92,20 @@
     var t = $("heroTitle");
     if (t && h.title) t.innerHTML = esc(h.title).replace(/\n/g, "<br>");
     setText("heroText", h.text);
-    var v = $("heroVideo");
-    if (v) {
-      if (h.video) { if (v.getAttribute("src") !== h.video) v.src = h.video; }
-      if (h.poster) v.poster = h.poster;
+    var box = $("heroMedia");
+    if (box) {
+      if (h.video) {
+        box.innerHTML = '<div class="frame"><video id="heroVideo" src="' + esc(h.video) + '"' +
+          (h.poster ? ' poster="' + esc(h.poster) + '"' : "") +
+          ' autoplay muted loop playsinline preload="auto"></video><div class="glow"></div></div>';
+      } else {
+        var img = h.image || pick(C, "brand.logo", "assets/logo-mark.png");
+        box.innerHTML = '<div class="plate"><img class="' + (h.image ? "hero-img" : "") + '" src="' + esc(img) + '" alt="">' +
+          '<div class="pl-rule"></div><div class="pl-cap">' + esc(pick(C, "brand.tagline", "") || "ريلز · إعلانات · موشن") + '</div></div>';
+      }
     }
     var c1 = $("heroCta1"), c2 = $("heroCta2");
+    if (c1) c1.style.display = (C.work && (C.work.items || []).length) ? "" : "none";
     if (c1 && h.cta1) { c1.textContent = h.cta1.label; c1.href = h.cta1.href || "#work"; }
     if (c2 && h.cta2) { c2.textContent = h.cta2.label; c2.href = h.cta2.href || "about.html"; }
     var st = $("strip");
@@ -117,6 +125,7 @@
     var cats = Array.isArray(w.categories) ? w.categories : [];
     var f = $("filters");
     if (f) {
+      f.style.display = works.length ? "" : "none";
       f.innerHTML = '<button data-f="all" class="on">الكل</button>' +
         cats.map(function (x) { return '<button data-f="' + esc(x.key) + '">' + esc(x.label) + "</button>"; }).join("");
       f.onclick = function (e) {
@@ -138,9 +147,20 @@
     drawGrid();
   }
 
+  function toggleWorkLinks() {
+    Array.prototype.forEach.call(document.querySelectorAll('a[href$="#work"]'), function (a) {
+      a.style.display = works.length ? "" : "none";
+      var prev = a.previousElementSibling;
+      if (prev && prev.classList.contains("fsep")) prev.style.display = works.length ? "" : "none";
+    });
+  }
+
   function drawGrid() {
     var grid = $("grid");
-    if (!grid) return;
+    if (!grid) { toggleWorkLinks(); return; }
+    var sec = grid.closest ? grid.closest("section") : null;
+    if (sec) sec.style.display = works.length ? "" : "none";
+    toggleWorkLinks();
     var list = works.filter(function (w) { return current === "all" || w.tag === current; });
     grid.innerHTML = "";
     grid.classList.toggle("one", list.length === 1);
@@ -157,7 +177,8 @@
       el.setAttribute("role", "button");
       el.setAttribute("tabindex", "0");
       el.innerHTML =
-        '<div class="thumb"><img loading="lazy" src="' + esc(w.poster || "reel1.jpg") + '" alt="' + esc(w.title) + '">' +
+        '<div class="thumb' + (w.poster ? "" : " ph") + '">' +
+        (w.poster ? '<img loading="lazy" src="' + esc(w.poster) + '" alt="' + esc(w.title) + '">' : "") +
         '<div class="play"><i></i></div>' +
         (w.tag ? '<div class="tagpill">' + esc(w.tag) + "</div>" : "") +
         (w.duration ? '<div class="dur">' + esc(w.duration) + "</div>" : "") +

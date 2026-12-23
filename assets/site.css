@@ -75,6 +75,24 @@ h1{font-size:clamp(38px,7.4vw,66px);line-height:1.05;margin:0 0 16px;font-weight
   h1{letter-spacing:-.6px}
 }
 
+
+/* ---------- brand plate (hero, no video) ---------- */
+.plate{position:relative;aspect-ratio:9/16;max-width:330px;margin-inline:auto;border-radius:26px;
+  border:1px solid rgba(212,175,55,.26);overflow:hidden;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:20px;padding:26px;
+  background:
+    radial-gradient(58% 38% at 50% 40%,rgba(212,175,55,.17),rgba(212,175,55,0) 72%),
+    linear-gradient(180deg,#0e0e13,#07070a 62%,#0b0b10);
+  box-shadow:0 34px 90px rgba(0,0,0,.72),inset 0 0 0 1px rgba(255,255,255,.03)}
+.plate:before{content:"";position:absolute;inset:13px;border:1px solid rgba(212,175,55,.15);
+  border-radius:18px;pointer-events:none}
+.plate:after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.014) 0 1px,transparent 1px 3px)}
+.plate img{width:60%;max-width:196px;filter:drop-shadow(0 20px 44px rgba(212,175,55,.26))}
+.plate img.hero-img{width:92%;max-width:300px;filter:drop-shadow(0 24px 60px rgba(212,175,55,.22))}
+.pl-rule{width:46px;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.9),transparent)}
+.pl-cap{font-size:11.5px;font-weight:800;letter-spacing:2.4px;color:#d8c08a;text-align:center;line-height:1.9}
+
 /* ---------- strip ---------- */
 .strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:26px;
   padding:13px 0;background:rgba(255,255,255,.012)}
@@ -203,3 +221,8 @@ footer a:hover{color:var(--gold-l)}
   background:linear-gradient(180deg,var(--panel2),var(--panel))}
 .facts b{display:block;font-size:12px;margin-bottom:6px;font-weight:800;letter-spacing:.3px;color:var(--gold)}
 .facts span{font-size:14px;color:#e6e9ef;line-height:1.8}
+
+/* thumb without a poster */
+.thumb.ph{background:radial-gradient(60% 60% at 50% 45%,rgba(212,175,55,.16),rgba(212,175,55,0) 72%),linear-gradient(160deg,#101016,#08080b)}
+.thumb.ph:before{content:"";position:absolute;inset:0;background:url(assets/logo-mark.png) center/38% no-repeat;opacity:.85}
+.fsep{font-style:normal;margin:0 5px;opacity:.55}
