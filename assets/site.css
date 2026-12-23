@@ -428,3 +428,76 @@ html[dir="ltr"] body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Robo
 .contact .chip-btn{min-height:50px;font-size:13px}
 .contact .two{grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:520px){ .contact .two{grid-template-columns:1fr} }
+
+/* ---------- platform picker: icon tiles ---------- */
+.contact .chips-plat{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(min-width:720px){ .contact .chips-plat{grid-template-columns:repeat(6,minmax(0,1fr))} }
+.contact .plat-tile{position:relative;flex-direction:column;gap:9px;min-height:92px;
+  padding:15px 6px 12px;border-radius:14px;overflow:hidden}
+.contact .plat-tile .pt-ic{display:block;width:27px;height:27px;color:#c6ccd5;
+  transition:color .18s ease,transform .22s cubic-bezier(.22,.7,.24,1)}
+.contact .plat-tile .pt-ic svg{width:100%;height:100%;display:block}
+.contact .plat-tile .pt-l{font-size:11px;font-weight:800;line-height:1.25;letter-spacing:.1px;
+  color:inherit;max-width:100%;overflow-wrap:anywhere}
+.contact .plat-tile .pt-k{position:absolute;top:6px;inset-inline-end:6px;width:16px;height:16px;
+  border-radius:50%;display:grid;place-items:center;font-size:9.5px;font-weight:900;line-height:1;
+  background:#1a1206;color:#f6e3a8;opacity:0;transform:scale(.55);
+  transition:opacity .18s ease,transform .2s cubic-bezier(.22,.7,.24,1)}
+.contact .plat-tile:hover .pt-ic{color:#f2f4f7;transform:translateY(-1px)}
+.contact .plat-tile.on{background:linear-gradient(165deg,#f6e3a8,#d4af37 58%,#b48c26);
+  border-color:transparent;color:#1a1206;box-shadow:0 12px 26px rgba(212,175,55,.24)}
+.contact .plat-tile.on:before{content:none}
+.contact .plat-tile.on .pt-ic{color:#1a1206;transform:scale(.94)}
+.contact .plat-tile.on .pt-k{opacity:1;transform:scale(1)}
+.contact .plat-tile:focus-visible{outline:2px solid rgba(212,175,55,.6);outline-offset:2px}
+[dir="rtl"] .contact .plat-tile .pt-l{letter-spacing:0}
+
+/* ---------- the note above the send button: hero-headline weight ---------- */
+.contact .bf-note{margin:2px 0 18px;font-size:clamp(34px,7.4vw,52px);line-height:1.12;
+  font-weight:900;letter-spacing:-.8px;text-wrap:balance;
+  background:linear-gradient(180deg,#fff,#f4e4b6 52%,#d4af37);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+[dir="rtl"] .contact .bf-note{letter-spacing:0;line-height:1.2}
+.contact .bf-note:empty{display:none}
+@media(max-width:420px){ .contact .bf-note{font-size:clamp(31px,9.2vw,36px)} }
+
+/* ---------- how I work: numerals, sequence and travel ---------- */
+#process #railDot{position:absolute;inset-inline-start:50%;width:8px;height:8px;margin-inline-start:-4px;
+  border-radius:50%;transform:translateY(-50%);opacity:0;
+  background:linear-gradient(180deg,#fff,#f2d98c 45%,#d4af37);
+  box-shadow:0 0 0 3px rgba(5,5,6,.92),0 0 18px rgba(212,175,55,.8);
+  transition:top .18s linear,opacity .3s ease}
+#process .step:before{content:attr(data-n);position:absolute;inset-inline-end:0;top:-16px;
+  font-size:42px;font-weight:900;letter-spacing:-2px;line-height:1;pointer-events:none;
+  color:rgba(212,175,55,.05);-webkit-text-stroke:1px rgba(212,175,55,.12);
+  transition:color .6s ease,-webkit-text-stroke-color .6s ease}
+#process .step.lit:before{color:rgba(212,175,55,.07);-webkit-text-stroke-color:rgba(212,175,55,.24)}
+#process .step-n i{font-style:normal;display:block;transform:scale(.82);opacity:.55;
+  transition:transform .5s cubic-bezier(.22,.7,.24,1),opacity .4s ease}
+#process .step.lit .step-n i{transform:scale(1);opacity:1}
+#process .step-n:before{content:"";position:absolute;inset:-5px;border-radius:50%;
+  border:1px solid rgba(212,175,55,.6);opacity:0;transform:scale(.68);
+  transition:opacity .45s ease,transform .6s cubic-bezier(.22,.7,.24,1)}
+#process .step.lit .step-n:before{opacity:.65;transform:scale(1)}
+#process .step-b{position:relative}
+#process .step-b:before{content:"";position:absolute;inset-inline-start:-27px;top:15px;width:0;height:1px;
+  background:linear-gradient(90deg,rgba(212,175,55,.85),rgba(212,175,55,0));
+  transition:width .55s cubic-bezier(.22,.7,.24,1)}
+#process .step.lit .step-b:before{width:18px}
+[dir="rtl"] #process .step-b:before{background:linear-gradient(270deg,rgba(212,175,55,.85),rgba(212,175,55,0))}
+
+@media(prefers-reduced-motion:reduce){
+  #process .step-n i,#process .step-n:before,#process .step-b:before,#process .step:before,#process #railDot,
+  .contact .plat-tile .pt-ic,.contact .plat-tile .pt-k{transition:none !important}
+  #process .step-n i{transform:none;opacity:1}
+  #process .step-n:before{opacity:.6;transform:none}
+  #process .step-b:before{width:18px}
+}
+
+/* numerals stay as a wide-screen accent only; on a phone the circle carries it */
+@media(max-width:859px){ #process .step:before{display:none} }
+#process .step-b:before{inset-inline-start:-14px;width:0;top:16px}
+#process .step.lit .step-b:before{width:9px}
+
+/* the rail carries the connection; no extra tick */
+#process .step-b:before{display:none}

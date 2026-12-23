@@ -553,9 +553,11 @@
       fld("brief.title", "عنوان البريف") + fld("brief.sub", "الوصف تحت العنوان") +
       strList("brief.types", "أنواع الفيديو (اختيارات)") +
       strList("brief.platforms", "المنصات (اختيارات)") +
+      '<p class="mini" style="font-size:11px;color:#8f96a1;margin:-2px 0 10px">الأيقونة بتتحدد من اسم المنصة لوحدها: انستجرام، فيسبوك، تيك توك، سناب شات، يوتيوب، لينكد إن.</p>' +
       fld("brief.deliveryLabel", "سؤال التسليم") +
       strList("brief.deliveryOptions", "اختيارات التسليم") +
       fld("brief.deliveryCustom", "نص الخيار الحر تحت الاختيارات") +
+      fld("brief.note", "الملحوظة الكبيرة فوق الزرار", { type: "area", rows: 2 }) +
       fld("brief.send", "نص زرار الإرسال"));
 
     html += panel("pContact", "التواصل",

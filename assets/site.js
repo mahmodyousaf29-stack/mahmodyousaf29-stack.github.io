@@ -47,7 +47,8 @@
       bfType: "نوع الفيديو", bfLength: "المدة", bfPlatform: "المنصة", bfDeadline: "الموعد النهائي",
       bfDatePh: "يوم/شهر/سنة", bfDateBad: "الموعد لازم يكون بالشكل يوم/شهر/سنة، مثلاً 30/12/2026.",
       bfDelivery: "متى تحتاج التسليم؟", bfDeliveryCustom: "أو اكتب بنفسك",
-      bfSend: "ابعت البريف على واتساب", bfFallback: "افتح واتساب وابعت البريف",
+      bfSend: "ابعت البريف", bfFallback: "افتح واتساب وابعت البريف",
+      bfNote: "ملحوظة: أنا مبستخدمش موسيقى.",
       bfNeedName: "اكتب اسمك الأول، واختار نوع الفيديو.", bfSumEmpty: "لسه مفيش اختيارات — اختار نوع الفيديو والمنصة.",
       bfLengthPh: "مثلاً 0:30", bfBudgetPh: "مثلاً ٣٠٠٠ جنيه"
     },
@@ -81,7 +82,8 @@
       bfType: "Type of video", bfLength: "Length", bfPlatform: "Platform", bfDeadline: "Deadline",
       bfDatePh: "dd/mm/yyyy", bfDateBad: "Use dd/mm/yyyy, for example 30/12/2026.",
       bfDelivery: "When do you need it?", bfDeliveryCustom: "or type your own",
-      bfSend: "Send the brief on WhatsApp", bfFallback: "Open WhatsApp and send the brief",
+      bfSend: "Send the brief", bfFallback: "Open WhatsApp and send the brief",
+      bfNote: "Note: I don't use music.",
       bfNeedName: "Add your name first, and pick a video type.", bfSumEmpty: "Nothing picked yet — choose a video type and a platform.",
       bfLengthPh: "e.g. 0:30", bfBudgetPh: "e.g. 3000 EGP"
     }
@@ -529,9 +531,10 @@
     var steps = Array.isArray(pr.steps) ? pr.steps : [];
     if (sec) sec.style.display = steps.length ? "" : "none";
     if (!steps.length) return;
-    box.innerHTML = '<div class="rail" aria-hidden="true"><i id="railFill"></i></div>' +
+    box.innerHTML = '<div class="rail" aria-hidden="true"><i id="railFill"></i><i id="railDot"></i></div>' +
       steps.map(function (st, i) {
-        return '<article class="step"><span class="step-n">' + ("0" + (i + 1)).slice(-2) + '</span>' +
+        var n = ("0" + (i + 1)).slice(-2);
+        return '<article class="step" data-n="' + n + '"><span class="step-n"><i>' + n + '</i></span>' +
           '<div class="step-b"><b>' + esc(tv(st, "t")) + '</b><p>' + esc(tv(st, "d")) + '</p></div></article>';
       }).join("");
     var meta = $("stepsMeta");
@@ -555,10 +558,15 @@
       var vh = window.innerHeight || 0;
       var r = b2.getBoundingClientRect();
       var seen = Math.min(Math.max(vh * 0.78 - r.top, 0), r.height);
-      fill.style.height = (r.height ? Math.round((seen / r.height) * 100) : 0) + "%";
+      var pct = r.height ? Math.round((seen / r.height) * 100) : 0;
+      fill.style.height = pct + "%";
+      var dot = $("railDot");
+      if (dot) { dot.style.top = pct + "%"; dot.style.opacity = pct > 1 && pct < 99 ? "1" : "0"; }
       Array.prototype.forEach.call(b2.querySelectorAll(".step"), function (st) {
         var sr = st.getBoundingClientRect();
-        st.classList.toggle("seen", sr.top < vh * 0.86);
+        var on = sr.top < vh * 0.86;
+        st.classList.toggle("seen", on);
+        if (on) st.classList.add("lit");
       });
     }
     upd();
@@ -567,6 +575,41 @@
       window.addEventListener("scroll", upd, { passive: true });
       window.addEventListener("resize", upd);
     }
+  }
+
+  /* ---------- platform marks (inline, monochrome, no external requests) ---------- */
+  function platNorm(v) {
+    var x = String(v == null ? "" : v).toLowerCase();
+    x = x.replace(/[\u064B-\u0652\u0640\u0670]/g, "");
+    x = x.replace(/[\u0623\u0625\u0622\u0627]/g, "\u0627").replace(/\u0649/g, "\u064A").replace(/\u0629/g, "\u0647");
+    return x.replace(/[\s\-_.]+/g, "");
+  }
+  var PLAT_KEYS = [
+    ["instagram", ["instagram", "insta", "ig", "انستجرام", "انستقرام", "انستغرام"]],
+    ["facebook", ["facebook", "fb", "فيسبوك", "فيس بوك"]],
+    ["tiktok", ["tiktok", "tik tok", "تيك توك", "تيكتوك"]],
+    ["snapchat", ["snapchat", "snap", "سناب شات", "سناب"]],
+    ["youtube", ["youtube", "yt", "يوتيوب", "يوتيوب"]],
+    ["linkedin", ["linkedin", "لينكد ان", "لينكدان", "لينكدان"]]
+  ];
+  var PLAT_SVG = {
+    instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.1" cy="6.9" r="1.05" fill="currentColor" stroke="none"/></svg>',
+    facebook: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0-1.6 19.87v-6.98H7.9V12h2.5V9.83c0-2.48 1.48-3.85 3.74-3.85 1.08 0 2.22.19 2.22.19v2.44h-1.25c-1.23 0-1.61.76-1.61 1.55V12h2.74l-.44 2.89h-2.3v6.98A10 10 0 0 0 12 2z"/></svg>',
+    tiktok: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.55 2.8c.35 1.72 1.4 3.02 3.05 3.52.55.18 1.15.27 1.8.27v2.86c-1.2 0-2.33-.2-3.42-.7-.5-.22-.98-.49-1.44-.8v6.55c0 3.4-2.62 5.9-5.95 5.9-2.92 0-5.29-2.3-5.29-5.24 0-3.02 2.55-5.42 5.6-5.1.29.03.57.07.85.14v3.02c-.28-.1-.57-.16-.86-.16-1.38 0-2.45 1.06-2.45 2.4 0 1.36 1.06 2.42 2.4 2.42 1.6 0 2.6-1.14 2.6-2.92V2.8h3.11z"/></svg>',
+    snapchat: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.7c2.62 0 4.2 1.9 4.28 4.4.05.92 0 1.83-.05 2.44.3.1.66-.2.98-.42.5-.34 1.14-.1 1.24.5.1.52-.32.92-.82 1.14-.4.18-.88.3-1.2.6.5 1.42 1.42 2.6 2.72 3.32.42.23.9.35 1.4.44.42.08.62.4.52.8-.1.5-.7.72-1.22.88-.4.12-.68.22-.78.6-.1.48-.32.8-.9.8-.42 0-.88-.1-1.3-.1-.6 0-1 .12-1.4.5-.6.6-1.2 1.1-2.1 1.1-.68 0-1.2-.2-1.88-.48-.6-.24-1.08-.32-1.68-.32s-1.08.08-1.68.32c-.68.28-1.2.48-1.88.48-.9 0-1.5-.5-2.1-1.1-.4-.38-.8-.5-1.4-.5-.42 0-.88.1-1.3.1-.58 0-.8-.32-.9-.8-.1-.38-.38-.48-.78-.6-.52-.16-1.12-.38-1.22-.88-.1-.4.1-.72.52-.8.5-.09.98-.21 1.4-.44 1.3-.72 2.22-1.9 2.72-3.32-.32-.3-.8-.42-1.2-.6-.5-.22-.92-.62-.82-1.14.1-.6.74-.84 1.24-.5.32.22.68.52.98.42-.05-.61-.1-1.52-.05-2.44C7.8 4.6 9.38 2.7 12 2.7z"/></svg>',
+    youtube: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2c-.22-.9-.9-1.6-1.8-1.82C18.2 5 12 5 12 5s-6.2 0-7.8.38c-.9.22-1.58.92-1.8 1.82C2 8.8 2 12 2 12s0 3.2.4 4.8c.22.9.9 1.6 1.8 1.82C5.8 19 12 19 12 19s6.2 0 7.8-.38c.9-.22 1.58-.92 1.8-1.82.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10.1 15.3V8.7L15.6 12l-5.5 3.3z"/></svg>',
+    linkedin: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.4 3H3.6c-.33 0-.6.27-.6.6v16.8c0 .33.27.6.6.6h16.8c.33 0 .6-.27.6-.6V3.6c0-.33-.27-.6-.6-.6zM8.34 18.34H5.67V9.75h2.67v8.59zM7 8.58a1.55 1.55 0 1 1 0-3.1 1.55 1.55 0 0 1 0 3.1zm11.34 9.76h-2.66v-4.5c0-1.08-.02-2.46-1.5-2.46-1.5 0-1.73 1.17-1.73 2.38v4.58H9.8V9.75h2.55v1.17h.04c.36-.67 1.22-1.38 2.52-1.38 2.7 0 3.2 1.77 3.2 4.07v4.73z"/></svg>',
+    generic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4c2.6 2.6 2.6 14.6 0 17.2M12 3.4c-2.6 2.6-2.6 14.6 0 17.2"/></svg>'
+  };
+  function platIcon(label) {
+    var n = platNorm(label);
+    for (var i = 0; i < PLAT_KEYS.length; i++) {
+      var keys = PLAT_KEYS[i][1];
+      for (var j = 0; j < keys.length; j++) {
+        if (n.indexOf(platNorm(keys[j])) >= 0) return PLAT_SVG[PLAT_KEYS[i][0]];
+      }
+    }
+    return PLAT_SVG.generic;
   }
 
   /* ---------- brief ---------- */
@@ -621,8 +664,22 @@
       }).join("");
     }
     chips(tBox, types, "type");
-    chips(pBox, plats, "platform");
+    if (pBox) {
+      pBox.className = "chips chips-plat";
+      pBox.innerHTML = plats.map(function (x, i) {
+        var on = brief.platform === i;
+        return '<button type="button" class="chip-btn plat-tile' + (on ? " on" : "") + '" data-group="platform" data-i="' + i +
+          '" aria-pressed="' + (on ? "true" : "false") + '">' +
+          '<span class="pt-ic" aria-hidden="true">' + platIcon(x) + "</span>" +
+          '<span class="pt-l">' + esc(x) + "</span>" +
+          '<span class="pt-k" aria-hidden="true">✓</span></button>';
+      }).join("");
+    }
     chips(dBox, briefList("delivery"), "delivery");
+    var noteEl = $("bfNote");
+    if (noteEl) { var nt = tv(bf, "note") || t("bfNote"); noteEl.textContent = nt; noteEl.style.display = nt ? "" : "none"; }
+    var sndEl = $("bfSend"), snd = tv(bf, "send");
+    if (sndEl && snd) sndEl.textContent = snd;
     var custEl = $("f-deliv-custom");
     if (custEl) custEl.placeholder = t("bfDeliveryCustom");
     var dlEl = $("f-deadline");
