@@ -4,8 +4,9 @@
   var REPO = "mahmodyousaf29-stack.github.io";
   var BRANCH = "main";
   var API = "https://api.github.com/repos/" + OWNER + "/" + REPO;
-  var KEY = "portfolio_pat_s";        /* session only — dies with the tab */
-  var LEGACY_KEY = "portfolio_pat";   /* old persistent key, purged on load */
+  var KEY = "portfolio_pat_dev";      /* saved on this device so he pastes the token once */
+  var SESSION_KEY = "portfolio_pat_s";/* old session-only key, purged on load */
+  var LEGACY_KEY = "portfolio_pat";   /* old classic-token key, purged on load */
   var MAX_VIDEO = 60 * 1048576, MAX_IMG = 8 * 1048576;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -13,16 +14,20 @@
 
   /* ---------- token ---------- */
   function getToken() {
-    try { return sessionStorage.getItem(KEY) || ""; } catch (e) { return ""; }
+    try { return localStorage.getItem(KEY) || ""; } catch (e) { return ""; }
   }
   function setToken(t) {
     try {
-      if (t) sessionStorage.setItem(KEY, t); else sessionStorage.removeItem(KEY);
+      if (t) localStorage.setItem(KEY, t); else localStorage.removeItem(KEY);
+      sessionStorage.removeItem(SESSION_KEY);
       localStorage.removeItem(LEGACY_KEY);
     } catch (e) {}
   }
   function purgeLegacy() {
-    try { localStorage.removeItem(LEGACY_KEY); } catch (e) {}
+    try {
+      sessionStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(LEGACY_KEY);
+    } catch (e) {}
   }
 
   function gh(path, tok) {
@@ -450,6 +455,7 @@
   $("resetTok").addEventListener("click", function () {
     setToken("");
     try { sessionStorage.clear(); } catch (e) {}
+    try { localStorage.removeItem(KEY); } catch (e) {}
     $("tokOff").style.display = "block";
     $("tokOn").style.display = "none";
     $("panels").style.display = "none";
