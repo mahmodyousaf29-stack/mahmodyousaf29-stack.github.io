@@ -55,7 +55,7 @@
         "client": "",
         "tag": "reels",
         "src": "https://res.cloudinary.com/lqownd03/video/upload/v1798040488/portfolio-work/maoqnzlhilmzjuisqzrg.mp4",
-        "poster": "",
+        "poster": "assets/poster-hisreel.jpg",
         "duration": "0:31"
       }
     ]
