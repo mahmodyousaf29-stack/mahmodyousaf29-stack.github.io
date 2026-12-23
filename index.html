@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="assets/logo-64.png">
 <link rel="apple-touch-icon" href="assets/logo-180.png">
 <script>document.documentElement.className+=" js-motion";</script>
-<link rel="stylesheet" href="assets/site.css?v=7">
+<link rel="stylesheet" href="assets/site.css?v=8">
 </head>
 <body>
 
@@ -111,6 +111,25 @@
           <p class="hint" id="formNote"></p>
         </form>
       </div>
+      <div class="box sendvid">
+        <h3>عندك فيديو جاهز؟ ابعته هنا</h3>
+        <p class="mini">اختار الفيديو من موبايلك، وبيروح لك على طول — من غير تسجيل ولا إيميل.</p>
+        <div class="field">
+          <label for="up-name">اسمك</label>
+          <input id="up-name" placeholder="اكتب اسمك" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="up-file">الفيديو</label>
+          <input id="up-file" type="file" accept="video/*">
+        </div>
+        <div class="field">
+          <label for="up-note">ملاحظة (اختياري)</label>
+          <input id="up-note" placeholder="نوع الشغل، المدة، أي تفاصيل">
+        </div>
+        <button class="btn p" id="up-btn" type="button">ارفع الفيديو</button>
+        <div class="upbar" id="up-bar-wrap"><div class="upbar-in" id="up-bar"></div></div>
+        <p class="hint" id="up-msg"></p>
+      </div>
     </div>
   </div>
 </section>
@@ -128,6 +147,6 @@
   <div class="cap" id="cap"></div>
 </div></div>
 
-<script src="assets/site.js?v=7"></script>
+<script src="assets/site.js?v=8"></script>
 </body>
 </html>

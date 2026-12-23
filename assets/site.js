@@ -281,6 +281,56 @@
     });
   }
 
+  /* ---------- client video upload (unsigned, upload-only) ---------- */
+  var CLD = { cloud: "lqownd03", preset: "client_videos", tag: "client-upload", max: 100 * 1048576 };
+
+  function initUpload() {
+    var btn = $("up-btn"), inp = $("up-file"), bar = $("up-bar"), wrap = $("up-bar-wrap"), msg = $("up-msg");
+    if (!btn || !inp) return;
+    btn.addEventListener("click", function () {
+      var f = inp.files && inp.files[0];
+      if (!f) { msg.textContent = "اختار الفيديو الأول."; return; }
+      if (!/^video\//.test(f.type)) { msg.textContent = "الملف لازم يكون فيديو."; return; }
+      if (f.size > CLD.max) { msg.textContent = "الفيديو كبير أوي (" + (f.size / 1048576).toFixed(0) + " ميجا). أقصى حجم 100 ميجا."; return; }
+      var name = ($("up-name").value || "").trim();
+      var note = ($("up-note").value || "").trim();
+      var fd = new FormData();
+      fd.append("file", f);
+      fd.append("upload_preset", CLD.preset);
+      fd.append("tags", CLD.tag);
+      if (name || note) fd.append("context", "name=" + (name || "-") + "|note=" + (note || "-"));
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", "https://api.cloudinary.com/v1_1/" + CLD.cloud + "/video/upload");
+      btn.disabled = true;
+      wrap.classList.add("on");
+      msg.textContent = "بيرفع…";
+      xhr.upload.onprogress = function (e) {
+        if (!e.lengthComputable) return;
+        var p = Math.round(e.loaded / e.total * 100);
+        bar.style.width = p + "%";
+        msg.textContent = "بيرفع… " + p + "%";
+      };
+      xhr.onload = function () {
+        btn.disabled = false;
+        var ok = xhr.status >= 200 && xhr.status < 300;
+        if (ok) {
+          bar.style.width = "100%";
+          msg.textContent = "وصل ✓ شكراً " + (name || "") + " — هشوف الفيديو وأرد عليك.";
+          inp.value = ""; $("up-note").value = "";
+        } else {
+          msg.textContent = "الرفع ما كملش (" + xhr.status + "). جرب تاني، ولو فضل كده كلّمني على واتساب.";
+        }
+        setTimeout(function () { wrap.classList.remove("on"); bar.style.width = "0"; }, ok ? 4000 : 1500);
+      };
+      xhr.onerror = function () {
+        btn.disabled = false;
+        wrap.classList.remove("on");
+        msg.textContent = "الشبكة قطعت. جرب تاني أو ابعت على واتساب.";
+      };
+      xhr.send(fd);
+    });
+  }
+
   /* ---------- motion ---------- */
   function initMotion() {
     var root = document.documentElement;
@@ -327,6 +377,7 @@
   }
   renderAll();
   initMotion();
+  initUpload();
   fetch("content.json?t=" + Date.now(), { cache: "no-store" })
     .then(function (r) { if (!r.ok) throw new Error("x"); return r.json(); })
     .then(function (data) { if (data && typeof data === "object") { C = data; renderAll(); initMotion(); } })

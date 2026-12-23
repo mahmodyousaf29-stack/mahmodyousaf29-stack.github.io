@@ -266,3 +266,15 @@ footer a:hover{color:var(--gold-l)}
 .wgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
 .wgrid.one{grid-template-columns:1fr;max-width:300px}
 @media(min-width:820px){ .wgrid{grid-template-columns:repeat(3,1fr);gap:16px} }
+
+/* ---------- client video upload ---------- */
+.sendvid{margin-top:16px}
+.sendvid h3{font-size:16px;font-weight:800;margin:0 0 6px}
+.sendvid .mini{font-size:12.5px;color:var(--mut);margin:0 0 12px;line-height:1.7}
+.sendvid input[type=file]{width:100%;font-size:13px;color:#cfd6e2;background:rgba(255,255,255,.03);
+  border:1px dashed rgba(212,175,55,.35);border-radius:12px;padding:14px 12px}
+.sendvid input[type=file]::file-selector-button{background:rgba(212,175,55,.14);color:#e8d9a8;border:0;
+  border-radius:8px;padding:8px 12px;font:inherit;font-weight:700;margin-inline-end:10px}
+.upbar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin-top:12px;overflow:hidden;display:none}
+.upbar.on{display:block}
+.upbar-in{height:100%;width:0;background:linear-gradient(90deg,#d4af37,#f3e0a0);transition:width .25s ease}
