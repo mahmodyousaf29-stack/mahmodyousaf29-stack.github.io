@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,31 +9,32 @@
 <link rel="icon" type="image/png" href="assets/logo-64.png">
 <link rel="apple-touch-icon" href="assets/logo-180.png">
 <script>document.documentElement.className+=" js-motion";</script>
-<link rel="stylesheet" href="assets/site.css?v=8">
+<link rel="stylesheet" href="assets/site.css?v=13">
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="index.html"><img id="brandLogo" src="assets/logo-mark.png" alt=""><span id="brandName">محمود يوسف</span></a>
+    <a class="brand" href="index.html"><img id="brandLogo" src="assets/logo-mark.png" alt=""><span id="brandName">Mahmoud Yousaf</span></a>
+    <button class="lang" id="langBtn" type="button" aria-label="Switch language">عربي</button>
     <nav class="nav">
-      <a href="index.html#work">الشغل</a>
-      <a href="about.html">عني</a>
-      <a href="index.html#contact">تواصل</a>
-      <a class="cta" id="waTop" href="#" target="_blank" rel="noopener">كلّمني واتساب</a>
+      <a href="index.html#work" data-i18n="navWork">Work</a>
+      <a href="about.html" data-i18n="navAbout">About</a>
+      <a href="index.html#contact" data-i18n="navContact">Contact</a>
+      <a class="cta" id="waTop" href="#" target="_blank" rel="noopener" data-i18n="navWa">WhatsApp me</a>
     </nav>
   </div>
 </header>
 
 <div class="about-hero">
   <div class="wrap prose">
-    <span class="kicker">عني</span>
+    <span class="kicker" data-i18n="aboutKicker">About</span>
     <h1 id="abTitle">محمود يوسف</h1>
     <div id="abParas"></div>
     <div class="facts" id="abFacts"></div>
     <div class="row" style="margin-top:26px">
-      <a class="btn p" href="index.html#work">شوف الشغل</a>
-      <a class="btn s" href="index.html#contact">اتكلم معايا</a>
+      <a class="btn p" href="index.html#work" data-i18n="ctaWork">See the work</a>
+      <a class="btn s" href="index.html#contact" data-i18n="ctaTalk">Talk to me</a>
     </div>
   </div>
 </div>
@@ -48,10 +49,10 @@
 <footer>
   <div class="wrap">
     <span>© <span id="yr"></span> <span id="footName">محمود يوسف</span> — <span id="footTag">مونتير فيديو</span></span>
-    <span><a href="index.html">الرئيسية</a><i class="fsep">·</i><a href="index.html#work">الشغل</a></span>
+    <span><a href="index.html" data-i18n="home">Home</a><i class="fsep">·</i><a href="index.html#work" data-i18n="navWork">Work</a></span>
   </div>
 </footer>
 
-<script src="assets/site.js?v=8"></script>
+<script src="assets/site.js?v=14"></script>
 </body>
 </html>

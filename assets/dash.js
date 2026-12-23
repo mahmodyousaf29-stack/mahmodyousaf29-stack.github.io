@@ -509,15 +509,23 @@
       strList("clients.items", "أسماء العملاء", "مثلاً: اسم العميل", true));
 
     var parasHTML = (C.about.paras || []).map(function (p, i) {
-      return '<div style="display:flex;gap:6px;margin-bottom:6px">' +
-        '<textarea data-path="about.paras.' + i + '" rows="3" style="flex:1">' + esc(p) + "</textarea>" +
-        '<button class="btn danger xs" type="button" data-act="delpara" data-i="' + i + '">✕</button></div>';
+      var pe = (C.about.parasEn || [])[i] || "";
+      return '<div style="margin-bottom:10px">' +
+        '<div style="display:flex;gap:6px;margin-bottom:4px">' +
+        '<textarea data-path="about.paras.' + i + '" rows="3" dir="rtl" placeholder="عربي" style="flex:1">' + esc(p) + "</textarea>" +
+        '<button class="btn danger xs" type="button" data-act="delpara" data-i="' + i + '">✕</button></div>' +
+        '<textarea data-path="about.parasEn.' + i + '" rows="3" dir="ltr" placeholder="English" style="flex:1;width:100%">' + esc(pe) + "</textarea></div>";
     }).join("");
     var factsHTML = (C.about.facts || []).map(function (f, i) {
-      return '<div style="display:grid;grid-template-columns:1fr 1.6fr 32px;gap:6px;margin-bottom:6px">' +
-        '<input data-path="about.facts.' + i + '.k" value="' + esc(f.k) + '" placeholder="العنوان">' +
-        '<input data-path="about.facts.' + i + '.v" value="' + esc(f.v) + '" placeholder="التفاصيل">' +
-        '<button class="btn danger xs" type="button" data-act="delfact" data-i="' + i + '">✕</button></div>';
+      return '<div style="margin-bottom:10px">' +
+        '<div style="display:grid;grid-template-columns:1fr 1.6fr 32px;gap:6px;margin-bottom:4px">' +
+        '<input data-path="about.facts.' + i + '.k" value="' + esc(f.k) + '" placeholder="العنوان" dir="rtl">' +
+        '<input data-path="about.facts.' + i + '.v" value="' + esc(f.v) + '" placeholder="التفاصيل" dir="rtl">' +
+        '<button class="btn danger xs" type="button" data-act="delfact" data-i="' + i + '">✕</button></div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1.6fr 32px;gap:6px">' +
+        '<input data-path="about.facts.' + i + '.kEn" value="' + esc(f.kEn || "") + '" placeholder="Title" dir="ltr">' +
+        '<input data-path="about.facts.' + i + '.vEn" value="' + esc(f.vEn || "") + '" placeholder="Details" dir="ltr">' +
+        '<span></span></div></div>';
     }).join("");
     html += panel("pAbout", "صفحة عني",
       fld("about.title", "العنوان") +
@@ -645,9 +653,9 @@
 
     if (act === "addsvc") { C.services.items.push({ title: "خدمة جديدة", text: "" }); markDirty(true); renderAll(); return; }
     if (act === "delsvc") { C.services.items.splice(i, 1); markDirty(true); renderAll(); return; }
-    if (act === "addpara") { C.about.paras.push(""); markDirty(true); renderAll(); return; }
+    if (act === "addpara") { C.about.paras.push(""); C.about.parasEn = C.about.parasEn || []; C.about.parasEn.push(""); markDirty(true); renderAll(); return; }
     if (act === "delpara") { C.about.paras.splice(i, 1); markDirty(true); renderAll(); return; }
-    if (act === "addfact") { C.about.facts.push({ k: "", v: "" }); markDirty(true); renderAll(); return; }
+    if (act === "addfact") { C.about.facts.push({ k: "", v: "", kEn: "", vEn: "" }); markDirty(true); renderAll(); return; }
     if (act === "delfact") { C.about.facts.splice(i, 1); markDirty(true); renderAll(); return; }
   });
 

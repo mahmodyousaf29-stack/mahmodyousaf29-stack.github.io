@@ -140,7 +140,7 @@ section{padding:56px 0;scroll-margin-top:74px}
   transition:transform .2s}
 .card:hover .play i{transform:scale(1.08)}
 .play i:after{content:"";width:0;height:0;border-left:14px solid #0a0a0c;
-  border-top:9px solid transparent;border-bottom:9px solid transparent;margin-right:-4px}
+  border-top:9px solid transparent;border-bottom:9px solid transparent;margin-inline-start:-4px}
 .tagpill{position:absolute;top:9px;inset-inline-end:9px;background:rgba(5,5,6,.74);color:var(--gold-l);
   font-size:10.5px;padding:4px 9px;border-radius:20px;backdrop-filter:blur(6px);font-weight:800;
   border:1px solid rgba(212,175,55,.35)}
@@ -294,7 +294,7 @@ footer a:hover{color:var(--gold-l)}
 
 /* ---------- work section tiles ---------- */
 .wtiles{display:grid;gap:12px}
-.wtile{display:flex;align-items:center;gap:12px;width:100%;text-align:right;cursor:pointer;
+.wtile{display:flex;align-items:center;gap:12px;width:100%;text-align:start;cursor:pointer;
   padding:18px 18px;border-radius:16px;border:1px solid rgba(212,175,55,.26);
   background:linear-gradient(160deg,rgba(212,175,55,.09),rgba(255,255,255,.015));
   color:#e9edf4;font:inherit;transition:transform .22s ease,box-shadow .28s ease,border-color .2s ease}
@@ -309,3 +309,22 @@ footer a:hover{color:var(--gold-l)}
   padding:6px 0;margin:0 0 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .wtitle{font-size:16px;font-weight:800;color:#e9edf4;margin:0 0 12px}
 @media(min-width:820px){ .wtiles{grid-template-columns:repeat(3,1fr)} }
+
+/* ---------- language switch ---------- */
+.lang{background:none;border:1px solid rgba(212,175,55,.34);color:#e8d9a8;font:inherit;font-size:12.5px;
+  font-weight:800;padding:6px 12px;border-radius:9px;cursor:pointer;letter-spacing:.3px;margin-inline-start:12px;
+  white-space:nowrap}
+.lang:hover{border-color:rgba(212,175,55,.7);color:#fff}
+@media(max-width:640px){ .lang{margin-inline-start:0;margin-inline-end:6px} }
+html[dir="ltr"] body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+
+/* ---------- tighter header on phones (two languages, two extra controls) ---------- */
+@media(max-width:640px){
+  .top .wrap{height:auto;min-height:62px;padding-block:9px;gap:8px}
+  .brand{font-size:13px;gap:8px}
+  .brand img{width:32px;height:32px}
+  .brand span{max-width:92px;line-height:1.15}
+  .nav{gap:8px}
+  .nav .cta{font-size:11.5px;padding:8px 11px;white-space:nowrap}
+  .lang{font-size:11px;padding:6px 9px;margin-inline-start:4px}
+}
