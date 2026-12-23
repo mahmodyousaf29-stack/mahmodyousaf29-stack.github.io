@@ -124,6 +124,7 @@
     var lb = $("langBtn");
     if (lb) { lb.textContent = isEn() ? "عربي" : "English"; lb.setAttribute("aria-label", isEn() ? "التبديل للعربية" : "Switch to English"); }
     var waT = $("waTop"); if (waT) waT.textContent = t("navWa");
+    var waB = $("waBig"); if (waB) waB.textContent = t("navWa");
   }
 
   function setLang(l) {
@@ -390,9 +391,9 @@
 
     after.addEventListener("playing", function () {
       box.classList.add("is-live");
-      /* the still frame was only ever a placeholder: once real frames run,
-         drop it so a pause can never bring the poster back */
-      if (after.getAttribute("poster")) after.removeAttribute("poster");
+      /* the poster stays on purpose: the browser hides it by itself once a real
+         frame is decoded, and on a slow phone it covers that gap with the still
+         frame instead of a black box */
       if (isVid(before) && before.paused) startReel();
     });
     after.addEventListener("loadeddata", startReel);
@@ -820,7 +821,9 @@
     var sndEl = $("bfSend"), snd = tv(bf, "send");
     if (sndEl && snd) sndEl.textContent = snd;
     var custEl = $("f-deliv-custom");
-    if (custEl) custEl.placeholder = t("bfDeliveryCustom");
+    if (custEl) custEl.placeholder = tv(bf, "deliveryCustom") || t("bfDeliveryCustom");
+    var dlLab = $("bfDelivLabel");
+    if (dlLab) dlLab.textContent = tv(bf, "deliveryLabel") || t("bfDelivery");
     var dlEl = $("f-deadline");
     if (dlEl) { dlEl.placeholder = t("bfDatePh"); dlEl.setAttribute("inputmode", "numeric"); }
     var lenEl = $("f-length"), bdEl = $("f-budget");
@@ -853,8 +856,11 @@
     var e = box.querySelector(".ferr");
     if (!e) { e = document.createElement("p"); e.className = "ferr"; box.appendChild(e); }
     e.textContent = msg;
-    var top = e.getBoundingClientRect().top + (window.pageYOffset || 0) - 92;
-    window.scrollTo({ top: top, behavior: "smooth" });
+    /* scroll the field itself under the sticky header, not the message below it */
+    var hdr = document.querySelector("header.top");
+    var off = (hdr ? hdr.getBoundingClientRect().height : 63) + 28;
+    var top = box.getBoundingClientRect().top + (window.pageYOffset || 0) - off;
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
   }
   function clearErrors() {
     Array.prototype.forEach.call(document.querySelectorAll(".ferr"), function (e) { e.textContent = ""; });
@@ -1136,12 +1142,11 @@
   }
   var langBtn = $("langBtn");
   if (langBtn) langBtn.addEventListener("click", function () { setLang(isEn() ? "ar" : "en"); });
-  renderAll();
-  initMotion();
-  initUpload();
-  initMats();
+  /* render once, with the real content in hand: painting the built-in defaults
+     first made every visit download the big hero image and then throw it away */
   fetch("content.json?t=" + Date.now(), { cache: "no-store" })
     .then(function (r) { if (!r.ok) throw new Error("x"); return r.json(); })
-    .then(function (data) { if (data && typeof data === "object") { C = data; renderAll(); initMotion(); } })
-    .catch(function () {});
+    .then(function (data) { if (data && typeof data === "object") C = data; })
+    .catch(function () {})
+    .then(function () { renderAll(); initMotion(); initUpload(); initMats(); });
 })();

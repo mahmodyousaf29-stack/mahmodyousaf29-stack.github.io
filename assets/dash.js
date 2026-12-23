@@ -436,6 +436,18 @@
 
   function renderAll() {
     if (!C) return;
+    /* keep his place: saving re-renders, and rebuilding the panels must not
+       collapse them, throw away the caret or jump the page */
+    var openIds = {};
+    Array.prototype.forEach.call(document.querySelectorAll("details.panel"), function (d) {
+      var ob = d.querySelector(".body");
+      if (d.open && ob) openIds[ob.id] = true;
+    });
+    var ae = document.activeElement;
+    var focusPath = ae && ae.getAttribute ? ae.getAttribute("data-path") : null;
+    var selA = null, selB = null;
+    if (focusPath) { try { selA = ae.selectionStart; selB = ae.selectionEnd; } catch (e) {} }
+    var keepY = window.pageYOffset || 0;
     var cats = (C.work && C.work.categories) || [];
     var items = (C.work && C.work.items) || [];
 
@@ -571,13 +583,24 @@
       fld("contact.title", "العنوان") + fld("contact.text", "النص", { type: "area", rows: 2 }) +
       fld("contact.whatsapp", "رقم الواتساب (بكود الدولة بدون +)", { dir: "ltr", noEn: true }) +
       fld("contact.waMessage", "الرسالة الجاهزة اللي بتفتح في واتساب", { type: "area", rows: 2 }) +
-      strList("contact.formTypes", "أنواع الشغل في الفورم", "مثلاً: ريل / ستوري") +
       fld("contact.formNote", "الملاحظة تحت الفورم", { type: "area", rows: 2 }));
 
     $("panels").innerHTML = html;
     $("panels").style.display = "block";
     $("savebar").style.display = "block";
     var bl = $("brandLogo"); if (bl && C.brand && C.brand.logo) bl.src = C.brand.logo;
+    Array.prototype.forEach.call(document.querySelectorAll("details.panel"), function (d) {
+      var ob = d.querySelector(".body");
+      if (ob && openIds[ob.id]) d.open = true;
+    });
+    if (focusPath) {
+      var fe = document.querySelector('[data-path="' + focusPath + '"]');
+      if (fe && fe.focus) {
+        fe.focus();
+        try { if (selA != null && fe.setSelectionRange) fe.setSelectionRange(selA, selB); } catch (e) {}
+      }
+    }
+    if (keepY) window.scrollTo(0, keepY);
   }
 
   /* ---------- events ---------- */
@@ -687,7 +710,7 @@
     if (act === "addsvc") { C.services.items.push({ title: "خدمة جديدة", text: "" }); markDirty(true); renderAll(); return; }
     if (act === "delsvc") { C.services.items.splice(i, 1); markDirty(true); renderAll(); return; }
     if (act === "addpara") { C.about.paras.push(""); C.about.parasEn = C.about.parasEn || []; C.about.parasEn.push(""); markDirty(true); renderAll(); return; }
-    if (act === "delpara") { C.about.paras.splice(i, 1); markDirty(true); renderAll(); return; }
+    if (act === "delpara") { C.about.paras.splice(i, 1); if (Array.isArray(C.about.parasEn)) C.about.parasEn.splice(i, 1); markDirty(true); renderAll(); return; }
     if (act === "addfact") { C.about.facts.push({ k: "", v: "", kEn: "", vEn: "" }); markDirty(true); renderAll(); return; }
     if (act === "delfact") { C.about.facts.splice(i, 1); markDirty(true); renderAll(); return; }
   });
@@ -758,7 +781,13 @@
     }).catch(function (err) {
       if (silent) note("الفيديو اترفع، بس الحفظ على الموقع ما كملش — دوس حفظ ونشر. (" + err.message + ")");
       else note("الحفظ وقف: " + err.message);
-      if (/401/.test(err.message)) { setToken(""); location.reload(); }
+      if (/401/.test(err.message)) {
+        setToken("");
+        $("tokOff").style.display = "block";
+        $("tokOn").style.display = "none";
+        var st2 = $("tokStat");
+        if (st2) st2.textContent = "التوكن وقف. تعديلاتك لسه على الصفحة — الصق توكن جديد فوق ودوس «حفظ واختبار»، وهنحفظ اللي عملته.";
+      }
       return false;
     }).then(function (ok) {
       busy = false; btn.disabled = false;
@@ -767,7 +796,7 @@
     });
   }
 
-  $("save").addEventListener("click", save);
+  $("save").addEventListener("click", function () { save(false); });
 
   $("saveTok").addEventListener("click", function () {
     var t = ($("tok").value || "").trim();
@@ -777,6 +806,14 @@
       setToken(t);
       $("tok").value = "";
       $("tokStat").textContent = "";
+      if (dirty && C) {          /* edits made before the token stopped are kept and saved */
+        $("tokOff").style.display = "none";
+        $("tokOn").style.display = "block";
+        $("tokWho").textContent = "متصل كـ @" + u.login;
+        $("panels").style.display = "block";
+        $("savebar").style.display = "block";
+        return save(false);
+      }
       boot(true);
     }).catch(function (e) { $("tokStat").textContent = e.message; });
   });
@@ -807,8 +844,10 @@
       renderAll();
       if (justConnected) note("جاهز — عدّل أي حاجة ودوس حفظ ونشر");
     }).catch(function (e) {
-      if (justConnected) alert(e.message);
-      else { setToken(""); }
+      if (justConnected) { alert(e.message); return; }
+      setToken("");
+      var st = $("tokStat");
+      if (st) st.textContent = "التوكن اللي على الجهاز ده ما بقاش شغال (" + e.message + ") — اعمل واحد جديد من اللينك اللي فوق والصقه هنا.";
     });
   }
   boot(false);

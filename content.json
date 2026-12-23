@@ -1,9 +1,9 @@
 {
   "brand": {
-    "name": "محمود  يوسف ",
+    "name": "محمود يوسف",
     "tagline": "مونتير فيديو",
     "logo": "assets/logo-mark.png",
-    "nameEn": "Mahmoudyousaf",
+    "nameEn": "Mahmoud Yousaf",
     "taglineEn": "Video Editor"
   },
   "hero": {
@@ -58,7 +58,7 @@
     "items": [
       {
         "id": "wmy0bd2w0",
-        "title": "رجلك بتوجعك",
+        "title": "يادكتور كشفت",
         "client": "",
         "tag": "motion",
         "src": "https://res.cloudinary.com/lqownd03/video/upload/v1798041311/portfolio-work/pcnuriafwriauxzgahrh.mp4",
