@@ -14,7 +14,7 @@
   var MAX_CLOUD = 100 * 1048576;                        /* Cloudinary takes videos up to 100 MB */
 
   var $ = function (id) { return document.getElementById(id); };
-  var C = null, SHA = null, dirty = false, busy = false;
+  var C = null, SHA = null, dirty = false, busy = false, pendingSave = false;
 
   /* ---------- token ---------- */
   function getToken() {
@@ -323,9 +323,12 @@
             }
             if (r.poster) setPath(C, "work.items." + idx + ".poster", r.poster);
             markDirty(true);
-            btn.textContent = "تم ✓";
+            btn.textContent = "تم ✓ — بيحفظ…";
             renderAll();
-            setTimeout(function () { btn.disabled = false; btn.textContent = old; }, 1200);
+            save(true).then(function (ok) {
+              btn.textContent = ok ? "تم ✓" : "دوس حفظ ونشر";
+              setTimeout(function () { btn.disabled = false; btn.textContent = old; }, 2500);
+            });
           })
           .catch(function (e) {
             btn.disabled = false; btn.textContent = old;
@@ -373,7 +376,11 @@
     opts = opts || {};
     var v = getPath(C, path);
     if (opts.type === "area") {
-      return '<div class="fld"><label>' + esc(label) + '</label><textarea data-path="' + path + '" rows="' + (opts.rows || 3) + '">' + esc(v) + "</textarea></div>";
+      var rows = opts.rows || 3;
+      var ar = '<textarea data-path="' + path + '" rows="' + rows + '" dir="rtl" placeholder="عربي">' + esc(v) + "</textarea>";
+      if (opts.noEn) return '<div class="fld"><label>' + esc(label) + '</label>' + ar + "</div>";
+      var en = '<textarea data-path="' + path + 'En" rows="' + rows + '" dir="ltr" placeholder="English" style="margin-top:6px">' + esc(getPath(C, path + "En")) + "</textarea>";
+      return '<div class="fld"><label>' + esc(label) + '</label>' + ar + en + "</div>";
     }
     if (opts.type === "select") {
       return '<div class="fld"><label>' + esc(label) + '</label><select data-path="' + path + '">' +
@@ -382,8 +389,12 @@
           return '<option value="' + esc(val) + '"' + (val === v ? " selected" : "") + ">" + esc(lab) + "</option>";
         }).join("") + "</select></div>";
     }
-    return '<div class="fld"><label>' + esc(label) + '</label><input data-path="' + path + '" value="' + esc(v) + '"' +
-      (opts.dir ? ' dir="' + opts.dir + '"' : "") + "></div>";
+    var arInput = '<input data-path="' + path + '" value="' + esc(v) + '"' +
+      (opts.dir ? ' dir="' + opts.dir + '"' : ' dir="rtl"') + ' placeholder="عربي">';
+    if (opts.noEn) return '<div class="fld"><label>' + esc(label) + '</label>' + arInput + "</div>";
+    var enVal = getPath(C, path + "En");
+    var enInput = '<input data-path="' + path + 'En" value="' + esc(enVal) + '" dir="ltr" placeholder="English" style="margin-top:6px">';
+    return '<div class="fld"><label>' + esc(label) + '</label>' + arInput + enInput + "</div>";
   }
 
   function mediaRow(path, kind, label) {
@@ -398,15 +409,24 @@
       '<button class="btn ghost xs" type="button" data-act="upload" data-path="' + path + '" data-kind="' + kind + '" style="margin-top:6px">' + esc(label) + "</button></div></div>";
   }
 
-  function strList(path, label, ph) {
+  function strList(path, label, ph, noEn) {
     var arr = getPath(C, path) || [];
-    return '<div class="fld"><label>' + esc(label) + '</label>' +
-      arr.map(function (v, i) {
+    var ar = arr.map(function (v, i) {
         return '<div style="display:flex;gap:6px;margin-bottom:6px">' +
-          '<input data-path="' + path + "." + i + '" value="' + esc(v) + '" placeholder="' + esc(ph || "") + '">' +
+          '<input data-path="' + path + "." + i + '" value="' + esc(v) + '" placeholder="' + esc(ph || "") + '" dir="rtl">' +
           '<button class="btn danger xs" type="button" data-act="delstr" data-path="' + path + '" data-i="' + i + '">✕</button></div>';
       }).join("") +
-      '<button class="btn ghost xs" type="button" data-act="addstr" data-path="' + path + '">+ أضف</button></div>';
+      '<button class="btn ghost xs" type="button" data-act="addstr" data-path="' + path + '">+ أضف (عربي)</button>';
+    if (noEn) return '<div class="fld"><label>' + esc(label) + '</label>' + ar + "</div>";
+    var enArr = getPath(C, path + "En") || [];
+    var en = enArr.map(function (v, i) {
+        return '<div style="display:flex;gap:6px;margin-bottom:6px">' +
+          '<input data-path="' + path + 'En.' + i + '" value="' + esc(v) + '" placeholder="English" dir="ltr">' +
+          '<button class="btn danger xs" type="button" data-act="delstr" data-path="' + path + 'En" data-i="' + i + '">✕</button></div>';
+      }).join("") +
+      '<button class="btn ghost xs" type="button" data-act="addstr" data-path="' + path + 'En">+ أضف (English)</button>';
+    return '<div class="fld"><label>' + esc(label) + '</label>' + ar +
+      '<div style="font-size:11px;color:#8f96a1;margin:8px 0 6px">English</div>' + en + "</div>";
   }
 
   /* ---------- panels ---------- */
@@ -431,8 +451,8 @@
       fld("hero.text", "الوصف", { type: "area" }) +
       mediaRow("hero.image", "image", "استبدل صورة الهيرو") +
       '<div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
-      fld("hero.cta1.label", "الزرار الأول — النص") + fld("hero.cta1.href", "الزرار الأول — اللينك") +
-      fld("hero.cta2.label", "الزرار التاني — النص") + fld("hero.cta2.href", "الزرار التاني — اللينك") +
+      fld("hero.cta1.label", "الزرار الأول — النص") + fld("hero.cta1.href", "الزرار الأول — اللينك", { noEn: true }) +
+      fld("hero.cta2.label", "الزرار التاني — النص") + fld("hero.cta2.href", "الزرار التاني — اللينك", { noEn: true }) +
       "</div>" + strList("strip", "الشريط المتحرك (كلمات)", "مثلاً: ريلز ٩:١٦"));
 
     var sections = (cats.length ? cats : [{ key: "reels", label: "ريلز وإعلانات وسوشيال" }, { key: "motion", label: "موشن جرافيك" }]);
@@ -449,7 +469,7 @@
         fld("work.items." + i + ".title", "اسم الشغل") +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
         fld("work.items." + i + ".client", "العميل") +
-        fld("work.items." + i + ".duration", "المدة (مثلاً 0:45)") + "</div>" +
+        fld("work.items." + i + ".duration", "المدة (مثلاً 0:45)", { noEn: true }) + "</div>" +
         mediaRow("work.items." + i + ".src", "video", "استبدل الفيديو") +
         mediaRow("work.items." + i + ".poster", "image", "استبدل الصورة") +
         '<button class="btn ghost xs" type="button" data-act="movesec" data-i="' + i + '" data-to="' + esc(other.key) + '">↔ انقل للقسم: ' + esc(other.label) + '</button>' +
@@ -486,7 +506,7 @@
 
     html += panel("pClients", "العملاء",
       fld("clients.title", "عنوان القسم") + fld("clients.note", "الملاحظة تحت") +
-      strList("clients.items", "أسماء العملاء", "مثلاً: اسم العميل"));
+      strList("clients.items", "أسماء العملاء", "مثلاً: اسم العميل", true));
 
     var parasHTML = (C.about.paras || []).map(function (p, i) {
       return '<div style="display:flex;gap:6px;margin-bottom:6px">' +
@@ -508,7 +528,7 @@
 
     html += panel("pContact", "التواصل",
       fld("contact.title", "العنوان") + fld("contact.text", "النص", { type: "area", rows: 2 }) +
-      fld("contact.whatsapp", "رقم الواتساب (بكود الدولة بدون +)", { dir: "ltr" }) +
+      fld("contact.whatsapp", "رقم الواتساب (بكود الدولة بدون +)", { dir: "ltr", noEn: true }) +
       fld("contact.waMessage", "الرسالة الجاهزة اللي بتفتح في واتساب", { type: "area", rows: 2 }) +
       strList("contact.formTypes", "أنواع الشغل في الفورم", "مثلاً: ريل / ستوري") +
       fld("contact.formNote", "الملاحظة تحت الفورم", { type: "area", rows: 2 }));
@@ -530,6 +550,16 @@
       var hd = document.querySelectorAll("#pWork .item .hd b")[i];
       if (hd) hd.textContent = e.target.value || "بدون اسم";
     }
+  });
+
+  /* A typed title (or client, or length) is written as soon as he leaves the
+     field, so it never lives only in this page. */
+  document.addEventListener("change", function (e) {
+    var tp = e.target.getAttribute && e.target.getAttribute("data-path");
+    if (!tp || !/^work\.items\.\d+\.(title|titleEn|client|clientEn|duration)$/.test(tp)) return;
+    var ti = +tp.split(".")[2];
+    var tw = C && C.work && C.work.items && C.work.items[ti];
+    if (tw && tw.src) save(true);
   });
 
   document.addEventListener("change", function (e) {
@@ -580,8 +610,11 @@
             C.work.items.unshift({ id: "w" + Date.now().toString(36), title: baseTitle(f), client: "", tag: ntag, src: r.src, poster: r.poster, duration: r.duration });
             markDirty(true);
             renderAll();
-            b.textContent = "تم ✓ — دوس حفظ ونشر";
-            setTimeout(function () { b.disabled = false; b.textContent = oldTxt; }, 2500);
+            b.textContent = "تم ✓ — بيحفظ على الموقع…";
+            save(true).then(function (ok) {
+              b.textContent = ok ? "تم ✓ — الفيديو بقى على الموقع" : "الفيديو اترفع — الحفظ التلقائي ما كملش، دوس حفظ ونشر";
+              setTimeout(function () { b.disabled = false; b.textContent = oldTxt; }, 3000);
+            });
           })
           .catch(function (e) {
             b.disabled = false; b.textContent = oldTxt;
@@ -640,13 +673,13 @@
     return out;
   }
 
-  function save() {
-    if (busy) return;
+  function save(silent) {
+    if (busy) { if (silent) pendingSave = true; return Promise.resolve(false); }
     busy = true;
     var btn = $("save");
     btn.disabled = true;
-    note("بيحفظ…");
-    ghGetJson("content.json").then(function (cur) {
+    note(silent ? "بيحفظ على الموقع…" : "بيحفظ…");
+    return ghGetJson("content.json").then(function (cur) {
       C = mergeContent(cur.data, C);
       renderAll();
       return ghPutJson("content.json", C, "Update site content", cur.sha);
@@ -654,14 +687,25 @@
       dirty = false;
       markDirty(false);
       var d = $("dot"); if (d) d.classList.remove("dirty");
+      if (silent) {
+        note("اتحفظ على الموقع ✓ — الفيديو ظاهر للعميل على طول");
+        return true;
+      }
       note("تم النشر — الموقع بياخد دقيقة يحدّث نفسه");
       $("saveMsg").innerHTML = 'تم النشر ✓ <a class="inline" href="index.html?t=' + Date.now() + '" target="_blank" rel="noopener">شوف الموقع</a>';
       btn.textContent = "تم ✓";
       setTimeout(function () { btn.textContent = "حفظ ونشر"; }, 2000);
+      return true;
     }).catch(function (err) {
-      note("الحفظ وقف: " + err.message);
+      if (silent) note("الفيديو اترفع، بس الحفظ على الموقع ما كملش — دوس حفظ ونشر. (" + err.message + ")");
+      else note("الحفظ وقف: " + err.message);
       if (/401/.test(err.message)) { setToken(""); location.reload(); }
-    }).then(function () { busy = false; btn.disabled = false; });
+      return false;
+    }).then(function (ok) {
+      busy = false; btn.disabled = false;
+      if (pendingSave) { pendingSave = false; return save(true); }
+      return ok;
+    });
   }
 
   $("save").addEventListener("click", save);
