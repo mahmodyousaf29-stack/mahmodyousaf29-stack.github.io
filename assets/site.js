@@ -216,8 +216,8 @@
     if (box) {
       if (h.video) {
         var pst = h.poster ? ' poster="' + esc(h.poster) + '"' : "";
-        /* the "before" side is its own media source; until his raw file is in
-           hero.before, the same clip is shown degraded as a stand-in */
+        /* the "before" side takes its own media source when hero.before is set;
+           otherwise the same clip is shown with the ungraded look */
         var bSrc = h.before || h.video;
         var bPst = h.before ? (h.beforePoster ? ' poster="' + esc(h.beforePoster) + '"' : "") : pst;
         var bFlat = h.before ? "" : " cmp-flat";
