@@ -324,7 +324,9 @@
 
     var sections = (cats.length ? cats : [{ key: "reels", label: "ريلز وإعلانات وسوشيال" }, { key: "motion", label: "موشن جرافيك" }]);
 
-    var itemsHTML = items.map(function (w, i) {
+    function workItemHTML(w) {
+      var i = items.indexOf(w);
+      var other = sections.filter(function (x) { return x.key !== w.tag; })[0] || sections[0];
       return '<div class="item"><div class="hd">' +
         (w.poster ? '<img src="' + esc(w.poster) + '?t=' + Date.now() + '" alt="">' : "") +
         "<b>" + esc(w.title || "بدون اسم") + "</b>" +
@@ -334,29 +336,29 @@
         fld("work.items." + i + ".title", "اسم الشغل") +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
         fld("work.items." + i + ".client", "العميل") +
-        fld("work.items." + i + ".tag", "القسم", { type: "select", options: sections }) + "</div>" +
-        fld("work.items." + i + ".duration", "المدة (مثلاً 0:45)") +
+        fld("work.items." + i + ".duration", "المدة (مثلاً 0:45)") + "</div>" +
         mediaRow("work.items." + i + ".src", "video", "استبدل الفيديو") +
         mediaRow("work.items." + i + ".poster", "image", "استبدل الصورة") +
+        '<button class="btn ghost xs" type="button" data-act="movesec" data-i="' + i + '" data-to="' + esc(other.key) + '">↔ انقل للقسم: ' + esc(other.label) + '</button>' +
         "</div>";
+    }
+
+    var workSectionsHTML = sections.map(function (sec) {
+      var mine = items.filter(function (w) { return (w.tag || "") === sec.key; });
+      if (sec === sections[0]) {
+        var known = sections.map(function (x) { return x.key; });
+        mine = mine.concat(items.filter(function (w) { return known.indexOf(w.tag || "") < 0; }));
+      }
+      return '<div class="wblock">' +
+        '<div class="wblock-hd"><b>' + esc(sec.label) + '</b><span>' + mine.length + ' فيديو</span></div>' +
+        '<button class="btn gold" type="button" data-act="newwork" data-tag="' + esc(sec.key) + '" style="width:100%;margin-bottom:10px">ارفع فيديو هنا</button>' +
+        (mine.length ? mine.map(workItemHTML).join("") : '<p class="mini" style="font-size:11.5px;color:#8f96a1;margin:0 0 6px">مفيش فيديوهات في القسم ده لسه.</p>') +
+        '</div>';
     }).join("");
 
     html += panel("pWork", "الشغل",
-      '<div class="fld" style="background:rgba(212,175,55,.07);border:1px solid rgba(212,175,55,.28);border-radius:12px;padding:12px">' +
-        '<label style="font-weight:800;color:#e8d9a8">ارفع فيديو جديد</label>' +
-        '<div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center">' +
-          '<select id="newWorkTag">' + sections.map(function (sec) {
-            return '<option value="' + esc(sec.key) + '">' + esc(sec.label) + '</option>';
-          }).join("") + '</select>' +
-          '<button class="btn gold" type="button" data-act="newwork">اختار الفيديو وارفعه</button>' +
-        '</div>' +
-        '<p class="mini" style="margin:8px 0 0;font-size:11.5px">الفيديو بيروح للقسم اللي مختاره، ويظهر في الموقع بعد الحفظ.</p>' +
-      '</div>' +
       fld("work.title", "عنوان القسم") + fld("work.sub", "الوصف تحت العنوان") +
-      '<div class="fld"><label>الشغل — كل فيديو بيتحط في قسمه (الترتيب من فوق لتحت)</label>' + itemsHTML +
-      sections.map(function (sec) {
-        return '<button class="btn ghost xs" type="button" data-act="addwork" data-tag="' + esc(sec.key) + '" style="margin:4px 4px 0 0">+ سطر فاضي في ' + esc(sec.label) + '</button>';
-      }).join("") + '</div>' +
+      workSectionsHTML +
       fld("work.showreel.label", "زرار تحميل الشوريل — النص") +
       mediaRow("work.showreel.file", "video", "استبدل ملف الشوريل"));
 
@@ -443,9 +445,14 @@
     if (act === "addcat") { C.work.categories = C.work.categories || []; C.work.categories.push({ key: "تصنيف" + (C.work.categories.length + 1), label: "تصنيف جديد" }); markDirty(true); renderAll(); return; }
     if (act === "delcat") { C.work.categories.splice(i, 1); markDirty(true); renderAll(); return; }
 
+    if (act === "movesec") {
+      var to = b.getAttribute("data-to");
+      if (C.work.items && C.work.items[i] && to) { C.work.items[i].tag = to; markDirty(true); renderAll(); }
+      return;
+    }
     if (act === "newwork") {
       C.work.items = C.work.items || [];
-      var ntag = ($("newWorkTag") && $("newWorkTag").value) || ((C.work.categories || [])[0] || {}).key || "reels";
+      var ntag = b.getAttribute("data-tag") || ((C.work.categories || [])[0] || {}).key || "reels";
       C.work.items.unshift({ id: "w" + Date.now().toString(36), title: "", client: "", tag: ntag, src: "", poster: "", duration: "" });
       markDirty(true); renderAll();
       var upBtn = document.querySelector('#pWork [data-act="upload"][data-path="work.items.0.src"]');
