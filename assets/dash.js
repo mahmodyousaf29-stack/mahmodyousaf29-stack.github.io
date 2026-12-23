@@ -228,6 +228,14 @@
       ghPutFile(name, f, "Media " + name, function (p) { btn.textContent = "بيرفع… " + Math.round(p * 100) + "%"; })
         .then(function () {
           setPath(C, path, name);
+          if (/\.src$/.test(path) && path.indexOf("work.items") === 0) {
+            var idx = +path.split(".")[2];
+            var it = C.work.items && C.work.items[idx];
+            if (it && !(it.title || "").trim()) {
+              var base = String(f.name || "").replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
+              it.title = base || "شغل جديد";
+            }
+          }
           markDirty(true);
           btn.textContent = "تم ✓";
           renderAll();
@@ -309,8 +317,6 @@
       fld("hero.title", "العنوان الكبير (سطر جديد = سطر جديد على الموقع)", { type: "area", rows: 2 }) +
       fld("hero.text", "الوصف", { type: "area" }) +
       mediaRow("hero.image", "image", "استبدل صورة الهيرو") +
-      mediaRow("hero.video", "video", "فيديو الهيرو (اختياري — بيغلب الصورة لو موجود)") +
-      mediaRow("hero.poster", "image", "صورة غلاف الفيديو") +
       '<div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
       fld("hero.cta1.label", "الزرار الأول — النص") + fld("hero.cta1.href", "الزرار الأول — اللينك") +
       fld("hero.cta2.label", "الزرار التاني — النص") + fld("hero.cta2.href", "الزرار التاني — اللينك") +
@@ -336,10 +342,20 @@
     }).join("");
 
     html += panel("pWork", "الشغل",
+      '<div class="fld" style="background:rgba(212,175,55,.07);border:1px solid rgba(212,175,55,.28);border-radius:12px;padding:12px">' +
+        '<label style="font-weight:800;color:#e8d9a8">ارفع فيديو جديد</label>' +
+        '<div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center">' +
+          '<select id="newWorkTag">' + sections.map(function (sec) {
+            return '<option value="' + esc(sec.key) + '">' + esc(sec.label) + '</option>';
+          }).join("") + '</select>' +
+          '<button class="btn gold" type="button" data-act="newwork">اختار الفيديو وارفعه</button>' +
+        '</div>' +
+        '<p class="mini" style="margin:8px 0 0;font-size:11.5px">الفيديو بيروح للقسم اللي مختاره، ويظهر في الموقع بعد الحفظ.</p>' +
+      '</div>' +
       fld("work.title", "عنوان القسم") + fld("work.sub", "الوصف تحت العنوان") +
       '<div class="fld"><label>الشغل — كل فيديو بيتحط في قسمه (الترتيب من فوق لتحت)</label>' + itemsHTML +
       sections.map(function (sec) {
-        return '<button class="btn ghost xs" type="button" data-act="addwork" data-tag="' + esc(sec.key) + '" style="margin:4px 4px 0 0">+ فيديو في ' + esc(sec.label) + '</button>';
+        return '<button class="btn ghost xs" type="button" data-act="addwork" data-tag="' + esc(sec.key) + '" style="margin:4px 4px 0 0">+ سطر فاضي في ' + esc(sec.label) + '</button>';
       }).join("") + '</div>' +
       fld("work.showreel.label", "زرار تحميل الشوريل — النص") +
       mediaRow("work.showreel.file", "video", "استبدل ملف الشوريل"));
@@ -427,6 +443,15 @@
     if (act === "addcat") { C.work.categories = C.work.categories || []; C.work.categories.push({ key: "تصنيف" + (C.work.categories.length + 1), label: "تصنيف جديد" }); markDirty(true); renderAll(); return; }
     if (act === "delcat") { C.work.categories.splice(i, 1); markDirty(true); renderAll(); return; }
 
+    if (act === "newwork") {
+      C.work.items = C.work.items || [];
+      var ntag = ($("newWorkTag") && $("newWorkTag").value) || ((C.work.categories || [])[0] || {}).key || "reels";
+      C.work.items.unshift({ id: "w" + Date.now().toString(36), title: "", client: "", tag: ntag, src: "", poster: "", duration: "" });
+      markDirty(true); renderAll();
+      var upBtn = document.querySelector('#pWork [data-act="upload"][data-path="work.items.0.src"]');
+      if (upBtn) upBtn.click();
+      return;
+    }
     if (act === "addwork") {
       C.work.items = C.work.items || [];
       var tag = b.getAttribute("data-tag") || ((C.work.categories || [])[0] || {}).key || "reels";
