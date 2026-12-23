@@ -1,37 +1,146 @@
 "use strict";
 (function () {
-  var WA = "201157364892";
-  var MSG = "أهلاً محمود، شفت البورتفوليو وحابب أتكلم عن شغل.";
-
-  function waLink(text) {
-    return "https://wa.me/" + WA + "?text=" + encodeURIComponent(text || MSG);
-  }
-  ["waTop", "waBig", "waFloat"].forEach(function (id) {
-    var e = document.getElementById(id);
-    if (e) e.href = waLink();
-  });
-  var yr = document.getElementById("yr");
-  if (yr) yr.textContent = new Date().getFullYear();
-
-  /* ---------- work data ---------- */
-  var FALLBACK = [{
-    id: "khatwa-oman", title: "ريل خطوة — الدراسة في عُمان", client: "خطوة | Step",
-    tag: "ريل", src: "reel1.mp4", poster: "reel1.jpg", duration: "0:45"
-  }];
-
-  var works = FALLBACK;
-  var grid = document.getElementById("grid");
-  var countEl = document.getElementById("count");
-  var filtersEl = document.getElementById("filters");
-  var current = "all";
+  var $ = function (id) { return document.getElementById(id); };
+  var DEFAULT = {
+    brand: { name: "محمود يوسف", tagline: "مونتير فيديو", logo: "assets/logo-mark.png" },
+    hero: {
+      kicker: "متاح لمشاريع جديدة",
+      title: "مونتاج يخلّي\nالفيديو يوقف السكرول",
+      text: "مونتير فيديو — ريلز وإعلانات وموشن جرافيك. شغل جاهز للنشر، سريع الإيقاع، وبصوت وصورة نضيفين.",
+      video: "hero.mp4", poster: "reel1.jpg",
+      cta1: { label: "شوف الشغل", href: "#work" },
+      cta2: { label: "عني أكتر", href: "about.html" }
+    },
+    strip: ["ريلز ٩:١٦", "إعلانات سوشيال", "موشن جرافيك بالبراند", "مونتاج طويل", "كابشن متحرك"],
+    work: {
+      title: "الشغل", sub: "اختار تصنيف وشوف القطع. دوس على أي كارت يتفرج.",
+      categories: [{ key: "ريل", label: "ريلز" }, { key: "إعلان", label: "إعلانات" }, { key: "موشن", label: "موشن" }],
+      showreel: { label: "تحميل الشوريل", file: "reel1.mp4" },
+      items: [{ id: "khatwa-oman", title: "ريل خطوة — الدراسة في عُمان", client: "خطوة | Step", tag: "ريل", src: "reel1.mp4", poster: "reel1.jpg", duration: "0:45" }]
+    },
+    services: {
+      title: "بعمل إيه",
+      items: [
+        { title: "ريلز وإعلانات سوشيال", text: "مونتاج ٩:١٦ سريع الإيقاع، كابشن متحرك، ساوند ديزاين، وتصدير جاهز للنشر." },
+        { title: "موشن جرافيك بالبراند", text: "لوجو وألوان وخطوط البراند في أنيميشن نضيف، من غير ما يبان رخيص." },
+        { title: "مونتاج طويل", text: "يوتيوب ومحتوى تعليمي: إيقاع، سرد، وتنظيف صوت." }
+      ]
+    },
+    clients: { title: "بيشتغل مع", note: "ومشاريع تانية لبراندات وأفراد", items: ["خطوة | Step"] },
+    about: {
+      title: "محمود يوسف",
+      paras: [
+        "مونتير فيديو مستقل. بشتغل مع براندات وشركات وأفراد على ريلز وإعلانات السوشيال، وموشن جرافيك بالبراند، ومونتاج المحتوى الطويل.",
+        "شغلي بيقوم على حاجتين: إيقاع يخلّي الواحد ما يسحبش الشاشة، وصورة وصوت نضيفين من غير أي حاجة بتبان رخيصة.",
+        "بشتغل على CapCut Pro، وبعمل موشن جرافيك بالـ AI بـ Google Flow — من غير ما أفقد شكل البراند."
+      ],
+      facts: [
+        { k: "الشغل", v: "ريلز ٩:١٦ · إعلانات سوشيال · موشن جرافيك · مونتاج طويل" },
+        { k: "الأدوات", v: "CapCut Pro · Google Flow للموشن بالـ AI" },
+        { k: "عميل أشتغل معاه", v: "خطوة | Step — ريلز عن الدراسة في عُمان واختيار الجامعة في مصر" },
+        { k: "طريقة الشغل", v: "تفاصيل واضحة من الأول، تسليم في الميعاد، وتعديلات لحد ما توصل للشكل اللي في دماغك" }
+      ]
+    },
+    contact: {
+      title: "عندك فيديو محتاج مونتاج؟",
+      text: "ابعتلي تفاصيل المشروع وأنا برد عليك بسرعة. لو مستعجل، الواتساب أسرع.",
+      whatsapp: "201157364892",
+      waMessage: "أهلاً محمود، شفت البورتفوليو وحابب أتكلم عن شغل.",
+      formTypes: ["ريل / ستوري", "إعلان سوشيال", "موشن جرافيك", "فيديو طويل (يوتيوب)", "حاجة تانية"],
+      formNote: "الرسالة بتتجمّع وتفتح في واتساب — مفيش تسجيل ولا بيانات بتتحفظ هنا."
+    }
+  };
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  function pick(obj, path, fb) {
+    var cur = obj;
+    var parts = path.split(".");
+    for (var i = 0; i < parts.length; i++) {
+      if (cur == null || typeof cur !== "object") return fb;
+      cur = cur[parts[i]];
+    }
+    return cur == null ? fb : cur;
+  }
+  function setText(id, v) { var e = $(id); if (e && v != null) e.textContent = v; }
 
-  function render() {
+  var C = DEFAULT;
+  var works = [];
+  var current = "all";
+
+  /* ---------- render ---------- */
+  function renderBrand(c) {
+    var logo = pick(c, "brand.logo", "assets/logo-mark.png");
+    ["brandLogo"].forEach(function (id) { var e = $(id); if (e) e.src = logo; });
+    setText("brandName", pick(c, "brand.name", ""));
+    setText("footName", pick(c, "brand.name", ""));
+    setText("footTag", pick(c, "brand.tagline", ""));
+    var fav = document.querySelector('link[rel="icon"]');
+    if (fav && logo) { fav.href = logo; }
+    if (pick(c, "brand.name", "")) document.title = pick(c, "brand.name", "") + " — " + pick(c, "brand.tagline", "");
+  }
+
+  function wa(text) {
+    return "https://wa.me/" + (pick(C, "contact.whatsapp", "") || "") + "?text=" + encodeURIComponent(text || pick(C, "contact.waMessage", ""));
+  }
+
+  function renderHero(c) {
+    var h = c.hero || {};
+    setText("heroKicker", h.kicker);
+    var t = $("heroTitle");
+    if (t && h.title) t.innerHTML = esc(h.title).replace(/\n/g, "<br>");
+    setText("heroText", h.text);
+    var v = $("heroVideo");
+    if (v) {
+      if (h.video) { if (v.getAttribute("src") !== h.video) v.src = h.video; }
+      if (h.poster) v.poster = h.poster;
+    }
+    var c1 = $("heroCta1"), c2 = $("heroCta2");
+    if (c1 && h.cta1) { c1.textContent = h.cta1.label; c1.href = h.cta1.href || "#work"; }
+    if (c2 && h.cta2) { c2.textContent = h.cta2.label; c2.href = h.cta2.href || "about.html"; }
+    var st = $("strip");
+    if (st && Array.isArray(c.strip)) {
+      st.innerHTML = c.strip.map(function (s) { return "<span>" + esc(s) + "</span>"; }).join("");
+    }
+    var waT = $("waTop"), waB = $("waBig");
+    if (waT) waT.href = wa();
+    if (waB) waB.href = wa();
+  }
+
+  function renderWork(c) {
+    var w = c.work || {};
+    setText("workTitle", w.title);
+    setText("workSub", w.sub);
+    works = Array.isArray(w.items) ? w.items.slice() : [];
+    var cats = Array.isArray(w.categories) ? w.categories : [];
+    var f = $("filters");
+    if (f) {
+      f.innerHTML = '<button data-f="all" class="on">الكل</button>' +
+        cats.map(function (x) { return '<button data-f="' + esc(x.key) + '">' + esc(x.label) + "</button>"; }).join("");
+      f.onclick = function (e) {
+        var b = e.target.closest("button");
+        if (!b) return;
+        current = b.getAttribute("data-f");
+        [].forEach.call(f.querySelectorAll("button"), function (x) { x.classList.toggle("on", x === b); });
+        drawGrid();
+      };
+    }
+    var sr = $("showreelRow");
+    if (sr) {
+      if (w.showreel && w.showreel.file) {
+        sr.innerHTML = '<a class="btn s" href="' + esc(w.showreel.file) + '" download="mahmoud-yousaf-showreel">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 12 5 5 5-5"/><path d="M5 21h14"/></svg>' +
+          esc(w.showreel.label || "تحميل الشوريل") + "</a>";
+      } else sr.innerHTML = "";
+    }
+    drawGrid();
+  }
+
+  function drawGrid() {
+    var grid = $("grid");
     if (!grid) return;
     var list = works.filter(function (w) { return current === "all" || w.tag === current; });
     grid.innerHTML = "";
@@ -39,8 +148,8 @@
     if (!list.length) {
       var d = document.createElement("div");
       d.className = "empty";
-      d.textContent = "مفيش شغل في التصنيف ده لسه.";
       d.style.gridColumn = "1 / -1";
+      d.textContent = "مفيش شغل في التصنيف ده لسه.";
       grid.appendChild(d);
     }
     list.forEach(function (w) {
@@ -49,7 +158,7 @@
       el.setAttribute("role", "button");
       el.setAttribute("tabindex", "0");
       el.innerHTML =
-        '<div class="thumb"><img loading="lazy" src="' + esc(w.poster) + '" alt="' + esc(w.title) + '">' +
+        '<div class="thumb"><img loading="lazy" src="' + esc(w.poster || "reel1.jpg") + '" alt="' + esc(w.title) + '">' +
         '<div class="play"><i></i></div>' +
         (w.tag ? '<div class="tagpill">' + esc(w.tag) + "</div>" : "") +
         (w.duration ? '<div class="dur">' + esc(w.duration) + "</div>" : "") +
@@ -61,77 +170,105 @@
       });
       grid.appendChild(el);
     });
-    if (countEl) countEl.textContent = list.length + " شغل";
+    setText("count", list.length + " شغل");
   }
 
-  if (filtersEl) {
-    filtersEl.addEventListener("click", function (e) {
-      var b = e.target.closest("button");
-      if (!b) return;
-      current = b.getAttribute("data-f");
-      [].forEach.call(filtersEl.querySelectorAll("button"), function (x) {
-        x.classList.toggle("on", x === b);
-      });
-      render();
-    });
+  function renderServices(c) {
+    var s = c.services || {};
+    setText("svcTitle", s.title);
+    var box = $("svc");
+    if (box && Array.isArray(s.items)) {
+      box.innerHTML = s.items.map(function (x, i) {
+        return '<div data-n="' + ("0" + (i + 1)).slice(-2) + '"><b>' + esc(x.title) + "</b><small>" + esc(x.text) + "</small></div>";
+      }).join("");
+    }
+  }
+
+  function renderClients(c) {
+    var cl = c.clients || {};
+    setText("clTitle", cl.title);
+    var box = $("clients");
+    if (box) {
+      box.innerHTML = (cl.items || []).map(function (x) { return '<span class="chip">' + esc(x) + "</span>"; }).join("") +
+        (cl.note ? '<span class="muted">' + esc(cl.note) + "</span>" : "");
+    }
+  }
+
+  function renderAbout(c) {
+    var a = c.about || {};
+    if (!$("abTitle")) return;
+    setText("abTitle", a.title);
+    var p = $("abParas");
+    if (p) p.innerHTML = (a.paras || []).map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("");
+    var f = $("abFacts");
+    if (f) f.innerHTML = (a.facts || []).map(function (x) {
+      return "<div><b>" + esc(x.k) + "</b><span>" + esc(x.v) + "</span></div>";
+    }).join("");
+  }
+
+  function renderContact(c) {
+    var ct = c.contact || {};
+    setText("ctTitle", ct.title);
+    setText("ctText", ct.text);
+    setText("formNote", ct.formNote);
+    var sel = $("f-type");
+    if (sel && Array.isArray(ct.formTypes)) {
+      sel.innerHTML = ct.formTypes.map(function (t) { return "<option>" + esc(t) + "</option>"; }).join("");
+    }
+    var waT = $("waTop"), waB = $("waBig");
+    if (waT) waT.href = wa();
+    if (waB) waB.href = wa();
   }
 
   /* ---------- player ---------- */
-  var ov = document.getElementById("ov");
-  var pv = document.getElementById("pv");
-  var cap = document.getElementById("cap");
-
   function openPlayer(w) {
+    var ov = $("ov"), pv = $("pv"), cap = $("cap");
     if (!ov || !pv) return;
     pv.src = w.src;
     if (w.poster) pv.poster = w.poster; else pv.removeAttribute("poster");
     if (cap) cap.textContent = w.title + (w.client ? " — " + w.client : "");
     ov.classList.add("on");
     document.body.style.overflow = "hidden";
-    var p = pv.play();
-    if (p && p.catch) p.catch(function () {});
+    var p = pv.play(); if (p && p.catch) p.catch(function () {});
   }
   function closePlayer() {
+    var ov = $("ov"), pv = $("pv");
     if (!ov || !pv) return;
-    pv.pause();
-    pv.removeAttribute("src");
-    pv.load();
-    ov.classList.remove("on");
-    document.body.style.overflow = "";
+    pv.pause(); pv.removeAttribute("src"); pv.load();
+    ov.classList.remove("on"); document.body.style.overflow = "";
   }
-  if (ov) {
+  (function bindPlayer() {
+    var ov = $("ov");
+    if (!ov) return;
     ov.addEventListener("click", function (e) { if (e.target === ov) closePlayer(); });
-    var c = document.getElementById("ovClose");
-    if (c) c.addEventListener("click", closePlayer);
+    var c = $("ovClose"); if (c) c.addEventListener("click", closePlayer);
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePlayer(); });
-  }
+  })();
 
-  /* ---------- contact form -> whatsapp ---------- */
-  var form = document.getElementById("cform");
+  /* ---------- contact form ---------- */
+  var form = $("cform");
   if (form) {
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var name = (document.getElementById("f-name").value || "").trim();
-      var type = document.getElementById("f-type").value;
-      var budget = (document.getElementById("f-budget").value || "").trim();
-      var msg = (document.getElementById("f-msg").value || "").trim();
-      var t = "أهلاً محمود، أنا " + (name || "—") + ".\n" +
-        "نوع الشغل: " + type + "\n" +
-        (budget ? "الميزانية: " + budget + "\n" : "") +
-        (msg ? "\n" + msg : "");
-      window.open(waLink(t), "_blank", "noopener");
+      var name = ($("f-name").value || "").trim();
+      var type = $("f-type").value;
+      var budget = ($("f-budget").value || "").trim();
+      var msg = ($("f-msg").value || "").trim();
+      var t = "أهلاً " + (pick(C, "brand.name", "").split(" ")[0] || "") + "، أنا " + (name || "—") + ".\n" +
+        "نوع الشغل: " + type + "\n" + (budget ? "الميزانية: " + budget + "\n" : "") + (msg ? "\n" + msg : "");
+      window.open(wa(t), "_blank", "noopener");
     });
   }
 
-  /* ---------- load works.json ---------- */
-  function load() {
-    fetch("works.json?t=" + Date.now(), { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
-      .then(function (data) {
-        if (Array.isArray(data) && data.length) { works = data; }
-      })
-      .catch(function () { /* keep fallback */ })
-      .then(render);
+  /* ---------- boot ---------- */
+  function renderAll() {
+    renderBrand(C); renderHero(C); renderWork(C); renderServices(C);
+    renderClients(C); renderAbout(C); renderContact(C);
+    var y = $("yr"); if (y) y.textContent = new Date().getFullYear();
   }
-  load();
+  renderAll();
+  fetch("content.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error("x"); return r.json(); })
+    .then(function (data) { if (data && typeof data === "object") { C = data; renderAll(); } })
+    .catch(function () {});
 })();

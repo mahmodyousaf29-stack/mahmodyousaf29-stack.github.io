@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07070a">
+<meta name="theme-color" content="#050506">
 <title>عني — محمود يوسف</title>
 <meta name="description" content="محمود يوسف — مونتير فيديو مستقل. ريلز وإعلانات وموشن جرافيك.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307070a'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23f4751a'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="assets/logo-64.png">
+<link rel="apple-touch-icon" href="assets/logo-180.png">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="index.html"><i></i> محمود يوسف</a>
+    <a class="brand" href="index.html"><img id="brandLogo" src="assets/logo-mark.png" alt=""><span id="brandName">محمود يوسف</span></a>
     <nav class="nav">
       <a href="index.html#work">الشغل</a>
       <a href="about.html">عني</a>
@@ -26,18 +27,9 @@
 <div class="about-hero">
   <div class="wrap prose">
     <span class="kicker">عني</span>
-    <h1>محمود يوسف</h1>
-    <p>مونتير فيديو مستقل. بشتغل مع براندات وشركات وأفراد على ريلز وإعلانات السوشيال، وموشن جرافيك بالبراند، ومونتاج المحتوى الطويل.</p>
-    <p>شغلي بيقوم على حاجتين: إيقاع يخلّي الواحد ما يسحبش الشاشة، وصورة وصوت نضيفين من غير أي حاجة بتبان رخيصة.</p>
-    <p>بشتغل على CapCut Pro، وبيعمل موشن جرافيك بالـ AI بـ Google Flow — من غير ما أفقد شكل البراند.</p>
-
-    <div class="facts">
-      <div><b>الشغل</b><span>ريلز ٩:١٦ · إعلانات سوشيال · موشن جرافيك · مونتاج طويل</span></div>
-      <div><b>الأدوات</b><span>CapCut Pro · Google Flow للموشن بالـ AI</span></div>
-      <div><b>عميل أشتغل معاه</b><span>خطوة | Step — ريلز عن الدراسة في عُمان واختيار الجامعة في مصر</span></div>
-      <div><b>طريقة الشغل</b><span>تفاصيل واضحة من الأول، تسليم في الميعاد، وتعديلات لحد ما توصل للشكل اللي في دماغك</span></div>
-    </div>
-
+    <h1 id="abTitle">محمود يوسف</h1>
+    <div id="abParas"></div>
+    <div class="facts" id="abFacts"></div>
     <div class="row" style="margin-top:26px">
       <a class="btn p" href="index.html#work">شوف الشغل</a>
       <a class="btn s" href="index.html#contact">اتكلم معايا</a>
@@ -47,25 +39,18 @@
 
 <section>
   <div class="wrap">
-    <div class="sec-head"><div><h2>بيشتغل مع</h2></div></div>
-    <div class="clients">
-      <span class="chip">خطوة | Step</span>
-      <span class="muted">ومشاريع تانية لبراندات وأفراد</span>
-    </div>
+    <div class="sec-head"><div><h2 id="clTitle">بيشتغل مع</h2></div></div>
+    <div class="clients" id="clients"></div>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
-    <span>© <span id="yr"></span> محمود يوسف — مونتير فيديو</span>
-    <span><a href="index.html">الرئيسية</a> · <a href="index.html#work">الشغل</a> · <a href="admin.html">لوحة الرفع</a></span>
+    <span>© <span id="yr"></span> <span id="footName">محمود يوسف</span> — <span id="footTag">مونتير فيديو</span></span>
+    <span><a href="index.html">الرئيسية</a> · <a href="index.html#work">الشغل</a></span>
   </div>
 </footer>
 
-<script>
-  document.getElementById("yr").textContent = new Date().getFullYear();
-  var wa = "https://wa.me/201157364892?text=" + encodeURIComponent("أهلاً محمود، شفت البورتفوليو وحابب أتكلم عن شغل.");
-  document.getElementById("waTop").href = wa;
-</script>
+<script src="assets/site.js"></script>
 </body>
 </html>

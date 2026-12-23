@@ -3,21 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07070a">
+<meta name="theme-color" content="#050506">
 <title>محمود يوسف — مونتير فيديو</title>
 <meta name="description" content="محمود يوسف — مونتاج ريلز وإعلانات وموشن جرافيك. شغل جاهز للنشر.">
 <meta property="og:title" content="محمود يوسف — مونتير فيديو">
 <meta property="og:description" content="ريلز وإعلانات وموشن جرافيك. شوف الشغل.">
 <meta property="og:image" content="reel1.jpg">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307070a'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23f4751a'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="assets/logo-64.png">
+<link rel="apple-touch-icon" href="assets/logo-180.png">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="index.html"><i></i> محمود يوسف</a>
+    <a class="brand" href="index.html"><img id="brandLogo" src="assets/logo-mark.png" alt=""><span id="brandName">محمود يوسف</span></a>
     <nav class="nav">
       <a href="#work">الشغل</a>
       <a href="about.html">عني</a>
@@ -30,70 +31,46 @@
 <div class="hero">
   <div class="wrap">
     <div>
-      <span class="kicker">متاح لمشاريع جديدة</span>
-      <h1>مونتاج يخلّي<br>الفيديو يوقف السكرول</h1>
-      <p class="tag">مونتير فيديو — ريلز وإعلانات وموشن جرافيك. شغل جاهز للنشر، سريع الإيقاع، وبصوت وصورة نضيفين.</p>
+      <span class="kicker" id="heroKicker">متاح لمشاريع جديدة</span>
+      <h1 id="heroTitle">مونتاج يخلّي<br>الفيديو يوقف السكرول</h1>
+      <p class="tag" id="heroText"></p>
       <div class="row">
-        <a class="btn p" href="#work">شوف الشغل</a>
-        <a class="btn s" href="about.html">عني أكتر</a>
+        <a class="btn p" id="heroCta1" href="#work">شوف الشغل</a>
+        <a class="btn s" id="heroCta2" href="about.html">عني أكتر</a>
       </div>
     </div>
     <div class="frame">
-      <video src="hero.mp4" poster="reel1.jpg" autoplay muted loop playsinline preload="auto"></video>
+      <video id="heroVideo" src="hero.mp4" poster="reel1.jpg" autoplay muted loop playsinline preload="auto"></video>
       <div class="glow"></div>
     </div>
   </div>
 </div>
 
-<div class="strip">
-  <div class="wrap">
-    <span>ريلز ٩:١٦</span><span>إعلانات سوشيال</span><span>موشن جرافيك بالبراند</span><span>مونتاج طويل</span><span>كابشن متحرك</span>
-  </div>
-</div>
+<div class="strip"><div class="wrap" id="strip"></div></div>
 
 <section id="work">
   <div class="wrap">
     <div class="sec-head">
-      <div>
-        <h2>الشغل</h2>
-        <p>اختار تصنيف وشوف القطع. دوس على أي كارت يتفرج.</p>
-      </div>
+      <div><h2 id="workTitle">الشغل</h2><p id="workSub"></p></div>
       <span class="count" id="count"></span>
     </div>
-    <div class="filters" id="filters">
-      <button class="on" data-f="all">الكل</button>
-      <button data-f="ريل">ريلز</button>
-      <button data-f="إعلان">إعلانات</button>
-      <button data-f="موشن">موشن</button>
-    </div>
+    <div class="filters" id="filters"></div>
     <div class="grid" id="grid"></div>
-    <div class="row" style="margin-top:22px;justify-content:center">
-      <a class="btn s" href="reel1.mp4" download="mahmoud-yousaf-showreel.mp4">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 12 5 5 5-5"/><path d="M5 21h14"/></svg>
-        تحميل الشوريل
-      </a>
-    </div>
+    <div class="row" id="showreelRow" style="margin-top:22px;justify-content:center"></div>
   </div>
 </section>
 
 <section>
   <div class="wrap">
-    <div class="sec-head"><div><h2>بعمل إيه</h2></div></div>
-    <div class="svc">
-      <div data-n="01"><b>ريلز وإعلانات سوشيال</b><small>مونتاج ٩:١٦ سريع الإيقاع، كابشن متحرك، ساوند ديزاين، وتصدير جاهز للنشر.</small></div>
-      <div data-n="02"><b>موشن جرافيك بالبراند</b><small>لوجو وألوان وخطوط البراند في أنيميشن نضيف، من غير ما يبان رخيص.</small></div>
-      <div data-n="03"><b>مونتاج طويل</b><small>يوتيوب ومحتوى تعليمي: إيقاع، سرد، وتنظيف صوت.</small></div>
-    </div>
+    <div class="sec-head"><div><h2 id="svcTitle">بعمل إيه</h2></div></div>
+    <div class="svc" id="svc"></div>
   </div>
 </section>
 
 <section>
   <div class="wrap">
-    <div class="sec-head"><div><h2>بيشتغل مع</h2></div></div>
-    <div class="clients">
-      <span class="chip">خطوة | Step</span>
-      <span class="muted">ومشاريع تانية لبراندات وأفراد</span>
-    </div>
+    <div class="sec-head"><div><h2 id="clTitle">بيشتغل مع</h2></div></div>
+    <div class="clients" id="clients"></div>
   </div>
 </section>
 
@@ -101,8 +78,8 @@
   <div class="wrap">
     <div class="contact">
       <div>
-        <h2>عندك فيديو محتاج مونتاج؟</h2>
-        <p>ابعتلي تفاصيل المشروع وأنا برد عليك بسرعة. لو مستعجل، الواتساب أسرع.</p>
+        <h2 id="ctTitle">عندك فيديو محتاج مونتاج؟</h2>
+        <p id="ctText"></p>
         <a class="btn wa" id="waBig" href="#" target="_blank" rel="noopener">واتساب مباشر</a>
         <p class="hint" style="margin-top:14px">اللينك بيفتح واتساب برسالة جاهزة — تقدر تعدّلها قبل ما تبعتها.</p>
       </div>
@@ -115,13 +92,7 @@
           <div class="two">
             <div class="field">
               <label for="f-type">نوع الشغل</label>
-              <select id="f-type">
-                <option>ريل / ستوري</option>
-                <option>إعلان سوشيال</option>
-                <option>موشن جرافيك</option>
-                <option>فيديو طويل (يوتيوب)</option>
-                <option>حاجة تانية</option>
-              </select>
+              <select id="f-type"></select>
             </div>
             <div class="field">
               <label for="f-budget">الميزانية (اختياري)</label>
@@ -133,7 +104,7 @@
             <textarea id="f-msg" placeholder="نوع المحتوى، المدة، عدد الفيديوهات، وموعد التسليم"></textarea>
           </div>
           <button class="btn p" type="submit">ابعت على واتساب</button>
-          <p class="hint">الرسالة بتتجمّع وتفتح في واتساب — مفيش تسجيل ولا بيانات بتتحفظ هنا.</p>
+          <p class="hint" id="formNote"></p>
         </form>
       </div>
     </div>
@@ -142,8 +113,8 @@
 
 <footer>
   <div class="wrap">
-    <span>© <span id="yr"></span> محمود يوسف — مونتير فيديو</span>
-    <span><a href="about.html">عني</a> · <a href="#work">الشغل</a> · <a href="admin.html">لوحة الرفع</a></span>
+    <span>© <span id="yr"></span> <span id="footName">محمود يوسف</span> — <span id="footTag">مونتير فيديو</span></span>
+    <span><a href="about.html">عني</a> · <a href="#work">الشغل</a></span>
   </div>
 </footer>
 

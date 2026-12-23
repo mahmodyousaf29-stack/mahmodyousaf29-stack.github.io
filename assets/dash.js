@@ -1,0 +1,444 @@
+"use strict";
+(function () {
+  var OWNER = "mahmodyousaf29-stack";
+  var REPO = "mahmodyousaf29-stack.github.io";
+  var BRANCH = "main";
+  var API = "https://api.github.com/repos/" + OWNER + "/" + REPO;
+  var KEY = "portfolio_pat";
+  var MAX_VIDEO = 60 * 1048576, MAX_IMG = 8 * 1048576;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var C = null, SHA = null, dirty = false, busy = false;
+
+  /* ---------- token ---------- */
+  function getToken() { try { return localStorage.getItem(KEY) || ""; } catch (e) { return ""; } }
+  function setToken(t) { try { t ? localStorage.setItem(KEY, t) : localStorage.removeItem(KEY); } catch (e) {} }
+
+  function verify(tok) {
+    return fetch("https://api.github.com/user", {
+      headers: { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json" }, cache: "no-store"
+    }).then(function (r) {
+      if (r.status === 401) throw new Error("التوكن غلط أو اتقفل.");
+      if (!r.ok) throw new Error("جيت هب مردّش (" + r.status + ")");
+      return r.json();
+    }).then(function (u) {
+      if ((u.login || "").toLowerCase() !== OWNER.toLowerCase()) throw new Error("التوكن بتاع حساب تاني (@" + u.login + ")");
+      return u;
+    });
+  }
+
+  /* ---------- helpers ---------- */
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function b64ToUtf8(b64) {
+    var bin = atob(String(b64).replace(/\s/g, ""));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function utf8ToB64(str) {
+    var bytes = new TextEncoder().encode(str), bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function setPath(obj, path, val) {
+    var parts = path.split("."), cur = obj;
+    for (var i = 0; i < parts.length - 1; i++) {
+      var k = /^\d+$/.test(parts[i]) ? +parts[i] : parts[i];
+      if (cur[k] == null) cur[k] = {};
+      cur = cur[k];
+    }
+    var last = parts[parts.length - 1];
+    cur[/^\d+$/.test(last) ? +last : last] = val;
+  }
+  function getPath(obj, path) {
+    var parts = path.split("."), cur = obj;
+    for (var i = 0; i < parts.length; i++) {
+      if (cur == null) return "";
+      cur = cur[/^\d+$/.test(parts[i]) ? +parts[i] : parts[i]];
+    }
+    return cur == null ? "" : cur;
+  }
+  function markDirty(v) {
+    dirty = v !== false;
+    var d = $("dot"); if (d) d.classList.toggle("dirty", dirty);
+    var m = $("saveMsg"); if (m && dirty) m.textContent = "فيه تعديلات مش متحفظة";
+  }
+  function note(t) { var m = $("saveMsg"); if (m) m.textContent = t; }
+
+  /* ---------- api ---------- */
+  function ghGetJson(path) {
+    return fetch(API + "/contents/" + path + "?ref=" + BRANCH + "&t=" + Date.now(), {
+      headers: { Authorization: "Bearer " + getToken(), Accept: "application/vnd.github+json" }, cache: "no-store"
+    }).then(function (r) {
+      if (r.status === 404) return { data: null, sha: null };
+      if (!r.ok) throw new Error("مش عارف يقرا " + path + " (" + r.status + ")");
+      return r.json().then(function (j) { return { data: JSON.parse(b64ToUtf8(j.content)), sha: j.sha }; });
+    });
+  }
+
+  function ghPutFile(path, blob, msg, onProgress) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onerror = function () { reject(new Error("مش عارف يقرا الملف")); };
+      fr.onload = function () {
+        var b64 = String(fr.result).split(",")[1];
+        var body = JSON.stringify({ message: msg, content: b64, branch: BRANCH });
+        var xhr = new XMLHttpRequest();
+        xhr.open("PUT", API + "/contents/" + path);
+        xhr.setRequestHeader("Authorization", "Bearer " + getToken());
+        xhr.setRequestHeader("Accept", "application/vnd.github+json");
+        xhr.setRequestHeader("Content-Type", "application/json");
+        xhr.upload.onprogress = function (e) { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
+        xhr.onload = function () {
+          if (xhr.status < 300) resolve(JSON.parse(xhr.responseText));
+          else reject(new Error(ghErr(xhr)));
+        };
+        xhr.onerror = function () { reject(new Error("الشبكة قطعت — جرب تاني")); };
+        xhr.send(body);
+      };
+      fr.readAsDataURL(blob);
+    });
+  }
+
+  function ghPutJson(path, obj, msg, sha) {
+    var body = JSON.stringify({ message: msg, content: utf8ToB64(JSON.stringify(obj, null, 2)), branch: BRANCH, sha: sha || undefined });
+    return fetch(API + "/contents/" + path, {
+      method: "PUT",
+      headers: { Authorization: "Bearer " + getToken(), Accept: "application/vnd.github+json", "Content-Type": "application/json" },
+      body: body
+    }).then(function (r) {
+      if (!r.ok) return r.text().then(function (t) { throw new Error("الحفظ فشل (" + r.status + ") " + t.slice(0, 120)); });
+      return r.json();
+    });
+  }
+
+  function ghErr(xhr) {
+    try { var j = JSON.parse(xhr.responseText); return j.message || ("خطأ " + xhr.status); }
+    catch (e) { return "خطأ " + xhr.status; }
+  }
+
+  /* ---------- media upload ---------- */
+  function pickFile(accept, maxBytes) {
+    return new Promise(function (resolve) {
+      var inp = document.createElement("input");
+      inp.type = "file"; inp.accept = accept || "video/*";
+      inp.onchange = function () {
+        var f = inp.files && inp.files[0];
+        if (!f) return resolve(null);
+        if (f.size > maxBytes) { alert("الملف كبير: " + (f.size / 1048576).toFixed(1) + " ميجا. الحد " + (maxBytes / 1048576) + " ميجا."); return resolve(null); }
+        resolve(f);
+      };
+      inp.click();
+    });
+  }
+
+  function uploadFor(path, kind, btn) {
+    var isVid = kind === "video";
+    pickFile(isVid ? "video/*" : "image/*", isVid ? MAX_VIDEO : MAX_IMG).then(function (f) {
+      if (!f) return;
+      var dir = path.indexOf("work.items") === 0 ? "work" : "assets";
+      var ext = (f.name.split(".").pop() || (isVid ? "mp4" : "jpg")).toLowerCase().replace(/[^a-z0-9]/g, "");
+      var name = dir + "/" + (isVid ? "v" : "i") + Date.now().toString(36) + "." + ext;
+      var old = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "بيرفع… 0%";
+      ghPutFile(name, f, "Media " + name, function (p) { btn.textContent = "بيرفع… " + Math.round(p * 100) + "%"; })
+        .then(function () {
+          setPath(C, path, name);
+          markDirty(true);
+          btn.textContent = "تم ✓";
+          renderAll();
+          setTimeout(function () { btn.disabled = false; btn.textContent = old; }, 1200);
+        })
+        .catch(function (e) {
+          btn.disabled = false; btn.textContent = old;
+          alert("الرفع فشل: " + e.message);
+        });
+    });
+  }
+
+  /* ---------- field builders ---------- */
+  function fld(path, label, opts) {
+    opts = opts || {};
+    var v = getPath(C, path);
+    if (opts.type === "area") {
+      return '<div class="fld"><label>' + esc(label) + '</label><textarea data-path="' + path + '" rows="' + (opts.rows || 3) + '">' + esc(v) + "</textarea></div>";
+    }
+    if (opts.type === "select") {
+      return '<div class="fld"><label>' + esc(label) + '</label><select data-path="' + path + '">' +
+        (opts.options || []).map(function (o) {
+          var val = typeof o === "string" ? o : o.key, lab = typeof o === "string" ? o : o.label;
+          return '<option value="' + esc(val) + '"' + (val === v ? " selected" : "") + ">" + esc(lab) + "</option>";
+        }).join("") + "</select></div>";
+    }
+    return '<div class="fld"><label>' + esc(label) + '</label><input data-path="' + path + '" value="' + esc(v) + '"' +
+      (opts.dir ? ' dir="' + opts.dir + '"' : "") + "></div>";
+  }
+
+  function mediaRow(path, kind, label) {
+    var v = getPath(C, path);
+    var isVid = kind === "video";
+    return '<div class="thumbrow">' +
+      (v ? (isVid
+        ? '<div class="ph" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:#8f96a1">فيديو</div>'
+        : '<img src="' + esc(v) + '?t=' + Date.now() + '" alt="">')
+        : '<div class="ph"></div>') +
+      '<div style="flex:1;min-width:0"><div style="font-size:11.5px;color:#8f96a1;word-break:break-all">' + esc(v || "مفيش ملف") + "</div>" +
+      '<button class="btn ghost xs" type="button" data-act="upload" data-path="' + path + '" data-kind="' + kind + '" style="margin-top:6px">' + esc(label) + "</button></div></div>";
+  }
+
+  function strList(path, label, ph) {
+    var arr = getPath(C, path) || [];
+    return '<div class="fld"><label>' + esc(label) + '</label>' +
+      arr.map(function (v, i) {
+        return '<div style="display:flex;gap:6px;margin-bottom:6px">' +
+          '<input data-path="' + path + "." + i + '" value="' + esc(v) + '" placeholder="' + esc(ph || "") + '">' +
+          '<button class="btn danger xs" type="button" data-act="delstr" data-path="' + path + '" data-i="' + i + '">✕</button></div>';
+      }).join("") +
+      '<button class="btn ghost xs" type="button" data-act="addstr" data-path="' + path + '">+ أضف</button></div>';
+  }
+
+  /* ---------- panels ---------- */
+  function panel(id, title, bodyHTML, open) {
+    return '<details class="panel" ' + (open ? "open" : "") + '><summary>' + esc(title) + '</summary><div class="body" id="' + id + '">' + bodyHTML + "</div></details>";
+  }
+
+  function renderAll() {
+    if (!C) return;
+    var cats = (C.work && C.work.categories) || [];
+    var items = (C.work && C.work.items) || [];
+
+    var html = "";
+
+    html += panel("pBrand", "الهوية والشعار",
+      fld("brand.name", "الاسم") + fld("brand.tagline", "الوصف تحت الاسم") +
+      mediaRow("brand.logo", "image", "استبدل اللوجو"));
+
+    html += panel("pHero", "الصفحة الرئيسية (الهيرو)",
+      fld("hero.kicker", "السطر الصغير فوق") +
+      fld("hero.title", "العنوان الكبير (سطر جديد = سطر جديد على الموقع)", { type: "area", rows: 2 }) +
+      fld("hero.text", "الوصف", { type: "area" }) +
+      mediaRow("hero.video", "video", "استبدل فيديو الهيرو") +
+      mediaRow("hero.poster", "image", "استبدل صورة الغلاف") +
+      '<div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
+      fld("hero.cta1.label", "الزرار الأول — النص") + fld("hero.cta1.href", "الزرار الأول — اللينك") +
+      fld("hero.cta2.label", "الزرار التاني — النص") + fld("hero.cta2.href", "الزرار التاني — اللينك") +
+      "</div>" + strList("strip", "الشريط المتحرك (كلمات)", "مثلاً: ريلز ٩:١٦"));
+
+    var catsHTML = cats.map(function (c, i) {
+      return '<div style="display:flex;gap:6px;margin-bottom:6px">' +
+        '<input data-path="work.categories.' + i + '.label" value="' + esc(c.label) + '" placeholder="الاسم اللي بيظهر">' +
+        '<input data-cat-key="' + i + '" data-old="' + esc(c.key) + '" value="' + esc(c.key) + '" placeholder="المفتاح" style="max-width:96px">' +
+        '<button class="btn danger xs" type="button" data-act="delcat" data-i="' + i + '">✕</button></div>';
+    }).join("");
+
+    var itemsHTML = items.map(function (w, i) {
+      return '<div class="item"><div class="hd">' +
+        (w.poster ? '<img src="' + esc(w.poster) + '?t=' + Date.now() + '" alt="">' : "") +
+        "<b>" + esc(w.title || "بدون اسم") + "</b>" +
+        '<button class="btn ghost xs" type="button" data-act="up" data-i="' + i + '">▲</button>' +
+        '<button class="btn ghost xs" type="button" data-act="down" data-i="' + i + '">▼</button>' +
+        '<button class="btn danger xs" type="button" data-act="delwork" data-i="' + i + '">حذف</button></div>' +
+        fld("work.items." + i + ".title", "اسم الشغل") +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
+        fld("work.items." + i + ".client", "العميل") +
+        fld("work.items." + i + ".tag", "التصنيف", { type: "select", options: cats }) + "</div>" +
+        fld("work.items." + i + ".duration", "المدة (مثلاً 0:45)") +
+        mediaRow("work.items." + i + ".src", "video", "استبدل الفيديو") +
+        mediaRow("work.items." + i + ".poster", "image", "استبدل الصورة") +
+        "</div>";
+    }).join("");
+
+    html += panel("pWork", "الشغل",
+      fld("work.title", "عنوان القسم") + fld("work.sub", "الوصف تحت العنوان") +
+      '<div class="fld"><label>التصنيفات</label>' + catsHTML +
+      '<button class="btn ghost xs" type="button" data-act="addcat" style="margin-top:4px">+ تصنيف</button></div>' +
+      '<div class="fld"><label>الشغل (الترتيب من فوق لتحت)</label>' + itemsHTML +
+      '<button class="btn ghost xs" type="button" data-act="addwork" style="margin-top:4px">+ أضف فيديو</button></div>' +
+      fld("work.showreel.label", "زرار تحميل الشوريل — النص") +
+      mediaRow("work.showreel.file", "video", "استبدل ملف الشوريل"));
+
+    var svcHTML = (C.services.items || []).map(function (s, i) {
+      return '<div class="item">' + fld("services.items." + i + ".title", "الخدمة") +
+        fld("services.items." + i + ".text", "الوصف", { type: "area", rows: 2 }) +
+        '<button class="btn danger xs" type="button" data-act="delsvc" data-i="' + i + '">حذف الخدمة</button></div>';
+    }).join("");
+    html += panel("pSvc", "الخدمات",
+      fld("services.title", "عنوان القسم") + svcHTML +
+      '<button class="btn ghost xs" type="button" data-act="addsvc">+ خدمة</button>');
+
+    html += panel("pClients", "العملاء",
+      fld("clients.title", "عنوان القسم") + fld("clients.note", "الملاحظة تحت") +
+      strList("clients.items", "أسماء العملاء", "مثلاً: خطوة | Step"));
+
+    var parasHTML = (C.about.paras || []).map(function (p, i) {
+      return '<div style="display:flex;gap:6px;margin-bottom:6px">' +
+        '<textarea data-path="about.paras.' + i + '" rows="3" style="flex:1">' + esc(p) + "</textarea>" +
+        '<button class="btn danger xs" type="button" data-act="delpara" data-i="' + i + '">✕</button></div>';
+    }).join("");
+    var factsHTML = (C.about.facts || []).map(function (f, i) {
+      return '<div style="display:grid;grid-template-columns:1fr 1.6fr 32px;gap:6px;margin-bottom:6px">' +
+        '<input data-path="about.facts.' + i + '.k" value="' + esc(f.k) + '" placeholder="العنوان">' +
+        '<input data-path="about.facts.' + i + '.v" value="' + esc(f.v) + '" placeholder="التفاصيل">' +
+        '<button class="btn danger xs" type="button" data-act="delfact" data-i="' + i + '">✕</button></div>';
+    }).join("");
+    html += panel("pAbout", "صفحة عني",
+      fld("about.title", "العنوان") +
+      '<div class="fld"><label>النص</label>' + parasHTML +
+      '<button class="btn ghost xs" type="button" data-act="addpara">+ فقرة</button></div>' +
+      '<div class="fld"><label>معلومات سريعة</label>' + factsHTML +
+      '<button class="btn ghost xs" type="button" data-act="addfact">+ معلومة</button></div>');
+
+    html += panel("pContact", "التواصل",
+      fld("contact.title", "العنوان") + fld("contact.text", "النص", { type: "area", rows: 2 }) +
+      fld("contact.whatsapp", "رقم الواتساب (بكود الدولة بدون +)", { dir: "ltr" }) +
+      fld("contact.waMessage", "الرسالة الجاهزة اللي بتفتح في واتساب", { type: "area", rows: 2 }) +
+      strList("contact.formTypes", "أنواع الشغل في الفورم", "مثلاً: ريل / ستوري") +
+      fld("contact.formNote", "الملاحظة تحت الفورم", { type: "area", rows: 2 }));
+
+    $("panels").innerHTML = html;
+    $("panels").style.display = "block";
+    $("savebar").style.display = "block";
+    var bl = $("brandLogo"); if (bl && C.brand && C.brand.logo) bl.src = C.brand.logo;
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener("input", function (e) {
+    var p = e.target.getAttribute && e.target.getAttribute("data-path");
+    if (!p) return;
+    setPath(C, p, e.target.value);
+    markDirty(true);
+    if (p.indexOf("work.items") === 0 && /\.title$/.test(p)) {
+      var i = +p.split(".")[2];
+      var hd = document.querySelectorAll("#pWork .item .hd b")[i];
+      if (hd) hd.textContent = e.target.value || "بدون اسم";
+    }
+  });
+
+  document.addEventListener("change", function (e) {
+    var ck = e.target.getAttribute && e.target.getAttribute("data-cat-key");
+    if (!ck) return;
+    var i = +ck, oldKey = e.target.getAttribute("data-old"), newKey = e.target.value.trim();
+    if (!newKey || newKey === oldKey) return;
+    setPath(C, "work.categories." + i + ".key", newKey);
+    (C.work.items || []).forEach(function (w) { if (w.tag === oldKey) w.tag = newKey; });
+    markDirty(true);
+    renderAll();
+  });
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act]");
+    if (!b) return;
+    var act = b.getAttribute("data-act");
+    var i = b.getAttribute("data-i") != null ? +b.getAttribute("data-i") : null;
+    var path = b.getAttribute("data-path");
+
+    if (act === "upload") { uploadFor(path, b.getAttribute("data-kind"), b); return; }
+
+    if (act === "addstr") { var arr = getPath(C, path) || []; arr.push(""); setPath(C, path, arr); markDirty(true); renderAll(); return; }
+    if (act === "delstr") { var a2 = getPath(C, path) || []; a2.splice(i, 1); setPath(C, path, a2); markDirty(true); renderAll(); return; }
+
+    if (act === "addcat") { C.work.categories = C.work.categories || []; C.work.categories.push({ key: "تصنيف" + (C.work.categories.length + 1), label: "تصنيف جديد" }); markDirty(true); renderAll(); return; }
+    if (act === "delcat") { C.work.categories.splice(i, 1); markDirty(true); renderAll(); return; }
+
+    if (act === "addwork") {
+      C.work.items = C.work.items || [];
+      C.work.items.unshift({ id: "w" + Date.now().toString(36), title: "", client: "", tag: (C.work.categories[0] || {}).key || "", src: "", poster: "", duration: "" });
+      markDirty(true); renderAll();
+      var first = document.querySelector('#pWork input[data-path="work.items.0.title"]');
+      if (first) first.focus();
+      return;
+    }
+    if (act === "delwork") {
+      if (!confirm("تمسح \"" + (C.work.items[i].title || "الفيديو") + "\" من الموقع؟")) return;
+      C.work.items.splice(i, 1); markDirty(true); renderAll(); return;
+    }
+    if (act === "up" || act === "down") {
+      var j = act === "up" ? i - 1 : i + 1;
+      if (j < 0 || j >= C.work.items.length) return;
+      var tmp = C.work.items[i]; C.work.items[i] = C.work.items[j]; C.work.items[j] = tmp;
+      markDirty(true); renderAll(); return;
+    }
+
+    if (act === "addsvc") { C.services.items.push({ title: "خدمة جديدة", text: "" }); markDirty(true); renderAll(); return; }
+    if (act === "delsvc") { C.services.items.splice(i, 1); markDirty(true); renderAll(); return; }
+    if (act === "addpara") { C.about.paras.push(""); markDirty(true); renderAll(); return; }
+    if (act === "delpara") { C.about.paras.splice(i, 1); markDirty(true); renderAll(); return; }
+    if (act === "addfact") { C.about.facts.push({ k: "", v: "" }); markDirty(true); renderAll(); return; }
+    if (act === "delfact") { C.about.facts.splice(i, 1); markDirty(true); renderAll(); return; }
+  });
+
+  /* ---------- save ---------- */
+  function save() {
+    if (busy) return;
+    busy = true;
+    var btn = $("save");
+    btn.disabled = true;
+    note("بيحفظ…");
+    ghGetJson("content.json").then(function (cur) {
+      return ghPutJson("content.json", C, "Update site content", cur.sha);
+    }).then(function () {
+      dirty = false;
+      markDirty(false);
+      var d = $("dot"); if (d) d.classList.remove("dirty");
+      note("تم النشر — الموقع بياخد دقيقة يحدّث نفسه");
+      $("saveMsg").innerHTML = 'تم النشر ✓ <a class="inline" href="index.html?t=' + Date.now() + '" target="_blank" rel="noopener">شوف الموقع</a>';
+      btn.textContent = "تم ✓";
+      setTimeout(function () { btn.textContent = "حفظ ونشر"; }, 2000);
+    }).catch(function (err) {
+      note("الحفظ وقف: " + err.message);
+      if (/401/.test(err.message)) { setToken(""); location.reload(); }
+    }).then(function () { busy = false; btn.disabled = false; });
+  }
+
+  $("save").addEventListener("click", save);
+
+  $("saveTok").addEventListener("click", function () {
+    var t = ($("tok").value || "").trim();
+    if (!t) { $("tokStat").textContent = "الصق التوكن الأول."; return; }
+    $("tokStat").textContent = "بيتحقق…";
+    verify(t).then(function (u) {
+      setToken(t);
+      $("tok").value = "";
+      $("tokStat").textContent = "";
+      boot(true);
+    }).catch(function (e) { $("tokStat").textContent = e.message; });
+  });
+
+  $("resetTok").addEventListener("click", function () {
+    setToken("");
+    $("tokOff").style.display = "block";
+    $("tokOn").style.display = "none";
+    $("panels").style.display = "none";
+    $("savebar").style.display = "none";
+  });
+
+  /* ---------- boot ---------- */
+  function boot(justConnected) {
+    var t = getToken();
+    if (!t) return;
+    verify(t).then(function (u) {
+      $("tokOff").style.display = "none";
+      $("tokOn").style.display = "block";
+      $("tokWho").textContent = "متصل كـ @" + u.login;
+      return ghGetJson("content.json");
+    }).then(function (res) {
+      if (!res || !res.data) { note("مش لاقي content.json في الريبو"); return; }
+      C = res.data; SHA = res.sha;
+      renderAll();
+      if (justConnected) note("جاهز — عدّل أي حاجة ودوس حفظ ونشر");
+    }).catch(function (e) {
+      if (justConnected) alert(e.message);
+      else { setToken(""); }
+    });
+  }
+  boot(false);
+
+  window.addEventListener("beforeunload", function (e) {
+    if (dirty) { e.preventDefault(); e.returnValue = ""; }
+  });
+})();
