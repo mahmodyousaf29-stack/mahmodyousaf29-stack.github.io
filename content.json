@@ -5,7 +5,7 @@
     "logo": "assets/logo-mark.png"
   },
   "hero": {
-    "kicker": "متاح لمشاريع جديدة — شغل جديد",
+    "kicker": "متاح لمشاريع جديدة",
     "title": "مونتاج يخلّي\nالفيديو يوقف السكرول",
     "text": "مونتير فيديو — ريلز وإعلانات وموشن جرافيك. شغل جاهز للنشر، سريع الإيقاع، وبصوت وصورة نضيفين.",
     "video": "",
@@ -49,15 +49,6 @@
       "file": ""
     },
     "items": [
-      {
-        "id": "wmy09bn38",
-        "title": "client test",
-        "client": "",
-        "tag": "reels",
-        "src": "https://res.cloudinary.com/lqownd03/video/upload/v1798037867/portfolio-work/lxsqeqaiiyd8q8nvxkbb.mp4",
-        "poster": "assets/poster-my09bm7e.jpg",
-        "duration": "0:06"
-      },
       {
         "id": "wmy08yfby",
         "title": "ريل — مونتاج",
