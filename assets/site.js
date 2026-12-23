@@ -316,6 +316,17 @@
         if (ok) {
           bar.style.width = "100%";
           msg.textContent = "وصل ✓ شكراً " + (name || "") + " — هشوف الفيديو وأرد عليك.";
+          var link = "";
+          try { var j = JSON.parse(xhr.responseText); link = j.secure_url || j.url || ""; } catch (e) {}
+          var waBtn = $("up-wa");
+          if (waBtn && link) {
+            var body = "فيديو جديد من الموقع" +
+              (name ? "\nالاسم: " + name : "") +
+              (note ? "\nملاحظة: " + note : "") +
+              "\nالملف: " + link;
+            waBtn.href = wa(body);
+            waBtn.style.display = "inline-flex";
+          }
           inp.value = ""; $("up-note").value = "";
         } else {
           msg.textContent = "الرفع ما كملش (" + xhr.status + "). جرب تاني، ولو فضل كده كلّمني على واتساب.";
