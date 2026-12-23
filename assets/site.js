@@ -16,7 +16,7 @@
       title: "الشغل", sub: "اختار تصنيف وشوف القطع. دوس على أي كارت يتفرج.",
       categories: [{ key: "ريل", label: "ريلز" }, { key: "إعلان", label: "إعلانات" }, { key: "موشن", label: "موشن" }],
       showreel: { label: "تحميل الشوريل", file: "reel1.mp4" },
-      items: [{ id: "khatwa-oman", title: "ريل خطوة — الدراسة في عُمان", client: "خطوة | Step", tag: "ريل", src: "reel1.mp4", poster: "reel1.jpg", duration: "0:45" }]
+      items: [{ id: "khatwa-oman", title: "ريل — الدراسة في عُمان", client: "", tag: "ريل", src: "reel1.mp4", poster: "reel1.jpg", duration: "0:45" }]
     },
     services: {
       title: "بعمل إيه",
@@ -26,18 +26,17 @@
         { title: "مونتاج طويل", text: "يوتيوب ومحتوى تعليمي: إيقاع، سرد، وتنظيف صوت." }
       ]
     },
-    clients: { title: "بيشتغل مع", note: "ومشاريع تانية لبراندات وأفراد", items: ["خطوة | Step"] },
+    clients: { title: "بيشتغل مع", note: "", items: [] },
     about: {
       title: "محمود يوسف",
       paras: [
         "مونتير فيديو مستقل. بشتغل مع براندات وشركات وأفراد على ريلز وإعلانات السوشيال، وموشن جرافيك بالبراند، ومونتاج المحتوى الطويل.",
         "شغلي بيقوم على حاجتين: إيقاع يخلّي الواحد ما يسحبش الشاشة، وصورة وصوت نضيفين من غير أي حاجة بتبان رخيصة.",
-        "بشتغل على CapCut Pro، وبعمل موشن جرافيك بالـ AI بـ Google Flow — من غير ما أفقد شكل البراند."
+        "بشتغل على المشروع من الفكرة لحد التصدير، وبسلّم جاهز للنشر على أي منصة."
       ],
       facts: [
         { k: "الشغل", v: "ريلز ٩:١٦ · إعلانات سوشيال · موشن جرافيك · مونتاج طويل" },
-        { k: "الأدوات", v: "CapCut Pro · Google Flow للموشن بالـ AI" },
-        { k: "عميل أشتغل معاه", v: "خطوة | Step — ريلز عن الدراسة في عُمان واختيار الجامعة في مصر" },
+        { k: "التسليم", v: "ملفات جاهزة للنشر على أي منصة، بالمقاسات اللي تحتاجها" },
         { k: "طريقة الشغل", v: "تفاصيل واضحة من الأول، تسليم في الميعاد، وتعديلات لحد ما توصل للشكل اللي في دماغك" }
       ]
     },
@@ -188,6 +187,8 @@
     var cl = c.clients || {};
     setText("clTitle", cl.title);
     var box = $("clients");
+    var sec = box && box.closest ? box.closest("section") : null;
+    if (sec && !(cl.items || []).length) sec.style.display = "none";
     if (box) {
       box.innerHTML = (cl.items || []).map(function (x) { return '<span class="chip">' + esc(x) + "</span>"; }).join("") +
         (cl.note ? '<span class="muted">' + esc(cl.note) + "</span>" : "");

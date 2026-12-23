@@ -4,26 +4,57 @@
   var REPO = "mahmodyousaf29-stack.github.io";
   var BRANCH = "main";
   var API = "https://api.github.com/repos/" + OWNER + "/" + REPO;
-  var KEY = "portfolio_pat";
+  var KEY = "portfolio_pat_s";        /* session only — dies with the tab */
+  var LEGACY_KEY = "portfolio_pat";   /* old persistent key, purged on load */
   var MAX_VIDEO = 60 * 1048576, MAX_IMG = 8 * 1048576;
 
   var $ = function (id) { return document.getElementById(id); };
   var C = null, SHA = null, dirty = false, busy = false;
 
   /* ---------- token ---------- */
-  function getToken() { try { return localStorage.getItem(KEY) || ""; } catch (e) { return ""; } }
-  function setToken(t) { try { t ? localStorage.setItem(KEY, t) : localStorage.removeItem(KEY); } catch (e) {} }
+  function getToken() {
+    try { return sessionStorage.getItem(KEY) || ""; } catch (e) { return ""; }
+  }
+  function setToken(t) {
+    try {
+      if (t) sessionStorage.setItem(KEY, t); else sessionStorage.removeItem(KEY);
+      localStorage.removeItem(LEGACY_KEY);
+    } catch (e) {}
+  }
+  function purgeLegacy() {
+    try { localStorage.removeItem(LEGACY_KEY); } catch (e) {}
+  }
 
-  function verify(tok) {
-    return fetch("https://api.github.com/user", {
+  function gh(path, tok) {
+    return fetch("https://api.github.com" + path, {
       headers: { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json" }, cache: "no-store"
-    }).then(function (r) {
-      if (r.status === 401) throw new Error("التوكن غلط أو اتقفل.");
+    });
+  }
+
+  /* Checks the token is his, can see this one repo, and can write to it. */
+  function verify(tok) {
+    return gh("/user", tok).then(function (r) {
+      if (r.status === 401) throw new Error("التوكن غلط أو اتقفل — اعمل واحد جديد.");
       if (!r.ok) throw new Error("جيت هب مردّش (" + r.status + ")");
       return r.json();
     }).then(function (u) {
-      if ((u.login || "").toLowerCase() !== OWNER.toLowerCase()) throw new Error("التوكن بتاع حساب تاني (@" + u.login + ")");
-      return u;
+      if ((u.login || "").toLowerCase() !== OWNER.toLowerCase()) {
+        throw new Error("التوكن بتاع حساب تاني (@" + u.login + ") — لازم يكون بتاع @" + OWNER);
+      }
+      return gh("/repos/" + OWNER + "/" + REPO, tok);
+    }).then(function (r) {
+      if (r.status === 404) {
+        throw new Error("التوكن مش شايف الريبو ده. وقت ما تعمله اختار Only select repositories → " + REPO);
+      }
+      if (r.status === 403) throw new Error("التوكن مش عنده صلاحية كفاية على الريبو ده.");
+      if (!r.ok) throw new Error("مش عارف يقرا الريبو (" + r.status + ")");
+      return r.json();
+    }).then(function (repo) {
+      var p = repo.permissions || {};
+      if (!p.push) {
+        throw new Error("التوكن ده قراءة بس. لازم يكون فيه Repository permissions → Contents: Read and write.");
+      }
+      return repo;
     });
   }
 
@@ -273,7 +304,7 @@
 
     html += panel("pClients", "العملاء",
       fld("clients.title", "عنوان القسم") + fld("clients.note", "الملاحظة تحت") +
-      strList("clients.items", "أسماء العملاء", "مثلاً: خطوة | Step"));
+      strList("clients.items", "أسماء العملاء", "مثلاً: اسم العميل"));
 
     var parasHTML = (C.about.paras || []).map(function (p, i) {
       return '<div style="display:flex;gap:6px;margin-bottom:6px">' +
@@ -411,6 +442,7 @@
 
   $("resetTok").addEventListener("click", function () {
     setToken("");
+    try { sessionStorage.clear(); } catch (e) {}
     $("tokOff").style.display = "block";
     $("tokOn").style.display = "none";
     $("panels").style.display = "none";
@@ -419,6 +451,7 @@
 
   /* ---------- boot ---------- */
   function boot(justConnected) {
+    purgeLegacy();
     var t = getToken();
     if (!t) return;
     verify(t).then(function (u) {

@@ -70,18 +70,27 @@
 
     <div id="connect" class="panel" style="padding:16px 18px;margin-bottom:12px">
       <div id="tokOff">
-        <div class="fld"><label>توكن جيت هب (مرة واحدة على الجهاز ده)</label>
-          <input id="tok" placeholder="ghp_..." autocomplete="off" spellcheck="false" dir="ltr"></div>
+        <div class="fld"><label>توكن جيت هب — محدود على الريبو ده بس</label>
+          <input id="tok" placeholder="github_pat_..." autocomplete="off" spellcheck="false" dir="ltr"></div>
         <div class="toolbar">
-          <a class="btn ghost xs" href="https://github.com/settings/tokens/new?scopes=repo&description=portfolio-dashboard" target="_blank" rel="noopener">اعمل توكن</a>
+          <a class="btn ghost xs" href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">افتح صفحة التوكن المحدود</a>
           <button class="btn gold xs" id="saveTok" type="button">حفظ واختبار</button>
         </div>
-        <p class="mini" style="margin-top:10px">في صفحة جيت هب: انزل لآخرها، دوس Generate token، انسخ الكود اللي بيبدأ بـ ghp_، والصقه هنا.</p>
+        <ol class="mini" style="margin-top:12px;padding-inline-start:18px">
+          <li>في الصفحة اللي هتفتح: دوس <b>Generate new token</b>.</li>
+          <li><b>Token name</b>: portfolio · <b>Expiration</b>: 90 days.</li>
+          <li><b>Repository access</b> → <b>Only select repositories</b> → اختار <b>mahmodyousaf29-stack.github.io</b>.</li>
+          <li><b>Repository permissions</b> → <b>Contents</b> → <b>Read and write</b> (سيب الباقي زي ما هو).</li>
+          <li><b>Generate token</b> → انسخ الكود اللي بيبدأ بـ <code>github_pat_</code> → الصقه فوق.</li>
+        </ol>
+        <p class="mini" style="margin-top:8px">متستخدمش توكن classic بتاع الحساب كله — ده بيدّي صلاحية على كل الريبوهات.</p>
+        <p class="mini">التوكن بيقعد في المتصفح لحد ما تقفل الصفحة، ومش بيتحفظ على الجهاز.</p>
         <div class="msg" id="tokStat" style="font-size:11.5px;color:var(--mut)"></div>
       </div>
       <div id="tokOn" style="display:none">
         <span class="stat ok" id="tokWho">متصل</span>
-        <div class="toolbar"><button class="btn ghost xs" id="resetTok" type="button">تغيير التوكن</button></div>
+        <div class="toolbar"><button class="btn ghost xs" id="resetTok" type="button">خروج / تغيير التوكن</button></div>
+        <p class="mini" style="margin-top:10px">التوكن في الجلسة دي بس — أول ما تقفل الصفحة بتخرج لوحدك.</p>
       </div>
     </div>
 
