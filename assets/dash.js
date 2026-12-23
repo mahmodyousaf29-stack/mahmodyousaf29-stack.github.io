@@ -457,7 +457,7 @@
       '<div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
       fld("hero.cta1.label", "الزرار الأول — النص") + fld("hero.cta1.href", "الزرار الأول — اللينك", { noEn: true }) +
       fld("hero.cta2.label", "الزرار التاني — النص") + fld("hero.cta2.href", "الزرار التاني — اللينك", { noEn: true }) +
-      "</div>" + strList("strip", "الشريط المتحرك (كلمات)", "مثلاً: ريلز ٩:١٦"));
+      "</div>");
 
     var sections = (cats.length ? cats : [{ key: "reels", label: "ريلز وإعلانات وسوشيال" }, { key: "motion", label: "موشن جرافيك" }]);
 
@@ -689,32 +689,19 @@
   /* Keeps anything the remote copy has that this page never saw, applies the
      edits made here, and drops items with no video. A stale tab can no longer
      delete work. */
-  /* Fields the page depends on that a stale tab may not know about. A save must
-     never blank one of these because the tab it came from never saw it. */
-  var KEEP_FIELDS = ["hero.video", "hero.poster", "hero.before", "hero.beforePoster", "brand.logo", "contact.whatsapp"];
-
   function getP(o, path) {
     var cur = o, parts = path.split(".");
     for (var i = 0; i < parts.length; i++) { if (cur == null || typeof cur !== "object") return undefined; cur = cur[parts[i]]; }
     return cur;
   }
-  function setP(o, path, v) {
-    var parts = path.split("."), cur = o;
-    for (var i = 0; i < parts.length - 1; i++) {
-      if (!cur[parts[i]] || typeof cur[parts[i]] !== "object") cur[parts[i]] = {};
-      cur = cur[parts[i]];
-    }
-    cur[parts[parts.length - 1]] = v;
-  }
-  /* remote is the base: anything this tab never saw survives the save. */
+  /* remote is the base: a field this tab never loaded survives the save.
+     A field this tab DOES hold wins, including an empty one — clearing must stick. */
   function deepMerge(remote, local) {
     var out = JSON.parse(JSON.stringify(remote || {}));
     Object.keys(local || {}).forEach(function (k) {
       var o = local[k], b = out[k];
       if (o && typeof o === "object" && !Array.isArray(o) && b && typeof b === "object" && !Array.isArray(b)) {
         out[k] = deepMerge(b, o);
-      } else if (o === "" || o == null) {
-        if (!(k in out)) out[k] = o;          /* never blank out a value the remote already has */
       } else {
         out[k] = o;
       }
@@ -726,21 +713,15 @@
     var out = deepMerge(remote, local);
     var rItems = (remote && remote.work && remote.work.items) || [];
     var lItems = (local && local.work && local.work.items) || [];
-    var byId = {};
-    lItems.forEach(function (w) { if (w && w.id) byId[w.id] = w; });
-    var merged = rItems.map(function (r) {
-      var l = byId[r.id];
-      if (l) delete byId[r.id];
-      return l ? Object.assign({}, r, l) : r;
+    var rById = {};
+    rItems.forEach(function (w) { if (w && w.id) rById[w.id] = w; });
+    /* the dashboard list is authoritative: deleted items stay deleted, and an
+       item keeps any remote field this tab never saw */
+    var merged = lItems.filter(function (w) { return w && w.src; }).map(function (w) {
+      return Object.assign({}, rById[w.id] || {}, w);
     });
-    var extra = lItems.filter(function (w) { return w && w.src && !rItems.some(function (r) { return r.id === w.id; }); });
-    merged = extra.concat(merged).filter(function (w) { return w && w.src; });
     out.work = out.work || {};
     out.work.items = merged;
-    KEEP_FIELDS.forEach(function (p) {
-      var rv = getP(remote, p), lv = getP(local, p);
-      if ((lv == null || lv === "") && rv != null && rv !== "") setP(out, p, rv);
-    });
     return out;
   }
 

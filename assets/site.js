@@ -20,7 +20,12 @@
     ar: {
       navWork: "الشغل", navAbout: "عني", navContact: "تواصل", navWa: "كلّمني واتساب",
       plate: "ريلز · إعلانات · موشن", soon: "قريباً", back: "→ رجوع لكل الأقسام",
-      pieces: function (n) { return n + " شغل"; }, empty: "مفيش شغل في القسم ده لسه.",
+      pieces: function (n) {
+        if (n === 1) return "شغل واحد";
+        if (n === 2) return "قطعتين";
+        var d = String(n).replace(/[0-9]/g, function (c) { return "٠١٢٣٤٥٦٧٨٩"[+c]; });
+        return n <= 10 ? d + " قطع" : d + " قطعة";
+      }, empty: "مفيش شغل في القسم ده لسه.",
       home: "الرئيسية", close: "إغلاق",
       ctHint: "اللينك بيفتح واتساب برسالة جاهزة — تقدر تعدّلها قبل ما تبعتها.",
       fName: "اسمك", fNamePh: "اكتب اسمك", fType: "نوع الشغل", fBudget: "الميزانية (اختياري)",
@@ -49,7 +54,7 @@
       bfDelivery: "متى تحتاج التسليم؟", bfDeliveryCustom: "أو اكتب بنفسك",
       bfSend: "ابعت البريف", bfFallback: "افتح واتساب وابعت البريف",
       bfNote: "ملحوظة: أنا مبستخدمش موسيقى.",
-      bfNeedName: "اكتب اسمك الأول، واختار نوع الفيديو.", bfSumEmpty: "لسه مفيش اختيارات — اختار نوع الفيديو والمنصة.",
+      bfNeedName: "اكتب اسمك الأول، واختار نوع الفيديو.", bfNeedNameOnly: "اكتب اسمك الأول.", bfNeedType: "اختار نوع الفيديو.", bfSumEmpty: "لسه مفيش اختيارات — اختار نوع الفيديو والمنصة.",
       bfLengthPh: "مثلاً 0:30", bfBudgetPh: ""
     },
     en: {
@@ -84,7 +89,7 @@
       bfDelivery: "When do you need it?", bfDeliveryCustom: "or type your own",
       bfSend: "Send the brief", bfFallback: "Open WhatsApp and send the brief",
       bfNote: "Note: I don't use music.",
-      bfNeedName: "Add your name first, and pick a video type.", bfSumEmpty: "Nothing picked yet — choose a video type and a platform.",
+      bfNeedName: "Add your name first, and pick a video type.", bfNeedNameOnly: "Add your name first.", bfNeedType: "Pick a video type.", bfSumEmpty: "Nothing picked yet — choose a video type and a platform.",
       bfLengthPh: "e.g. 0:30", bfBudgetPh: ""
     }
   };
@@ -128,7 +133,6 @@
       cta1: { label: "شوف الشغل", href: "#work" },
       cta2: { label: "عني أكتر", href: "about.html" }
     },
-    strip: ["ريلز ٩:١٦", "إعلانات سوشيال", "موشن جرافيك بالبراند", "مونتاج طويل", "كابشن متحرك"],
     work: {
       title: "الشغل", sub: "اختار تصنيف وشوف القطع. دوس على أي كارت يتفرج.",
       categories: [{ key: "ريل", label: "ريلز" }, { key: "إعلان", label: "إعلانات" }, { key: "موشن", label: "موشن" }],
@@ -181,7 +185,13 @@
     }
     return cur == null ? fb : cur;
   }
-  function setText(id, v) { var e = $(id); if (e && v != null) e.textContent = v; }
+  function setText(id, v) {
+    var e = $(id);
+    if (!e) return;
+    var txt = v == null ? "" : String(v);
+    e.textContent = txt;
+    e.style.display = txt === "" ? "none" : "";   /* an emptied field leaves no blank on the page */
+  }
 
   var C = DEFAULT;
   var works = [];
@@ -207,6 +217,12 @@
     return "https://wa.me/" + (pick(C, "contact.whatsapp", "") || "") + "?text=" + encodeURIComponent(text || dflt);
   }
 
+  function heroSrc(u) {
+    if (!u || u.indexOf("res.cloudinary.com") < 0 || u.indexOf("/video/upload/") < 0) return u;
+    if (/\/video\/upload\/[a-z]{1,3}_[^/]*\//i.test(u)) return u;      /* already transformed */
+    return u.replace("/video/upload/", "/video/upload/w_720,q_auto:good,br_600k,f_auto/");
+  }
+
   function renderHero(c) {
     var h = c.hero || {};
     setText("heroKicker", tv(h, "kicker"));
@@ -226,10 +242,13 @@
         }
       }
       if (hv) {
+        /* one phone-sized file, and both layers ask for the same URL so the
+           browser fetches it once instead of twice */
+        hv = heroSrc(hv);
         var pst = hp ? ' poster="' + esc(hp) + '"' : "";
         /* the "before" side takes its own media source when hero.before is set;
            otherwise the same clip is shown with the ungraded look */
-        var bSrc = h.before || hv;
+        var bSrc = h.before ? heroSrc(h.before) : hv;
         var bPst = h.before ? (h.beforePoster ? ' poster="' + esc(h.beforePoster) + '"' : "") : pst;
         var bFlat = h.before ? "" : " cmp-flat";
         box.innerHTML =
@@ -256,10 +275,6 @@
     if (c1) c1.style.display = (C.work && (C.work.items || []).length) ? "" : "none";
     if (c1 && h.cta1) { c1.textContent = tv(h.cta1, "label"); c1.href = h.cta1.href || "#work"; }
     if (c2 && h.cta2) { c2.textContent = tv(h.cta2, "label"); c2.href = h.cta2.href || "about.html"; }
-    var st = $("strip");
-    if (st && Array.isArray(c.strip)) {
-      st.innerHTML = tvArr(c, "strip").map(function (s) { return "<span>" + esc(s) + "</span>"; }).join("");
-    }
     var waT = $("waTop"), waB = $("waBig");
     if (waT) waT.href = wa();
     if (waB) waB.href = wa();
@@ -513,6 +528,7 @@
     if (cap) cap.textContent = wt + (wc ? " — " + wc : "");
     ov.classList.add("on");
     document.body.style.overflow = "hidden";
+    pv.muted = true;                       /* a muted video is allowed to autoplay */
     var p = pv.play(); if (p && p.catch) p.catch(function () {});
   }
   function closePlayer() {
@@ -745,6 +761,20 @@
     if (id === "f-length" || id === "f-deadline" || id === "f-budget" || id === "f-deliv-custom") briefSummary();
   });
 
+  function fieldError(el, msg) {
+    if (!el) return;
+    var box = el.closest ? el.closest(".field") : null;
+    if (!box) box = el.parentNode;
+    var e = box.querySelector(".ferr");
+    if (!e) { e = document.createElement("p"); e.className = "ferr"; box.appendChild(e); }
+    e.textContent = msg;
+    var top = e.getBoundingClientRect().top + (window.pageYOffset || 0) - 92;
+    window.scrollTo({ top: top, behavior: "smooth" });
+  }
+  function clearErrors() {
+    Array.prototype.forEach.call(document.querySelectorAll(".ferr"), function (e) { e.textContent = ""; });
+  }
+
   var form = $("cform");
   if (form) {
     form.addEventListener("submit", function (e) {
@@ -765,10 +795,12 @@
           okDate = mo >= 1 && mo <= 12 && dd >= 1 && dd <= 31 && dt.getMonth() === mo - 1 && dt.getDate() === dd;
           if (okDate) dl = ("0" + dd).slice(-2) + "/" + ("0" + mo).slice(-2) + "/" + yy;
         }
-        if (!okDate) { if (note) note.textContent = t("bfDateBad"); return; }
+        if (!okDate) { fieldError($("f-deadline"), t("bfDateBad")); return; }
       }
       var bType = briefPick("type"), bPlat = briefPick("platform"), bDeliv = briefDelivery();
-      if (!name || !bType) { if (note) note.textContent = t("bfNeedName"); return; }
+      clearErrors();
+      if (!name) { fieldError($("f-name"), t("bfNeedNameOnly")); return; }
+      if (!bType) { fieldError($("f-type-chips"), t("bfNeedType")); return; }
       if (note) note.textContent = "";
 
       var btn = $("bfSend"), oldTxt = btn ? btn.textContent : "";
@@ -886,7 +918,7 @@
     var root = document.documentElement;
     if (!root.className || root.className.indexOf("js-motion") < 0) return;
     var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var items = document.querySelectorAll(".sec-head, .svc, .card, .field, .strip .wrap > *, .clients .box, .cta, .about-body > *, .facts span");
+    var items = document.querySelectorAll(".sec-head, .svc, .card, .field, .clients .box, .cta, .about-body > *, .facts span");
     if (calm || !("IntersectionObserver" in window)) return;   /* leave everything visible */
     var groups = {};
     Array.prototype.forEach.call(items, function (el, i) {

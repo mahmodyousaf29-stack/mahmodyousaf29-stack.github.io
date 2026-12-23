@@ -501,3 +501,14 @@ html[dir="ltr"] body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Robo
 
 /* the rail carries the connection; no extra tick */
 #process .step-b:before{display:none}
+
+/* ---------- inline field errors ---------- */
+.ferr{margin:6px 0 0;font-size:12.5px;font-weight:700;line-height:1.6;color:#ff9c9c}
+.ferr:empty{display:none}
+
+/* ---------- category grid fills the column for one, two or many ---------- */
+.wgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+@media(min-width:820px){ .wgrid{gap:16px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))} }
+.wgrid.one{grid-template-columns:minmax(0,1fr);max-width:420px;margin-inline:auto}
+@media(min-width:820px){ .wgrid.one{max-width:440px} }
+.wgrid .card{min-width:0}
