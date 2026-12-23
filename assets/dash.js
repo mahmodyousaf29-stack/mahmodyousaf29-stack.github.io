@@ -7,7 +7,7 @@
   var KEY = "portfolio_pat_dev";      /* saved on this device so he pastes the token once */
   var SESSION_KEY = "portfolio_pat_s";/* old session-only key, purged on load */
   var LEGACY_KEY = "portfolio_pat";   /* old classic-token key, purged on load */
-  var MAX_VIDEO = 60 * 1048576, MAX_IMG = 8 * 1048576;
+  var MAX_VIDEO = 95 * 1048576, MAX_IMG = 8 * 1048576;
 
   var $ = function (id) { return document.getElementById(id); };
   var C = null, SHA = null, dirty = false, busy = false;
@@ -173,6 +173,25 @@
   }
 
   /* ---------- media upload ---------- */
+  function mb(b) { return (b / 1048576).toFixed(1); }
+
+  /* Rough upload time: GitHub takes base64, so ~1.37x the file goes over the wire.
+     Phones report the downlink, not the uplink, so assume upload is a fraction of it. */
+  function uploadRange(bytes) {
+    var c = navigator.connection || {};
+    var up = 2;                                  /* Mbps, cautious default */
+    var t = c.effectiveType;
+    if (t === "slow-2g") up = 0.15;
+    else if (t === "2g") up = 0.3;
+    else if (t === "3g") up = 0.9;
+    else if (t === "4g") up = 2.5;
+    if (typeof c.downlink === "number" && c.downlink > 0) up = Math.min(c.downlink, 30) * 0.45;
+    var secs = (bytes * 1.37 * 8) / (up * 1e6);  /* base64 + overhead */
+    var lo = Math.max(1, Math.round(secs / 120));
+    var hi = Math.max(lo + 1, Math.round(secs / 30));
+    return lo + " لـ " + hi;
+  }
+
   function pickFile(accept, maxBytes) {
     return new Promise(function (resolve) {
       var inp = document.createElement("input");
@@ -180,7 +199,17 @@
       inp.onchange = function () {
         var f = inp.files && inp.files[0];
         if (!f) return resolve(null);
-        if (f.size > maxBytes) { alert("الملف كبير: " + (f.size / 1048576).toFixed(1) + " ميجا. الحد " + (maxBytes / 1048576) + " ميجا."); return resolve(null); }
+        if (f.size > maxBytes) {
+          alert("الملف ده " + mb(f.size) + " ميجا، والحد الأقصى " + mb(maxBytes) + " ميجا.\n" +
+            "صدّر الريل بجودة أقل شوية أو قصّره، وبعد كده ارفعه.");
+          return resolve(null);
+        }
+        if (f.size > 5 * 1048576) {
+          var go = confirm("الحجم " + mb(f.size) + " ميجا (الحد " + mb(maxBytes) + " ميجا).\n" +
+            "الرفع ممكن ياخد من " + uploadRange(f.size) + " دقيقة. سيب الصفحة مفتوحة لحد ما يخلص.\n" +
+            "نكمل؟");
+          if (!go) return resolve(null);
+        }
         resolve(f);
       };
       inp.click();
