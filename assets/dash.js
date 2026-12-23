@@ -413,8 +413,12 @@
     btn.disabled = true;
     note("بيحفظ…");
     ghGetJson("content.json").then(function (cur) {
+      if (SHA && cur.sha && cur.sha !== SHA) {
+        var ok = confirm("فيه تعديلات اتحفظت على الموقع بعد ما فتحت الصفحة دي (يمكن من جهاز تاني).\nتحفظ نسختك وتكتب فوقها؟");
+        if (!ok) { note("مفيش حاجة اتحفظت — اعمل تحديث للصفحة تشوف آخر نسخة"); throw new Error("cancelled"); }
+      }
       return ghPutJson("content.json", C, "Update site content", cur.sha);
-    }).then(function () {
+    }).then(function (r) { SHA = (r && r.content && r.content.sha) || SHA; return r; }).then(function () {
       dirty = false;
       markDirty(false);
       var d = $("dot"); if (d) d.classList.remove("dirty");
