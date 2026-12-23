@@ -390,10 +390,10 @@
         }).join("") + "</select></div>";
     }
     var arInput = '<input data-path="' + path + '" value="' + esc(v) + '"' +
-      (opts.dir ? ' dir="' + opts.dir + '"' : ' dir="rtl"') + ' placeholder="عربي">';
+      (opts.dir ? ' dir="' + opts.dir + '"' : ' dir="rtl"') + ' placeholder="' + esc(opts.ph || "عربي") + '">';
     if (opts.noEn) return '<div class="fld"><label>' + esc(label) + '</label>' + arInput + "</div>";
     var enVal = getPath(C, path + "En");
-    var enInput = '<input data-path="' + path + 'En" value="' + esc(enVal) + '" dir="ltr" placeholder="English" style="margin-top:6px">';
+    var enInput = '<input data-path="' + path + 'En" value="' + esc(enVal) + '" dir="ltr" placeholder="' + esc(opts.phEn || "English") + '" style="margin-top:6px">';
     return '<div class="fld"><label>' + esc(label) + '</label>' + arInput + enInput + "</div>";
   }
 
@@ -545,7 +545,9 @@
     }).join("");
     html += panel("pProcess", "طريقة الشغل (الخطوات)",
       fld("process.title", "عنوان القسم") + fld("process.sub", "الوصف تحت العنوان") + stepHTML +
-      fld("process.delivery", "مدة التسليم") + fld("process.revisions", "التعديلات"));
+      fld("process.delivery", "مدة التسليم", { ph: "مثلاً: التسليم في ٣ أيام عمل", phEn: "e.g. delivered in 3 working days" }) +
+      fld("process.revisions", "التعديلات", { ph: "مثلاً: جولتين تعديل", phEn: "e.g. two rounds of revisions" }) +
+      '<p class="mini" style="font-size:11px;color:#8f96a1;margin:6px 0 0">لو سيبتهم فاضيين، الشرطين دول مش هيظهروا على الموقع.</p>');
 
     html += panel("pBrief", "البريف (٥ أسئلة)",
       fld("brief.title", "عنوان البريف") + fld("brief.sub", "الوصف تحت العنوان") +

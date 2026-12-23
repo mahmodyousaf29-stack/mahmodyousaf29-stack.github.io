@@ -205,10 +205,10 @@
         "dEn": "Publish-ready files in the sizes you need."
       }
     ],
-    "delivery": "مدة التسليم: [اكتب المدة هنا]",
-    "deliveryEn": "Delivery: [add your turnaround]",
-    "revisions": "التعديلات: [اكتب العدد هنا]",
-    "revisionsEn": "Revisions: [add how many]"
+    "delivery": "",
+    "deliveryEn": "",
+    "revisions": "",
+    "revisionsEn": ""
   },
   "brief": {
     "title": "ابعت بريف المشروع",

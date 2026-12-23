@@ -44,6 +44,7 @@
       aboutKicker: "عني", ctaWork: "شوف الشغل", ctaTalk: "اتكلم معايا",
       before: "قبل", after: "بعد", cmpAria: "اسحب للمقارنة بين قبل وبعد",
       bfType: "نوع الفيديو", bfLength: "المدة", bfPlatform: "المنصة", bfDeadline: "الموعد النهائي",
+      bfDatePh: "يوم/شهر/سنة", bfDateBad: "الموعد لازم يكون بالشكل يوم/شهر/سنة، مثلاً 30/12/2026.",
       bfSend: "ابعت البريف على واتساب", bfFallback: "افتح واتساب وابعت البريف",
       bfNeedName: "اكتب اسمك الأول، واختار نوع الفيديو.", bfSumEmpty: "لسه مفيش اختيارات — اختار نوع الفيديو والمنصة.",
       bfLengthPh: "مثلاً 0:30", bfBudgetPh: "مثلاً ٣٠٠٠ جنيه"
@@ -75,6 +76,7 @@
       aboutKicker: "About", ctaWork: "See the work", ctaTalk: "Talk to me",
       before: "Before", after: "After", cmpAria: "Drag to compare before and after",
       bfType: "Type of video", bfLength: "Length", bfPlatform: "Platform", bfDeadline: "Deadline",
+      bfDatePh: "dd/mm/yyyy", bfDateBad: "Use dd/mm/yyyy, for example 30/12/2026.",
       bfSend: "Send the brief on WhatsApp", bfFallback: "Open WhatsApp and send the brief",
       bfNeedName: "Add your name first, and pick a video type.", bfSumEmpty: "Nothing picked yet — choose a video type and a platform.",
       bfLengthPh: "e.g. 0:30", bfBudgetPh: "e.g. 3000 EGP"
@@ -531,9 +533,12 @@
     var meta = $("stepsMeta");
     if (meta) {
       var bits = [];
-      if (tv(pr, "delivery")) bits.push('<span class="meta-chip">' + esc(tv(pr, "delivery")) + "</span>");
-      if (tv(pr, "revisions")) bits.push('<span class="meta-chip">' + esc(tv(pr, "revisions")) + "</span>");
+      var real = function (v) { var x = String(v || "").trim(); return x && !/^\[.*\]$/.test(x) ? x : ""; };
+      var dlc = real(tv(pr, "delivery")), rvc = real(tv(pr, "revisions"));
+      if (dlc) bits.push('<span class="meta-chip">' + esc(dlc) + "</span>");
+      if (rvc) bits.push('<span class="meta-chip">' + esc(rvc) + "</span>");
       meta.innerHTML = bits.join("");
+      meta.style.display = bits.length ? "" : "none";
     }
     initRail();
   }
@@ -602,6 +607,8 @@
     }
     chips(tBox, types, "type");
     chips(pBox, plats, "platform");
+    var dlEl = $("f-deadline");
+    if (dlEl) { dlEl.placeholder = t("bfDatePh"); dlEl.setAttribute("inputmode", "numeric"); }
     var lenEl = $("f-length"), bdEl = $("f-budget");
     if (lenEl) lenEl.placeholder = t("bfLengthPh");
     if (bdEl) bdEl.placeholder = t("bfBudgetPh");
@@ -631,16 +638,25 @@
       e.preventDefault();
       var name = ($("f-name").value || "").trim();
       var len = ($("f-length").value || "").trim();
-      var dl = ($("f-deadline").value || "").trim();
       var bd = ($("f-budget").value || "").trim();
       var note = $("formNote");
+      var dlRaw = ($("f-deadline").value || "").trim();
+      var dl = "";
+      if (dlRaw) {
+        var mm = dlRaw.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/);
+        var okDate = false;
+        if (mm) {
+          var dd = +mm[1], mo = +mm[2], yy = +mm[3];
+          if (yy < 100) yy += 2000;
+          var dt = new Date(yy, mo - 1, dd);
+          okDate = mo >= 1 && mo <= 12 && dd >= 1 && dd <= 31 && dt.getMonth() === mo - 1 && dt.getDate() === dd;
+          if (okDate) dl = ("0" + dd).slice(-2) + "/" + ("0" + mo).slice(-2) + "/" + yy;
+        }
+        if (!okDate) { if (note) note.textContent = t("bfDateBad"); return; }
+      }
       var bType = briefPick("type"), bPlat = briefPick("platform");
       if (!name || !bType) { if (note) note.textContent = t("bfNeedName"); return; }
       if (note) note.textContent = "";
-      if (dl && /^\d{4}-\d{2}-\d{2}$/.test(dl)) {
-        var p = dl.split("-");
-        dl = p[2] + "/" + p[1] + "/" + p[0];
-      }
       var first = tv(C.brand, "name").split(" ")[0] || "";
       var body = isEn()
         ? ("Hi " + first + ", I'd like to brief you on a video.\n\n" +
