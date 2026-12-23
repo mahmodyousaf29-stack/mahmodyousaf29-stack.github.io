@@ -451,12 +451,32 @@
       return;
     }
     if (act === "newwork") {
-      C.work.items = C.work.items || [];
       var ntag = b.getAttribute("data-tag") || ((C.work.categories || [])[0] || {}).key || "reels";
-      C.work.items.unshift({ id: "w" + Date.now().toString(36), title: "", client: "", tag: ntag, src: "", poster: "", duration: "" });
-      markDirty(true); renderAll();
-      var upBtn = document.querySelector('#pWork [data-act="upload"][data-path="work.items.0.src"]');
-      if (upBtn) upBtn.click();
+      var oldTxt = b.textContent;
+      pickFile("video/*", MAX_VIDEO).then(function (f) {
+        if (!f) return;                       /* cancelled: no item is created */
+        if (f.size > 5 * 1048576) {
+          var go = confirm("الحجم " + mb(f.size) + " ميجا. الرفع ممكن ياخد من " + uploadRange(f.size) + " دقيقة.\nنكمل؟");
+          if (!go) return;
+        }
+        var name = "work/v" + Date.now().toString(36) + ".mp4";
+        b.disabled = true;
+        b.textContent = "بيرفع… 0%";
+        ghPutFile(name, f, "Media " + name, function (p) { b.textContent = "بيرفع… " + Math.round(p * 100) + "%"; })
+          .then(function () {
+            var base = String(f.name || "").replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
+            C.work.items = C.work.items || [];
+            C.work.items.unshift({ id: "w" + Date.now().toString(36), title: base || "شغل جديد", client: "", tag: ntag, src: name, poster: "", duration: "" });
+            markDirty(true);
+            renderAll();
+            b.textContent = "تم ✓ — دوس حفظ ونشر";
+            setTimeout(function () { b.disabled = false; b.textContent = oldTxt; }, 2500);
+          })
+          .catch(function (e) {
+            b.disabled = false; b.textContent = oldTxt;
+            alert("الرفع فشل: " + (e.message || "") + "\nمفيش حاجة اتضافت للشغل.");
+          });
+      });
       return;
     }
     if (act === "addwork") {
@@ -488,6 +508,27 @@
   });
 
   /* ---------- save ---------- */
+  /* Keeps anything the remote copy has that this page never saw, applies the
+     edits made here, and drops items with no video. A stale tab can no longer
+     delete work. */
+  function mergeContent(remote, local) {
+    var out = JSON.parse(JSON.stringify(local || {}));
+    var rItems = (remote && remote.work && remote.work.items) || [];
+    var lItems = (local && local.work && local.work.items) || [];
+    var byId = {};
+    lItems.forEach(function (w) { if (w && w.id) byId[w.id] = w; });
+    var merged = rItems.map(function (r) {
+      var l = byId[r.id];
+      if (l) delete byId[r.id];
+      return l ? Object.assign({}, r, l) : r;
+    });
+    var extra = lItems.filter(function (w) { return w && w.src && !rItems.some(function (r) { return r.id === w.id; }); });
+    merged = extra.concat(merged).filter(function (w) { return w && w.src; });
+    out.work = out.work || {};
+    out.work.items = merged;
+    return out;
+  }
+
   function save() {
     if (busy) return;
     busy = true;
@@ -495,10 +536,8 @@
     btn.disabled = true;
     note("بيحفظ…");
     ghGetJson("content.json").then(function (cur) {
-      if (SHA && cur.sha && cur.sha !== SHA) {
-        /* never overwrite a newer copy: a stale tab used to wipe uploaded work */
-        throw new Error("stale");
-      }
+      C = mergeContent(cur.data, C);
+      renderAll();
       return ghPutJson("content.json", C, "Update site content", cur.sha);
     }).then(function (r) { SHA = (r && r.content && r.content.sha) || SHA; return r; }).then(function () {
       dirty = false;
@@ -509,12 +548,6 @@
       btn.textContent = "تم ✓";
       setTimeout(function () { btn.textContent = "حفظ ونشر"; }, 2000);
     }).catch(function (err) {
-      if (err && err.message === "stale") {
-        note("الصفحة دي قديمة — هتتحدث حالاً");
-        alert("في تعديلات اتحفظت على الموقع بعد ما فتحت الصفحة دي.\nهعمل تحديث للصفحة تاخد آخر نسخة — بعدها كرر تعديلك مرة تانية.");
-        setTimeout(function () { location.reload(); }, 300);
-        return;
-      }
       note("الحفظ وقف: " + err.message);
       if (/401/.test(err.message)) { setToken(""); location.reload(); }
     }).then(function () { busy = false; btn.disabled = false; });
