@@ -291,3 +291,21 @@ footer a:hover{color:var(--gold-l)}
 .wblock-hd span{font-size:11px;color:#8f96a1}
 .wblock .item{border:0;border-top:1px solid rgba(255,255,255,.06);padding-top:10px;margin-top:10px}
 .wblock .item:first-of-type{border-top:0}
+
+/* ---------- work section tiles ---------- */
+.wtiles{display:grid;gap:12px}
+.wtile{display:flex;align-items:center;gap:12px;width:100%;text-align:right;cursor:pointer;
+  padding:18px 18px;border-radius:16px;border:1px solid rgba(212,175,55,.26);
+  background:linear-gradient(160deg,rgba(212,175,55,.09),rgba(255,255,255,.015));
+  color:#e9edf4;font:inherit;transition:transform .22s ease,box-shadow .28s ease,border-color .2s ease}
+.wtile:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(0,0,0,.45);border-color:rgba(212,175,55,.5)}
+.wtile:active{transform:scale(.995)}
+.wtile .wt-l{flex:1;font-weight:800;font-size:15.5px}
+.wtile .wt-c{font-size:11.5px;color:#d8c08a;font-weight:700;letter-spacing:.3px}
+.wtile .wt-a{font-size:20px;color:#d4af37;line-height:1}
+.wtile.soon{opacity:.55;cursor:default;border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.02)}
+.wtile.soon:hover{transform:none;box-shadow:none;border-color:rgba(255,255,255,.1)}
+.wback{background:none;border:0;color:#d8c08a;font:inherit;font-size:12.5px;font-weight:700;
+  padding:6px 0;margin:0 0 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.wtitle{font-size:16px;font-weight:800;color:#e9edf4;margin:0 0 12px}
+@media(min-width:820px){ .wtiles{grid-template-columns:repeat(3,1fr)} }

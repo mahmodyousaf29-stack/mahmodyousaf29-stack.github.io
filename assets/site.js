@@ -165,6 +165,15 @@
     return el;
   }
 
+  var openCat = null;
+
+  function sectionList(cat) {
+    var known = cats.map(function (c) { return c.key; });
+    var list = works.filter(function (w) { return (w.tag || "") === cat.key; });
+    if (cat === cats[0]) list = list.concat(works.filter(function (w) { return known.indexOf(w.tag || "") < 0; }));
+    return list;
+  }
+
   function drawGrid() {
     var grid = $("grid");
     if (!grid) { toggleWorkLinks(); return; }
@@ -173,23 +182,53 @@
     toggleWorkLinks();
     grid.innerHTML = "";
     if (!works.length) { setText("count", ""); return; }
-    var known = cats.map(function (c) { return c.key; });
-    cats.forEach(function (cat) {
-      var list = works.filter(function (w) { return (w.tag || "") === cat.key; });
-      if (cat === cats[0]) list = list.concat(works.filter(function (w) { return known.indexOf(w.tag || "") < 0; }));
-      if (!list.length) return;
-      var block = document.createElement("div");
-      block.className = "wsec";
+    setText("count", works.length + " شغل");
+
+    if (openCat) {
+      var cat = cats.filter(function (c) { return c.key === openCat; })[0];
+      if (!cat) { openCat = null; return drawGrid(); }
+      var back = document.createElement("button");
+      back.className = "wback";
+      back.type = "button";
+      back.innerHTML = "→ رجوع لكل الأقسام";
+      back.addEventListener("click", function () { openCat = null; drawGrid(); });
+      grid.appendChild(back);
       var h = document.createElement("h3");
+      h.className = "wtitle";
       h.textContent = cat.label;
-      block.appendChild(h);
+      grid.appendChild(h);
+      var list = sectionList(cat);
       var g = document.createElement("div");
       g.className = "wgrid" + (list.length === 1 ? " one" : "");
       list.forEach(function (w) { g.appendChild(cardEl(w)); });
-      block.appendChild(g);
-      grid.appendChild(block);
+      if (!list.length) {
+        var e = document.createElement("p");
+        e.className = "mini";
+        e.textContent = "مفيش شغل في القسم ده لسه.";
+        g.appendChild(e);
+      }
+      grid.appendChild(g);
+      return;
+    }
+
+    var tiles = document.createElement("div");
+    tiles.className = "wtiles";
+    cats.forEach(function (cat) {
+      var list = sectionList(cat);
+      var t = document.createElement("button");
+      t.type = "button";
+      t.className = "wtile" + (list.length ? "" : " soon");
+      t.innerHTML = '<span class="wt-l">' + esc(cat.label) + '</span>' +
+        '<span class="wt-c">' + (list.length ? list.length + " شغل" : "قريباً") + '</span>' +
+        '<span class="wt-a">›</span>';
+      if (list.length) {
+        t.addEventListener("click", function () { openCat = cat.key; drawGrid(); window.scrollTo({ top: grid.getBoundingClientRect().top + window.pageYOffset - 80, behavior: "smooth" }); });
+      } else {
+        t.disabled = true;
+      }
+      tiles.appendChild(t);
     });
-    setText("count", works.length + " شغل");
+    grid.appendChild(tiles);
   }
 
   function renderServices(c) {
