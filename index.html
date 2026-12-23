@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="assets/logo-64.png">
 <link rel="apple-touch-icon" href="assets/logo-180.png">
 <script>document.documentElement.className+=" js-motion";</script>
-<link rel="stylesheet" href="assets/site.css?v=8">
+<link rel="stylesheet" href="assets/site.css?v=9">
 </head>
 <body>
 
@@ -120,7 +120,10 @@
         </div>
         <div class="field">
           <label for="up-file">الفيديو</label>
-          <input id="up-file" type="file" accept="video/*">
+          <label class="filebtn" for="up-file" id="up-filebtn">
+            <span id="up-fname">اختار فيديو من الموبايل</span>
+          </label>
+          <input id="up-file" type="file" accept="video/*" class="hidden-file">
         </div>
         <div class="field">
           <label for="up-note">ملاحظة (اختياري)</label>
@@ -148,6 +151,6 @@
   <div class="cap" id="cap"></div>
 </div></div>
 
-<script src="assets/site.js?v=9"></script>
+<script src="assets/site.js?v=10"></script>
 </body>
 </html>

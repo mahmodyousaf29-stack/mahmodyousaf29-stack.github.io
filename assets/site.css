@@ -278,3 +278,8 @@ footer a:hover{color:var(--gold-l)}
 .upbar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin-top:12px;overflow:hidden;display:none}
 .upbar.on{display:block}
 .upbar-in{height:100%;width:0;background:linear-gradient(90deg,#d4af37,#f3e0a0);transition:width .25s ease}
+.hidden-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
+.filebtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px 14px;
+  border:1px dashed rgba(212,175,55,.45);border-radius:12px;background:rgba(212,175,55,.06);
+  color:#e8d9a8;font-size:13.5px;font-weight:700;cursor:pointer;text-align:center;line-height:1.5}
+.filebtn:active{background:rgba(212,175,55,.12)}

@@ -287,6 +287,11 @@
   function initUpload() {
     var btn = $("up-btn"), inp = $("up-file"), bar = $("up-bar"), wrap = $("up-bar-wrap"), msg = $("up-msg");
     if (!btn || !inp) return;
+    inp.addEventListener("change", function () {
+      var f = inp.files && inp.files[0];
+      var lab = $("up-fname");
+      if (lab) lab.textContent = f ? (f.name.length > 34 ? f.name.slice(0, 31) + "…" : f.name) + " · " + (f.size / 1048576).toFixed(1) + " ميجا" : "اختار فيديو من الموبايل";
+    });
     btn.addEventListener("click", function () {
       var f = inp.files && inp.files[0];
       if (!f) { msg.textContent = "اختار الفيديو الأول."; return; }
@@ -328,6 +333,7 @@
             waBtn.style.display = "inline-flex";
           }
           inp.value = ""; $("up-note").value = "";
+          var lab2 = $("up-fname"); if (lab2) lab2.textContent = "اختار فيديو من الموبايل";
         } else {
           msg.textContent = "الرفع ما كملش (" + xhr.status + "). جرب تاني، ولو فضل كده كلّمني على واتساب.";
         }
