@@ -219,6 +219,7 @@
     return new Promise(function (resolve, reject) {
       var fd = new FormData();
       fd.append("upload_preset", PRESET_WORK);
+      fd.append("folder", "portfolio-work");
       fd.append("file", file);
       var xhr = new XMLHttpRequest();
       xhr.open("POST", CLOUD_VIDEO);

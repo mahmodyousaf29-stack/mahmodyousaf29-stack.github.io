@@ -326,6 +326,28 @@
   function initUpload() {
     var btn = $("up-btn"), inp = $("up-file"), bar = $("up-bar"), wrap = $("up-bar-wrap"), msg = $("up-msg");
     if (!btn || !inp) return;
+    var waBtn = $("up-wa");
+
+    /* Upload failed for any reason: say it plainly and hand over the
+       WhatsApp route right away, so the client is never stuck. */
+    function failUpload(reason) {
+      btn.disabled = false;
+      wrap.classList.remove("on");
+      bar.style.width = "0";
+      msg.textContent = reason + " ابعت الفيديو لمحمود على واتساب من الزرار اللي تحت، ومش هتحتاج تعيد الرفع.";
+      if (!waBtn) return;
+      var name = ($("up-name").value || "").trim();
+      var note = ($("up-note").value || "").trim();
+      var body = "فيديو جديد من الموقع — الرفع من الصفحة ما كملش" +
+        (name ? "\nالاسم: " + name : "") +
+        (note ? "\nملاحظة: " + note : "") +
+        "\nهبعت الفيديو هنا على واتساب.";
+      waBtn.href = wa(body);
+      waBtn.style.display = "inline-flex";
+      waBtn.textContent = "ابعت الفيديو على واتساب";
+      try { waBtn.scrollIntoView({ block: "center" }); } catch (e) {}
+    }
+
     inp.addEventListener("change", function () {
       var f = inp.files && inp.files[0];
       var lab = $("up-fname");
@@ -335,7 +357,10 @@
       var f = inp.files && inp.files[0];
       if (!f) { msg.textContent = "اختار الفيديو الأول."; return; }
       if (!/^video\//.test(f.type)) { msg.textContent = "الملف لازم يكون فيديو."; return; }
-      if (f.size > CLD.max) { msg.textContent = "الفيديو كبير أوي (" + (f.size / 1048576).toFixed(0) + " ميجا). أقصى حجم 100 ميجا."; return; }
+      if (f.size > CLD.max) {
+        failUpload("الفيديو كبير أوي (" + (f.size / 1048576).toFixed(0) + " ميجا) والحد الأقصى 100 ميجا.");
+        return;
+      }
       var name = ($("up-name").value || "").trim();
       var note = ($("up-note").value || "").trim();
       var fd = new FormData();
@@ -362,26 +387,33 @@
           msg.textContent = "وصل ✓ شكراً " + (name || "") + " — هشوف الفيديو وأرد عليك.";
           var link = "";
           try { var j = JSON.parse(xhr.responseText); link = j.secure_url || j.url || ""; } catch (e) {}
-          var waBtn = $("up-wa");
           if (waBtn && link) {
             var body = "فيديو جديد من الموقع" +
               (name ? "\nالاسم: " + name : "") +
               (note ? "\nملاحظة: " + note : "") +
               "\nالملف: " + link;
             waBtn.href = wa(body);
+            waBtn.textContent = "ابعت التفاصيل لمحمود على واتساب";
             waBtn.style.display = "inline-flex";
           }
           inp.value = ""; $("up-note").value = "";
           var lab2 = $("up-fname"); if (lab2) lab2.textContent = "اختار فيديو من الموبايل";
+          setTimeout(function () { wrap.classList.remove("on"); bar.style.width = "0"; }, 4000);
         } else {
-          msg.textContent = "الرفع ما كملش (" + xhr.status + "). جرب تاني، ولو فضل كده كلّمني على واتساب.";
+          var why = "";
+          try { var e2 = JSON.parse(xhr.responseText); why = (e2.error && e2.error.message) || ""; } catch (e) {}
+          if (xhr.status === 420 || /limit|quota|credit/i.test(why)) {
+            failUpload("الرفع ما كملش لأن مساحة الرفع خلصت حالياً.");
+          } else {
+            failUpload("الرفع ما كملش (" + xhr.status + ").");
+          }
         }
-        setTimeout(function () { wrap.classList.remove("on"); bar.style.width = "0"; }, ok ? 4000 : 1500);
       };
       xhr.onerror = function () {
-        btn.disabled = false;
-        wrap.classList.remove("on");
-        msg.textContent = "الشبكة قطعت. جرب تاني أو ابعت على واتساب.";
+        failUpload("الشبكة قطعت والرفع ما كملش.");
+      };
+      xhr.ontimeout = function () {
+        failUpload("الرفع خد وقت أطول من اللازم.");
       };
       xhr.send(fd);
     });
