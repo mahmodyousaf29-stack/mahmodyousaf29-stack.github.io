@@ -427,10 +427,10 @@
           var next = arr.filter(function (x) { return x.id !== w.id; });
           ghPutJson("works.json", next, "Remove work: " + (w.title || ""), cur.sha)
             .then(function () {
-              var jobs = [];
-              if (w.src) jobs.push(ghDeleteFile(w.src));
-              if (w.poster && w.poster.indexOf("work/") === 0) jobs.push(ghDeleteFile(w.poster));
-              return Promise.all(jobs);
+              /* sequential: two commits on the same branch in parallel race each other */
+              return ghDeleteFile(w.src).then(function () {
+                if (w.poster && w.poster.indexOf("work/") === 0) return ghDeleteFile(w.poster);
+              });
             })
             .then(function () { loadList(); })
             .catch(function (err) {
