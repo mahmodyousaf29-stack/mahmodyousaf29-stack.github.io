@@ -496,8 +496,8 @@
     note("بيحفظ…");
     ghGetJson("content.json").then(function (cur) {
       if (SHA && cur.sha && cur.sha !== SHA) {
-        var ok = confirm("فيه تعديلات اتحفظت على الموقع بعد ما فتحت الصفحة دي (يمكن من جهاز تاني).\nتحفظ نسختك وتكتب فوقها؟");
-        if (!ok) { note("مفيش حاجة اتحفظت — اعمل تحديث للصفحة تشوف آخر نسخة"); throw new Error("cancelled"); }
+        /* never overwrite a newer copy: a stale tab used to wipe uploaded work */
+        throw new Error("stale");
       }
       return ghPutJson("content.json", C, "Update site content", cur.sha);
     }).then(function (r) { SHA = (r && r.content && r.content.sha) || SHA; return r; }).then(function () {
@@ -509,6 +509,12 @@
       btn.textContent = "تم ✓";
       setTimeout(function () { btn.textContent = "حفظ ونشر"; }, 2000);
     }).catch(function (err) {
+      if (err && err.message === "stale") {
+        note("الصفحة دي قديمة — هتتحدث حالاً");
+        alert("في تعديلات اتحفظت على الموقع بعد ما فتحت الصفحة دي.\nهعمل تحديث للصفحة تاخد آخر نسخة — بعدها كرر تعديلك مرة تانية.");
+        setTimeout(function () { location.reload(); }, 300);
+        return;
+      }
       note("الحفظ وقف: " + err.message);
       if (/401/.test(err.message)) { setToken(""); location.reload(); }
     }).then(function () { busy = false; btn.disabled = false; });
