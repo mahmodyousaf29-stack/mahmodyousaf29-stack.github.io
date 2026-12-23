@@ -238,6 +238,14 @@
   function renderHero(c) {
     var h = c.hero || {};
     setText("heroKicker", tv(h, "kicker"));
+    /* the wordmark above the headline: his name in Latin, the same as the header */
+    var wmEl = $("heroWordmark");
+    if (wmEl) {
+      var wm = String(h.wordmark || "").trim() || pick(c, "brand.nameEn", "") || pick(c, "brand.name", "");
+      var wmSpan = wmEl.querySelector("span");
+      if (wmSpan) wmSpan.textContent = wm;
+      wmEl.style.display = wm ? "" : "none";
+    }
     var titleEl = $("heroTitle");
     var ht = tv(h, "title");
     if (titleEl && ht) titleEl.innerHTML = esc(ht).replace(/\n/g, "<br>");
@@ -272,7 +280,7 @@
         box.innerHTML =
           '<div class="cmp" id="cmp">' +
             '<video class="cmp-v" id="cmpAfter" src="' + esc(hv) + '"' + pst + ' crossorigin="anonymous"' +
-              ' muted loop playsinline preload="auto" disablepictureinpicture></video>' +
+              ' autoplay muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture></video>' +
             '<div class="cmp-cut" id="cmpCut">' +
               beforeLayer +
             '</div>' +
@@ -306,8 +314,6 @@
     var after = $("cmpAfter"), before = $("cmpBefore"), cut = $("cmpCut"), line = $("cmpLine"), knob = $("cmpKnob");
     if (!after || !before || !cut || !knob) return;
 
-    var conn = navigator.connection || {};
-    var calm = (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) || conn.saveData;
     var pct = 50;
 
     /* one clip, two halves: play the video and mirror each frame onto the canvas */
@@ -361,25 +367,57 @@
     paint(pct);
 
     var isVid = function (el) { return !!el && el.tagName === "VIDEO"; };
-    if (calm) {                       /* reduced motion or Save-Data: still frames, same split */
-      after.removeAttribute("autoplay");
-      if (isVid(before)) before.removeAttribute("autoplay");
-      try { after.pause(); if (isVid(before)) before.pause(); } catch (e) {}
-      return;
-    }
-    after.muted = true;
-    var kick = function (v) { if (!isVid(v)) return; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); };
-    kick(after);
-    if (!isVid(before)) return;          /* the canvas half follows the video; nothing to play */
-    before.muted = true;
-    kick(before);
+
+    /* the reel has to run by itself: muted, inline, looping. A paused frame reads
+       as a broken player, so keep asking until the browser lets it play, and ask
+       again on the first touch, scroll or key press when autoplay was blocked. */
+    var startReel = function () {
+      if (!isVid(after) || !after.isConnected) return;
+      after.muted = true;
+      after.defaultMuted = true;
+      try { after.playsInline = true; after.setAttribute("playsinline", ""); } catch (e) {}
+      if (after.paused) {
+        var pr = after.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      }
+      if (isVid(before) && before.paused) {
+        before.muted = true;
+        try { before.playsInline = true; } catch (e) {}
+        var pb = before.play();
+        if (pb && pb.catch) pb.catch(function () {});
+      }
+    };
+
+    after.addEventListener("playing", function () {
+      box.classList.add("is-live");
+      /* the still frame was only ever a placeholder: once real frames run,
+         drop it so a pause can never bring the poster back */
+      if (after.getAttribute("poster")) after.removeAttribute("poster");
+      if (isVid(before) && before.paused) startReel();
+    });
+    after.addEventListener("loadeddata", startReel);
+    after.addEventListener("canplay", startReel);
+    after.addEventListener("canplaythrough", startReel);
+    after.addEventListener("loadedmetadata", startReel);
+    after.addEventListener("pause", function () { setTimeout(startReel, 140); });
+    ["touchstart", "pointerdown", "scroll", "keydown", "click"].forEach(function (ev) {
+      window.addEventListener(ev, startReel, { passive: true });
+    });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) startReel(); });
+    [0, 150, 400, 900, 1600, 2600, 4200, 7000].forEach(function (ms) { setTimeout(startReel, ms); });
+    startReel();
+
+    if (!isVid(before)) return;          /* the canvas half follows the video; nothing else to play */
+    /* both halves show the same moment: the second video is slaved to the first */
     after.addEventListener("timeupdate", function () {
       if (Math.abs(before.currentTime - after.currentTime) > 0.18) {
         try { before.currentTime = after.currentTime; } catch (e) {}
       }
     });
-    after.addEventListener("play", function () { if (before.paused) kick(before); });
-    before.addEventListener("play", function () { if (after.paused) kick(after); });
+    after.addEventListener("seeked", function () {
+      try { before.currentTime = after.currentTime; } catch (e) {}
+    });
+    before.addEventListener("play", function () { if (after.paused) startReel(); });
   }
 
   var cats = [{ key: "reels", label: "ريلز وإعلانات وسوشيال" }, { key: "motion", label: "موشن جرافيك" }];

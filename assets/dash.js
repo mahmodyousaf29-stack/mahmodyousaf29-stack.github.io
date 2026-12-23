@@ -447,6 +447,7 @@
 
     html += panel("pHero", "الصفحة الرئيسية (الهيرو)",
       fld("hero.kicker", "السطر الصغير فوق") +
+      fld("hero.wordmark", "الاسم فوق العنوان (بالحروف اللاتينية)", { noEn: true, dir: "ltr", ph: "Mahmoud Yousaf" }) +
       fld("hero.title", "العنوان الكبير (سطر جديد = سطر جديد على الموقع)", { type: "area", rows: 2 }) +
       fld("hero.text", "الوصف", { type: "area" }) +
       mediaRow("hero.image", "image", "استبدل صورة الهيرو") +

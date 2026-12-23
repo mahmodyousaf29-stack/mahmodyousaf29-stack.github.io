@@ -342,11 +342,12 @@ html[dir="ltr"] body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Robo
 .cmp-knob{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;
   border:2px solid #d4af37;background:rgba(8,8,10,.74);color:#f3dc9a;display:flex;align-items:center;justify-content:center;
   pointer-events:auto;cursor:ew-resize;padding:0;box-shadow:0 6px 20px rgba(0,0,0,.5)}
-.cmp-knob i{width:16px;height:10px;position:relative;display:block}
-.cmp-knob i:before,.cmp-knob i:after{content:"";position:absolute;top:0;width:0;height:0;
-  border-top:5px solid transparent;border-bottom:5px solid transparent}
-.cmp-knob i:before{left:0;border-right:6px solid #f3dc9a}
-.cmp-knob i:after{right:0;border-left:6px solid #f3dc9a}
+.cmp-knob{width:44px;height:44px}
+.cmp-knob i{width:22px;height:14px;position:relative;display:block}
+.cmp-knob i:before,.cmp-knob i:after{content:"";position:absolute;top:50%;width:7px;height:7px;margin-top:-4.5px;
+  border-left:2px solid #f3dc9a;border-bottom:2px solid #f3dc9a}
+.cmp-knob i:before{left:1px;transform:rotate(45deg)}
+.cmp-knob i:after{right:1px;transform:rotate(-135deg)}
 .cmp-tag{position:absolute;bottom:14px;font-size:10.5px;font-weight:800;letter-spacing:1.8px;
   padding:5px 11px;border-radius:9px;background:rgba(5,5,6,.62);border:1px solid rgba(212,175,55,.3);
   color:#e8d9a8;backdrop-filter:blur(6px)}
@@ -551,3 +552,17 @@ html[dir="ltr"] body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Robo
 .mat-style .mat-t{direction:auto;text-align:start}
 .mat-pick-t{white-space:nowrap;font-size:12px}
 .mat-n{max-width:50%;font-size:11px}
+
+/* ---------- wordmark above the hero headline ---------- */
+.wordmark{display:flex;align-items:center;gap:12px;margin:14px 0 12px;direction:ltr;
+  unicode-bidi:isolate;justify-content:flex-start}
+[dir="rtl"] .wordmark{justify-content:flex-start}
+.wordmark i{display:block;width:26px;height:1px;flex:0 0 auto;
+  background:linear-gradient(90deg,rgba(212,175,55,0),#d4af37)}
+[dir="rtl"] .wordmark i{background:linear-gradient(270deg,rgba(212,175,55,0),#d4af37)}
+.wordmark span{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.34em;
+  color:#e8d9a8;white-space:nowrap;
+  background:linear-gradient(180deg,#f7e7b4,#d4af37 65%,#b48c26);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+@media(max-width:420px){ .wordmark span{font-size:11.5px;letter-spacing:.26em} }
+[dir="rtl"] .wordmark{flex-direction:row-reverse;justify-content:flex-start}
