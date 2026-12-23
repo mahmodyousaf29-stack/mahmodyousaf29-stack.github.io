@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="assets/logo-64.png">
 <link rel="apple-touch-icon" href="assets/logo-180.png">
 <script>document.documentElement.className+=" js-motion";</script>
-<link rel="stylesheet" href="assets/site.css?v=14">
+<link rel="stylesheet" href="assets/site.css?v=15">
 </head>
 <body>
 
@@ -116,6 +116,11 @@
             <label data-i18n="bfPlatform">المنصة</label>
             <div class="chips" id="f-plat-chips" data-group="platform"></div>
           </div>
+          <div class="field">
+            <label data-i18n="bfDelivery">متى تحتاج التسليم؟</label>
+            <div class="chips" id="f-deliv-chips" data-group="delivery"></div>
+            <input id="f-deliv-custom" style="margin-top:8px" data-i18n-ph="bfDeliveryCustom" placeholder="أو اكتب بنفسك">
+          </div>
           <div class="two">
             <div class="field">
               <label for="f-deadline" data-i18n="bfDeadline">الموعد النهائي</label>
@@ -126,34 +131,21 @@
               <input id="f-budget" placeholder="e.g. 3000 EGP" data-i18n-ph="fBudgetPh">
             </div>
           </div>
+          <div class="field bf-file">
+            <label data-i18n="upFile">الفيديو</label>
+            <label class="filebtn" for="up-file" id="up-filebtn">
+              <span id="up-fname" data-i18n="upPick">اختار فيديو من الموبايل</span>
+            </label>
+            <input id="up-file" type="file" accept="video/*" class="hidden-file">
+            <p class="mini" style="margin:6px 0 0" data-i18n="upOptional">لو الفيديو جاهز ارفعه هنا — اختياري، وبيروح لمحمود على طول.</p>
+            <div class="upbar" id="up-bar-wrap"><div class="upbar-in" id="up-bar"></div></div>
+            <p class="hint" id="up-msg"></p>
+          </div>
           <div class="brief-sum" id="briefSum"></div>
           <button class="btn p" type="submit" id="bfSend" data-i18n="bfSend">ابعت البريف على واتساب</button>
           <a class="btn wa" id="bfFallback" href="#" target="_blank" rel="noopener" style="display:none;margin-top:10px" data-i18n="bfFallback">افتح واتساب وابعت البريف</a>
           <p class="hint" id="formNote"></p>
         </form>
-      </div>
-      <div class="box sendvid">
-        <h3 data-i18n="upTitle">Got a finished video? Send it here</h3>
-        <p class="mini" data-i18n="upMini">Pick the video from your phone and it comes straight to me — no sign-up, no email.</p>
-        <div class="field">
-          <label for="up-name" data-i18n="upName">Your name</label>
-          <input id="up-name" placeholder="Type your name" autocomplete="name" data-i18n-ph="fNamePh">
-        </div>
-        <div class="field">
-          <label for="up-file" data-i18n="upFile">Video</label>
-          <label class="filebtn" for="up-file" id="up-filebtn">
-            <span id="up-fname" data-i18n="upPick">Choose a video from your phone</span>
-          </label>
-          <input id="up-file" type="file" accept="video/*" class="hidden-file">
-        </div>
-        <div class="field">
-          <label for="up-note" data-i18n="upNote">Note (optional)</label>
-          <input id="up-note" placeholder="Type of work, length, any details" data-i18n-ph="upNotePh">
-        </div>
-        <button class="btn p" id="up-btn" type="button" data-i18n="upBtn">Upload the video</button>
-        <div class="upbar" id="up-bar-wrap"><div class="upbar-in" id="up-bar"></div></div>
-        <p class="hint" id="up-msg"></p>
-        <a class="btn wa" id="up-wa" href="#" target="_blank" rel="noopener" style="display:none;margin-top:10px" data-i18n="upWa">Send the video to Mahmoud on WhatsApp</a>
       </div>
     </div>
   </div>
@@ -172,6 +164,6 @@
   <div class="cap" id="cap"></div>
 </div></div>
 
-<script src="assets/site.js?v=18"></script>
+<script src="assets/site.js?v=20"></script>
 </body>
 </html>

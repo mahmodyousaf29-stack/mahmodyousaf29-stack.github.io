@@ -388,3 +388,43 @@ html[dir="ltr"] body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Robo
 #process .step.seen{opacity:1}
 #process .step-n{transition:box-shadow .35s ease,border-color .35s ease}
 #process .step.seen .step-n{border-color:rgba(212,175,55,.8);box-shadow:0 0 0 5px rgba(5,5,6,.92),0 0 26px rgba(212,175,55,.32)}
+
+/* ---------- designed chip control (type / platform / delivery) ---------- */
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:2px}
+@media(min-width:560px){ .chips{grid-template-columns:repeat(3,minmax(0,1fr))} }
+.chip-btn{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;
+  padding:10px 12px;font:inherit;font-size:12.5px;font-weight:700;line-height:1.3;text-align:center;
+  color:#aeb6c1;background:rgba(255,255,255,.018);border:1px solid rgba(255,255,255,.1);
+  border-radius:12px;cursor:pointer;transition:background .18s,border-color .18s,color .18s,transform .12s,box-shadow .18s}
+.chip-btn:hover{border-color:rgba(212,175,55,.42);color:#f2f4f7}
+.chip-btn:active{transform:scale(.985)}
+.chip-btn:focus-visible{outline:2px solid rgba(212,175,55,.55);outline-offset:2px}
+.chip-btn.on{background:linear-gradient(165deg,#f6e3a8,#d4af37 58%,#b48c26);color:#1a1206;
+  border-color:transparent;box-shadow:0 10px 24px rgba(212,175,55,.22)}
+.chip-btn.on:before{content:"✓";font-size:11px;font-weight:900;line-height:1;opacity:.9}
+.chip-btn.on:hover{color:#1a1206}
+
+/* ---------- contact: one full-width panel, big and comfortable ---------- */
+.contact{grid-template-columns:1fr !important}
+.contact > div:first-child{max-width:640px}
+.contact .box{width:100%;padding:26px 22px}
+@media(min-width:760px){ .contact .box{padding:34px 34px} }
+.contact .box h3{font-size:clamp(19px,2.4vw,23px);letter-spacing:-.2px}
+.contact .box .mini{font-size:13.5px;line-height:1.8;max-width:56ch}
+.contact .field{gap:9px;margin-bottom:18px}
+.contact .field label{font-size:12.5px;letter-spacing:.2px}
+.contact .field input,.contact .field select,.contact .field textarea{
+  font-size:15px;padding:14px 14px;border-radius:13px;min-height:50px}
+.contact .field input[type=file].hidden-file{display:none}
+.contact .bf-file .filebtn{min-height:104px;border-radius:16px;font-size:14px;padding:22px 16px;
+  border-width:1.5px;flex-direction:column;gap:8px;line-height:1.5}
+.contact .bf-file .filebtn:before{content:"↑";font-size:20px;font-weight:900;color:#d4af37;line-height:1}
+.contact .bf-file .filebtn span{max-width:100%;word-break:break-all}
+.contact #briefSum{margin:4px 0 18px}
+.contact #bfSend{width:100%;min-height:54px;font-size:15px;border-radius:14px}
+.contact .chips{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:700px){ .contact .chips{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media(min-width:1000px){ .contact .chips{grid-template-columns:repeat(4,minmax(0,1fr))} }
+.contact .chip-btn{min-height:50px;font-size:13px}
+.contact .two{grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:520px){ .contact .two{grid-template-columns:1fr} }

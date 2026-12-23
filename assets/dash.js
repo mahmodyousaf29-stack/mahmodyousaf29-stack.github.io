@@ -553,6 +553,9 @@
       fld("brief.title", "عنوان البريف") + fld("brief.sub", "الوصف تحت العنوان") +
       strList("brief.types", "أنواع الفيديو (اختيارات)") +
       strList("brief.platforms", "المنصات (اختيارات)") +
+      fld("brief.deliveryLabel", "سؤال التسليم") +
+      strList("brief.deliveryOptions", "اختيارات التسليم") +
+      fld("brief.deliveryCustom", "نص الخيار الحر تحت الاختيارات") +
       fld("brief.send", "نص زرار الإرسال"));
 
     html += panel("pContact", "التواصل",

@@ -205,10 +205,10 @@
         "dEn": "Publish-ready files in the sizes you need."
       }
     ],
-    "delivery": "",
-    "deliveryEn": "",
-    "revisions": "",
-    "revisionsEn": ""
+    "delivery": "التسليم: من يومين لأسبوع",
+    "deliveryEn": "Delivery: 2 days to a week",
+    "revisions": "التعديلات: لحد ما يعجبك",
+    "revisionsEn": "Revisions: until you're happy"
   },
   "brief": {
     "title": "ابعت بريف المشروع",
@@ -244,6 +244,20 @@
       "LinkedIn"
     ],
     "send": "ابعت البريف على واتساب",
-    "sendEn": "Send the brief on WhatsApp"
+    "sendEn": "Send the brief on WhatsApp",
+    "deliveryLabel": "متى تحتاج التسليم؟",
+    "deliveryLabelEn": "When do you need it?",
+    "deliveryOptions": [
+      "يومين",
+      "٣ أيام",
+      "لحد أسبوع"
+    ],
+    "deliveryOptionsEn": [
+      "2 days",
+      "3 days",
+      "Up to a week"
+    ],
+    "deliveryCustom": "أو اكتب بنفسك",
+    "deliveryCustomEn": "or type your own"
   }
 }

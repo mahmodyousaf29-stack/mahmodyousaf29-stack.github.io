@@ -27,6 +27,7 @@
       fBudgetPh: "مثلاً ٣٠٠٠ جنيه", fMsg: "تفاصيل المشروع", fMsgPh: "نوع المحتوى، المدة، عدد الفيديوهات، وموعد التسليم",
       fSend: "ابعت على واتساب",
       upTitle: "عندك فيديو جاهز؟ ابعته هنا",
+      upOptional: "لو الفيديو جاهز ارفعه هنا — اختياري، وبيروح لمحمود على طول.",
       upMini: "اختار الفيديو من موبايلك، وبيروح لك على طول — من غير تسجيل ولا إيميل.",
       upName: "اسمك", upFile: "الفيديو", upPick: "اختار فيديو من الموبايل", upNote: "ملاحظة (اختياري)",
       upNotePh: "نوع الشغل، المدة، أي تفاصيل", upBtn: "ارفع الفيديو",
@@ -45,6 +46,7 @@
       before: "قبل", after: "بعد", cmpAria: "اسحب للمقارنة بين قبل وبعد",
       bfType: "نوع الفيديو", bfLength: "المدة", bfPlatform: "المنصة", bfDeadline: "الموعد النهائي",
       bfDatePh: "يوم/شهر/سنة", bfDateBad: "الموعد لازم يكون بالشكل يوم/شهر/سنة، مثلاً 30/12/2026.",
+      bfDelivery: "متى تحتاج التسليم؟", bfDeliveryCustom: "أو اكتب بنفسك",
       bfSend: "ابعت البريف على واتساب", bfFallback: "افتح واتساب وابعت البريف",
       bfNeedName: "اكتب اسمك الأول، واختار نوع الفيديو.", bfSumEmpty: "لسه مفيش اختيارات — اختار نوع الفيديو والمنصة.",
       bfLengthPh: "مثلاً 0:30", bfBudgetPh: "مثلاً ٣٠٠٠ جنيه"
@@ -59,6 +61,7 @@
       fBudgetPh: "e.g. 3000 EGP", fMsg: "Project details", fMsgPh: "Content type, length, number of videos, delivery date",
       fSend: "Send on WhatsApp",
       upTitle: "Got a finished video? Send it here",
+      upOptional: "If the video is ready, attach it here — optional, it goes straight to Mahmoud.",
       upMini: "Pick the video from your phone and it comes straight to me — no sign-up, no email.",
       upName: "Your name", upFile: "Video", upPick: "Choose a video from your phone", upNote: "Note (optional)",
       upNotePh: "Type of work, length, any details", upBtn: "Upload the video",
@@ -77,6 +80,7 @@
       before: "Before", after: "After", cmpAria: "Drag to compare before and after",
       bfType: "Type of video", bfLength: "Length", bfPlatform: "Platform", bfDeadline: "Deadline",
       bfDatePh: "dd/mm/yyyy", bfDateBad: "Use dd/mm/yyyy, for example 30/12/2026.",
+      bfDelivery: "When do you need it?", bfDeliveryCustom: "or type your own",
       bfSend: "Send the brief on WhatsApp", bfFallback: "Open WhatsApp and send the brief",
       bfNeedName: "Add your name first, and pick a video type.", bfSumEmpty: "Nothing picked yet — choose a video type and a platform.",
       bfLengthPh: "e.g. 0:30", bfBudgetPh: "e.g. 3000 EGP"
@@ -566,13 +570,22 @@
   }
 
   /* ---------- brief ---------- */
-  var brief = { type: -1, platform: -1 };
+  var brief = { type: -1, platform: -1, delivery: -1 };
 
-  function briefPick(group) {
+  function briefList(group) {
     var bf = (C && C.brief) || {};
-    var list = tvArr(bf, group === "type" ? "types" : "platforms");
+    if (group === "type") return tvArr(bf, "types");
+    if (group === "platform") return tvArr(bf, "platforms");
+    return tvArr(bf, "deliveryOptions");
+  }
+  function briefPick(group) {
+    var list = briefList(group);
     var i = brief[group];
     return (i >= 0 && i < list.length) ? list[i] : "";
+  }
+  function briefDelivery() {
+    var custom = ($("f-deliv-custom") && $("f-deliv-custom").value || "").trim();
+    return custom || briefPick("delivery");
   }
 
   function briefSummary() {
@@ -580,11 +593,13 @@
     if (!el) return;
     var len = ($("f-length") && $("f-length").value || "").trim();
     var dl = ($("f-deadline") && $("f-deadline").value || "").trim();
+    var dv = briefDelivery();
     var bd = ($("f-budget") && $("f-budget").value || "").trim();
     var bits = [];
     if (briefPick("type")) bits.push(briefPick("type"));
     if (len) bits.push(len);
     if (briefPick("platform")) bits.push(briefPick("platform"));
+    if (dv) bits.push(dv);
     if (dl) bits.push(dl);
     if (bd) bits.push(bd);
     el.innerHTML = bits.length
@@ -597,7 +612,7 @@
     setText("bfTitle", tv(bf, "title"));
     setText("bfSub", tv(bf, "sub"));
     var types = tvArr(bf, "types"), plats = tvArr(bf, "platforms");
-    var tBox = $("f-type-chips"), pBox = $("f-plat-chips");
+    var tBox = $("f-type-chips"), pBox = $("f-plat-chips"), dBox = $("f-deliv-chips");
     function chips(box, list, group) {
       if (!box) return;
       box.innerHTML = list.map(function (x, i) {
@@ -607,6 +622,9 @@
     }
     chips(tBox, types, "type");
     chips(pBox, plats, "platform");
+    chips(dBox, briefList("delivery"), "delivery");
+    var custEl = $("f-deliv-custom");
+    if (custEl) custEl.placeholder = t("bfDeliveryCustom");
     var dlEl = $("f-deadline");
     if (dlEl) { dlEl.placeholder = t("bfDatePh"); dlEl.setAttribute("inputmode", "numeric"); }
     var lenEl = $("f-length"), bdEl = $("f-budget");
@@ -629,7 +647,7 @@
   });
   document.addEventListener("input", function (e) {
     var id = e.target && e.target.id;
-    if (id === "f-length" || id === "f-deadline" || id === "f-budget") briefSummary();
+    if (id === "f-length" || id === "f-deadline" || id === "f-budget" || id === "f-deliv-custom") briefSummary();
   });
 
   var form = $("cform");
@@ -654,32 +672,76 @@
         }
         if (!okDate) { if (note) note.textContent = t("bfDateBad"); return; }
       }
-      var bType = briefPick("type"), bPlat = briefPick("platform");
+      var bType = briefPick("type"), bPlat = briefPick("platform"), bDeliv = briefDelivery();
       if (!name || !bType) { if (note) note.textContent = t("bfNeedName"); return; }
       if (note) note.textContent = "";
-      var first = tv(C.brand, "name").split(" ")[0] || "";
-      var body = isEn()
-        ? ("Hi " + first + ", I'd like to brief you on a video.\n\n" +
-           "Type: " + bType + "\n" +
-           (len ? "Length: " + len + "\n" : "") +
-           (bPlat ? "Platform: " + bPlat + "\n" : "") +
-           (dl ? "Deadline: " + dl + "\n" : "") +
-           (bd ? "Budget: " + bd + "\n" : "") +
-           "\n— " + name)
-        : ("أهلاً " + first + "، عندي بريف فيديو.\n\n" +
-           "النوع: " + bType + "\n" +
-           (len ? "المدة: " + len + "\n" : "") +
-           (bPlat ? "المنصة: " + bPlat + "\n" : "") +
-           (dl ? "الموعد النهائي: " + dl + "\n" : "") +
-           (bd ? "الميزانية: " + bd + "\n" : "") +
-           "\n— " + name);
-      var url = wa(body);
-      var w = window.open(url, "_blank", "noopener");
-      var fb = $("bfFallback");
-      if (fb) {
-        if (!w) { fb.href = url; fb.style.display = "inline-flex"; }
-        else { fb.style.display = "none"; }
+
+      var btn = $("bfSend"), oldTxt = btn ? btn.textContent : "";
+      var msg = $("up-msg"), bar = $("up-bar"), wrap = $("up-bar-wrap");
+
+      function compose(link) {
+        var first = tv(C.brand, "name").split(" ")[0] || "";
+        var body = isEn()
+          ? ("Hi " + first + ", I'd like to brief you on a video.\n\n" +
+             "Type: " + bType + "\n" +
+             (len ? "Length: " + len + "\n" : "") +
+             (bPlat ? "Platform: " + bPlat + "\n" : "") +
+             (bDeliv ? "Delivery: " + bDeliv + "\n" : "") +
+             (dl ? "Deadline: " + dl + "\n" : "") +
+             (bd ? "Budget: " + bd + "\n" : "") +
+             (link ? "File: " + link + "\n" : "") +
+             "\n— " + name)
+          : ("أهلاً " + first + "، عندي بريف فيديو.\n\n" +
+             "النوع: " + bType + "\n" +
+             (len ? "المدة: " + len + "\n" : "") +
+             (bPlat ? "المنصة: " + bPlat + "\n" : "") +
+             (bDeliv ? "التسليم: " + bDeliv + "\n" : "") +
+             (dl ? "الموعد النهائي: " + dl + "\n" : "") +
+             (bd ? "الميزانية: " + bd + "\n" : "") +
+             (link ? "الملف: " + link + "\n" : "") +
+             "\n— " + name);
+        var url = wa(body);
+        var w = window.open(url, "_blank", "noopener");
+        var fb = $("bfFallback");
+        if (fb) {
+          if (!w) { fb.href = url; fb.style.display = "inline-flex"; }
+          else { fb.style.display = "none"; }
+        }
       }
+
+      var file = $("up-file") && $("up-file").files && $("up-file").files[0];
+      if (!file) { compose(""); return; }
+      if (file.size > CLD.max) {
+        if (msg) msg.textContent = t("upTooBig")((file.size / 1048576).toFixed(0), 100) + t("upFailTail");
+        compose("");
+        return;
+      }
+      if (wrap) wrap.classList.add("on");
+      if (btn) btn.disabled = true;
+      if (msg) msg.textContent = t("upStart");
+      clientUpload(file, function (p) {
+        if (bar) bar.style.width = p + "%";
+        if (msg) msg.textContent = t("upPct")(p);
+        if (btn) btn.textContent = t("upPct")(p);
+      }).then(function (link) {
+        if (bar) bar.style.width = "100%";
+        if (msg) msg.textContent = t("upDone")("");
+        compose(link);
+        var inp = $("up-file"); if (inp) inp.value = "";
+        var lab = $("up-fname"); if (lab) lab.textContent = t("upPick");
+      }).catch(function (err) {
+        var st = err && typeof err.status === "number" ? err.status : -2;
+        var why = (err && err.why) || "";
+        var reason = (st === 420 || /limit|quota|credit/i.test(why)) ? t("upQuota")
+          : st === 0 ? t("upNet")
+          : st === -1 ? t("upTimeout")
+          : t("upStatus")(st);
+        if (msg) msg.textContent = reason + t("upFailTail");
+        compose("");                       /* the brief still goes out; the file goes by WhatsApp */
+      }).then(function () {
+        if (btn) { btn.disabled = false; btn.textContent = oldTxt; }
+        setTimeout(function () { if (wrap) wrap.classList.remove("on"); if (bar) bar.style.width = "0"; }, 2500);
+      });
     });
   }
 
@@ -687,107 +749,39 @@
   var CLD = { cloud: "lqownd03", preset: "client_videos", tag: "client-upload", max: 100 * 1048576 };
 
   function initUpload() {
-    var btn = $("up-btn"), inp = $("up-file"), bar = $("up-bar"), wrap = $("up-bar-wrap"), msg = $("up-msg");
-    if (!btn || !inp) return;
-    var waBtn = $("up-wa");
-
-    /* Upload failed for any reason: say it plainly and hand over the
-       WhatsApp route right away, so the client is never stuck. */
-    function failUpload(reason) {
-      btn.disabled = false;
-      wrap.classList.remove("on");
-      bar.style.width = "0";
-      msg.textContent = reason + t("upFailTail");
-      if (!waBtn) return;
-      var name = ($("up-name").value || "").trim();
-      var note = ($("up-note").value || "").trim();
-      var body = isEn()
-        ? ("New video from the website — the upload on the page didn't finish" +
-           (name ? "\nName: " + name : "") +
-           (note ? "\nNote: " + note : "") +
-           "\nI'll send the video here on WhatsApp.")
-        : ("فيديو جديد من الموقع — الرفع من الصفحة ما كملش" +
-           (name ? "\nالاسم: " + name : "") +
-           (note ? "\nملاحظة: " + note : "") +
-           "\nهبعت الفيديو هنا على واتساب.");
-      waBtn.href = wa(body);
-      waBtn.style.display = "inline-flex";
-      waBtn.textContent = t("upWa");
-      try { waBtn.scrollIntoView({ block: "center", inline: "nearest" }); } catch (e) {}
-    }
-
+    var inp = $("up-file");
+    if (!inp) return;
     inp.addEventListener("change", function () {
       var f = inp.files && inp.files[0];
       var lab = $("up-fname");
-      if (lab) lab.textContent = f ? (f.name.length > 34 ? f.name.slice(0, 31) + "…" : f.name) + " · " + t("sizeLab")((f.size / 1048576).toFixed(1)) : t("upPick");
+      if (lab) lab.textContent = f
+        ? (f.name.length > 34 ? f.name.slice(0, 31) + "…" : f.name) + " · " + t("sizeLab")((f.size / 1048576).toFixed(1))
+        : t("upPick");
+      var msg = $("up-msg"); if (msg) msg.textContent = "";
     });
-    btn.addEventListener("click", function () {
-      var f = inp.files && inp.files[0];
-      if (!f) { msg.textContent = t("upNoFile"); return; }
-      if (!/^video\//.test(f.type)) { msg.textContent = t("upNotVideo"); return; }
-      if (f.size > CLD.max) {
-        failUpload(t("upTooBig")((f.size / 1048576).toFixed(0), 100));
-        return;
-      }
-      var name = ($("up-name").value || "").trim();
-      var note = ($("up-note").value || "").trim();
+  }
+
+  /* Uploads one file to Cloudinary with progress; resolves the secure URL. */
+  function clientUpload(file, onProgress) {
+    return new Promise(function (resolve, reject) {
       var fd = new FormData();
-      fd.append("file", f);
+      fd.append("file", file);
       fd.append("upload_preset", CLD.preset);
       fd.append("tags", CLD.tag);
-      if (name || note) fd.append("context", "name=" + (name || "-") + "|note=" + (note || "-"));
       var xhr = new XMLHttpRequest();
       xhr.open("POST", "https://api.cloudinary.com/v1_1/" + CLD.cloud + "/video/upload");
-      btn.disabled = true;
-      wrap.classList.add("on");
-      msg.textContent = t("upStart");
       xhr.upload.onprogress = function (e) {
-        if (!e.lengthComputable) return;
-        var p = Math.round(e.loaded / e.total * 100);
-        bar.style.width = p + "%";
-        msg.textContent = t("upPct")(p);
+        if (e.lengthComputable && onProgress) onProgress(Math.round(e.loaded / e.total * 100));
       };
       xhr.onload = function () {
-        btn.disabled = false;
-        var ok = xhr.status >= 200 && xhr.status < 300;
-        if (ok) {
-          bar.style.width = "100%";
-          msg.textContent = t("upDone")(name);
-          var link = "";
-          try { var j = JSON.parse(xhr.responseText); link = j.secure_url || j.url || ""; } catch (e) {}
-          if (waBtn && link) {
-            var body = (isEn()
-              ? ("New video from the website" +
-                 (name ? "\nName: " + name : "") +
-                 (note ? "\nNote: " + note : "") +
-                 "\nFile: " + link)
-              : ("فيديو جديد من الموقع" +
-                 (name ? "\nالاسم: " + name : "") +
-                 (note ? "\nملاحظة: " + note : "") +
-                 "\nالملف: " + link));
-            waBtn.href = wa(body);
-            waBtn.textContent = t("upWaDetails");
-            waBtn.style.display = "inline-flex";
-          }
-          inp.value = ""; $("up-note").value = "";
-          var lab2 = $("up-fname"); if (lab2) lab2.textContent = t("upPick");
-          setTimeout(function () { wrap.classList.remove("on"); bar.style.width = "0"; }, 4000);
-        } else {
-          var why = "";
-          try { var e2 = JSON.parse(xhr.responseText); why = (e2.error && e2.error.message) || ""; } catch (e) {}
-          if (xhr.status === 420 || /limit|quota|credit/i.test(why)) {
-            failUpload(t("upQuota"));
-          } else {
-            failUpload(t("upStatus")(xhr.status));
-          }
-        }
+        var j = null;
+        try { j = JSON.parse(xhr.responseText); } catch (e) {}
+        if (xhr.status >= 200 && xhr.status < 300 && j && (j.secure_url || j.url)) return resolve(j.secure_url || j.url);
+        var why = (j && j.error && j.error.message) || "";
+        reject({ status: xhr.status, why: why });
       };
-      xhr.onerror = function () {
-        failUpload(t("upNet"));
-      };
-      xhr.ontimeout = function () {
-        failUpload(t("upTimeout"));
-      };
+      xhr.onerror = function () { reject({ status: 0, why: "" }); };
+      xhr.ontimeout = function () { reject({ status: -1, why: "" }); };
       xhr.send(fd);
     });
   }
@@ -807,6 +801,11 @@
       el.classList.add("m-in");
       if (delay) el.style.transitionDelay = delay + "ms";
     });
+    /* safety net: if the observer never fires (odd browsers, headless,
+       reduced-power modes), the content still appears */
+    setTimeout(function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".m-in:not(.m-on)"), function (el) { el.classList.add("m-on"); });
+    }, 1400);
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (e.isIntersecting) { e.target.classList.add("m-on"); io.unobserve(e.target); }
