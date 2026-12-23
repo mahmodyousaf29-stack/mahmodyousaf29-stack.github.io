@@ -2,12 +2,12 @@
   "brand": {
     "name": "محمود  يوسف ",
     "tagline": "مونتير فيديو",
-    "logo": "assets/imy0edomi.jpg",
+    "logo": "assets/logo-mark.png",
     "nameEn": "Mahmoudyousaf",
     "taglineEn": "Video Editor"
   },
   "hero": {
-    "kicker": "",
+    "kicker": "متاح لمشاريع جديدة",
     "title": "مونتاج يخلّي\nالفيديو يوقف السكرول",
     "text": "مونتير فيديو — ريلز وإعلانات وموشن جرافيك. شغل جاهز للنشر، سريع الإيقاع، وبصوت وصورة نضيفين.",
     "video": "https://res.cloudinary.com/lqownd03/video/upload/v1798041229/portfolio-work/avlhivbstezh80qqp7j3.mp4",
@@ -57,12 +57,23 @@
     },
     "items": [
       {
+        "id": "wmy0bd2w0",
+        "title": "يادكتور كشفت",
+        "client": "",
+        "tag": "motion",
+        "src": "https://res.cloudinary.com/lqownd03/video/upload/v1798041311/portfolio-work/pcnuriafwriauxzgahrh.mp4",
+        "poster": "assets/poster-my0bcvpd.jpg",
+        "duration": "0:30",
+        "titleEn": "",
+        "clientEn": ""
+      },
+      {
         "id": "wmy0bbfn2",
-        "title": "رجلك بتوجعك — اختبار",
+        "title": "رجلك بتوجعك",
         "client": "",
         "tag": "reels",
-        "src": "https://res.cloudinary.com/lqownd03/video/upload/v1798046389/portfolio-work/vlbkeflro84bmusiy6sv.mp4",
-        "poster": "assets/poster-my0ee9n8.jpg",
+        "src": "https://res.cloudinary.com/lqownd03/video/upload/v1798041229/portfolio-work/avlhivbstezh80qqp7j3.mp4",
+        "poster": "assets/poster-my0bb471.jpg",
         "duration": "0:31",
         "titleEn": "",
         "clientEn": ""
