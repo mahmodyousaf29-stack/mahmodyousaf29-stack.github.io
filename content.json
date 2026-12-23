@@ -29,13 +29,6 @@
     "before": "",
     "beforePoster": ""
   },
-  "strip": [
-    "ريلز ٩:١٦",
-    "إعلانات سوشيال",
-    "موشن جرافيك بالبراند",
-    "مونتاج طويل",
-    "كابشن متحرك"
-  ],
   "work": {
     "title": "الشغل",
     "sub": "اختار القسم اللي يهمك وشوف الشغل.",
@@ -178,13 +171,6 @@
     ],
     "formNoteEn": "The message is put together and opens in WhatsApp — no sign-up, nothing stored here."
   },
-  "stripEn": [
-    "9:16 reels",
-    "Social ads",
-    "Branded motion",
-    "Long-form edits",
-    "Animated captions"
-  ],
   "process": {
     "title": "طريقة الشغل",
     "titleEn": "How I work",
