@@ -117,25 +117,16 @@
     if (waB) waB.href = wa();
   }
 
+  var cats = [{ key: "reels", label: "ريلز وإعلانات وسوشيال" }, { key: "motion", label: "موشن جرافيك" }];
+
   function renderWork(c) {
     var w = c.work || {};
     setText("workTitle", w.title);
     setText("workSub", w.sub);
     works = Array.isArray(w.items) ? w.items.slice() : [];
-    var cats = Array.isArray(w.categories) ? w.categories : [];
+    if (Array.isArray(w.categories) && w.categories.length) cats = w.categories;
     var f = $("filters");
-    if (f) {
-      f.style.display = works.length ? "" : "none";
-      f.innerHTML = '<button data-f="all" class="on">الكل</button>' +
-        cats.map(function (x) { return '<button data-f="' + esc(x.key) + '">' + esc(x.label) + "</button>"; }).join("");
-      f.onclick = function (e) {
-        var b = e.target.closest("button");
-        if (!b) return;
-        current = b.getAttribute("data-f");
-        [].forEach.call(f.querySelectorAll("button"), function (x) { x.classList.toggle("on", x === b); });
-        drawGrid();
-      };
-    }
+    if (f) { f.style.display = "none"; f.innerHTML = ""; }
     var sr = $("showreelRow");
     if (sr) {
       if (w.showreel && w.showreel.file) {
@@ -155,42 +146,50 @@
     });
   }
 
+  function cardEl(w) {
+    var el = document.createElement("div");
+    el.className = "card";
+    el.setAttribute("role", "button");
+    el.setAttribute("tabindex", "0");
+    el.innerHTML =
+      '<div class="thumb' + (w.poster ? "" : " ph") + '">' +
+      (w.poster ? '<img loading="lazy" src="' + esc(w.poster) + '" alt="' + esc(w.title) + '">' : "") +
+      '<div class="play"><i></i></div>' +
+      (w.duration ? '<div class="dur">' + esc(w.duration) + "</div>" : "") +
+      "</div>" +
+      '<div class="meta"><b>' + esc(w.title) + "</b><small>" + esc(w.client || "") + "</small></div>";
+    el.addEventListener("click", function () { openPlayer(w); });
+    el.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPlayer(w); }
+    });
+    return el;
+  }
+
   function drawGrid() {
     var grid = $("grid");
     if (!grid) { toggleWorkLinks(); return; }
     var sec = grid.closest ? grid.closest("section") : null;
     if (sec) sec.style.display = works.length ? "" : "none";
     toggleWorkLinks();
-    var list = works.filter(function (w) { return current === "all" || w.tag === current; });
     grid.innerHTML = "";
-    grid.classList.toggle("one", list.length === 1);
-    if (!list.length) {
-      var d = document.createElement("div");
-      d.className = "empty";
-      d.style.gridColumn = "1 / -1";
-      d.textContent = "مفيش شغل في التصنيف ده لسه.";
-      grid.appendChild(d);
-    }
-    list.forEach(function (w) {
-      var el = document.createElement("div");
-      el.className = "card";
-      el.setAttribute("role", "button");
-      el.setAttribute("tabindex", "0");
-      el.innerHTML =
-        '<div class="thumb' + (w.poster ? "" : " ph") + '">' +
-        (w.poster ? '<img loading="lazy" src="' + esc(w.poster) + '" alt="' + esc(w.title) + '">' : "") +
-        '<div class="play"><i></i></div>' +
-        (w.tag ? '<div class="tagpill">' + esc(w.tag) + "</div>" : "") +
-        (w.duration ? '<div class="dur">' + esc(w.duration) + "</div>" : "") +
-        "</div>" +
-        '<div class="meta"><b>' + esc(w.title) + "</b><small>" + esc(w.client || "") + "</small></div>";
-      el.addEventListener("click", function () { openPlayer(w); });
-      el.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPlayer(w); }
-      });
-      grid.appendChild(el);
+    if (!works.length) { setText("count", ""); return; }
+    var known = cats.map(function (c) { return c.key; });
+    cats.forEach(function (cat) {
+      var list = works.filter(function (w) { return (w.tag || "") === cat.key; });
+      if (cat === cats[0]) list = list.concat(works.filter(function (w) { return known.indexOf(w.tag || "") < 0; }));
+      if (!list.length) return;
+      var block = document.createElement("div");
+      block.className = "wsec";
+      var h = document.createElement("h3");
+      h.textContent = cat.label;
+      block.appendChild(h);
+      var g = document.createElement("div");
+      g.className = "wgrid" + (list.length === 1 ? " one" : "");
+      list.forEach(function (w) { g.appendChild(cardEl(w)); });
+      block.appendChild(g);
+      grid.appendChild(block);
     });
-    setText("count", list.length + " شغل");
+    setText("count", works.length + " شغل");
   }
 
   function renderServices(c) {
@@ -282,6 +281,44 @@
     });
   }
 
+  /* ---------- motion ---------- */
+  function initMotion() {
+    var root = document.documentElement;
+    if (!root.className || root.className.indexOf("js-motion") < 0) return;
+    var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var items = document.querySelectorAll(".sec-head, .svc, .card, .field, .strip .wrap > *, .clients .box, .cta, .about-body > *, .facts span");
+    if (calm || !("IntersectionObserver" in window)) return;   /* leave everything visible */
+    var groups = {};
+    Array.prototype.forEach.call(items, function (el, i) {
+      var key = el.parentNode ? (el.parentNode.id || el.parentNode.className || i) : i;
+      groups[key] = (groups[key] || 0) + 1;
+      var delay = Math.min((groups[key] - 1) * 70, 350);
+      el.classList.add("m-in");
+      if (delay) el.style.transitionDelay = delay + "ms";
+    });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("m-on"); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+    Array.prototype.forEach.call(document.querySelectorAll(".m-in"), function (el) { io.observe(el); });
+
+    /* gentle depth on the hero plate while scrolling */
+    var media = $("heroMedia");
+    if (media) {
+      var raf = 0;
+      var move = function () {
+        raf = 0;
+        var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+        if (y > 900) return;
+        media.style.transform = "translate3d(0," + (y * 0.05).toFixed(2) + "px,0)";
+      };
+      window.addEventListener("scroll", function () {
+        if (!raf) raf = window.requestAnimationFrame ? requestAnimationFrame(move) : (move(), 0);
+      }, { passive: true });
+    }
+  }
+
   /* ---------- boot ---------- */
   function renderAll() {
     renderBrand(C); renderHero(C); renderWork(C); renderServices(C);
@@ -289,8 +326,9 @@
     var y = $("yr"); if (y) y.textContent = new Date().getFullYear();
   }
   renderAll();
+  initMotion();
   fetch("content.json?t=" + Date.now(), { cache: "no-store" })
     .then(function (r) { if (!r.ok) throw new Error("x"); return r.json(); })
-    .then(function (data) { if (data && typeof data === "object") { C = data; renderAll(); } })
+    .then(function (data) { if (data && typeof data === "object") { C = data; renderAll(); initMotion(); } })
     .catch(function () {});
 })();

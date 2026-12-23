@@ -7,7 +7,7 @@
   var KEY = "portfolio_pat_dev";      /* saved on this device so he pastes the token once */
   var SESSION_KEY = "portfolio_pat_s";/* old session-only key, purged on load */
   var LEGACY_KEY = "portfolio_pat";   /* old classic-token key, purged on load */
-  var MAX_VIDEO = 95 * 1048576, MAX_IMG = 8 * 1048576;
+  var MAX_VIDEO = 38 * 1048576, MAX_IMG = 8 * 1048576;   /* GitHub rejects a base64 file body past ~39 MB */
 
   var $ = function (id) { return document.getElementById(id); };
   var C = null, SHA = null, dirty = false, busy = false;
@@ -204,12 +204,6 @@
             "صدّر الريل بجودة أقل شوية أو قصّره، وبعد كده ارفعه.");
           return resolve(null);
         }
-        if (f.size > 5 * 1048576) {
-          var go = confirm("الحجم " + mb(f.size) + " ميجا (الحد " + mb(maxBytes) + " ميجا).\n" +
-            "الرفع ممكن ياخد من " + uploadRange(f.size) + " دقيقة. سيب الصفحة مفتوحة لحد ما يخلص.\n" +
-            "نكمل؟");
-          if (!go) return resolve(null);
-        }
         resolve(f);
       };
       inp.click();
@@ -218,12 +212,17 @@
 
   function uploadFor(path, kind, btn) {
     var isVid = kind === "video";
+    var old = btn.textContent;
     pickFile(isVid ? "video/*" : "image/*", isVid ? MAX_VIDEO : MAX_IMG).then(function (f) {
       if (!f) return;
+      if (f.size > 5 * 1048576) {
+        var go = confirm("الحجم " + mb(f.size) + " ميجا. الرفع ممكن ياخد من " + uploadRange(f.size) + " دقيقة.\n" +
+          "سيب الصفحة مفتوحة لحد ما يخلص. نكمل؟");
+        if (!go) return;
+      }
       var dir = path.indexOf("work.items") === 0 ? "work" : "assets";
       var ext = (f.name.split(".").pop() || (isVid ? "mp4" : "jpg")).toLowerCase().replace(/[^a-z0-9]/g, "");
       var name = dir + "/" + (isVid ? "v" : "i") + Date.now().toString(36) + "." + ext;
-      var old = btn.textContent;
       btn.disabled = true;
       btn.textContent = "بيرفع… 0%";
       ghPutFile(name, f, "Media " + name, function (p) { btn.textContent = "بيرفع… " + Math.round(p * 100) + "%"; })
@@ -239,6 +238,8 @@
           var m = String(e.message || "");
           if (/not accessible|Resource not accessible/i.test(m) || /\b403\b/.test(m)) {
             alert("جيت هب رفض الرفع: " + MSG_READONLY + "\n\nالملف اللي اخترته لسه زي ما هو — مش محتاج تختاره من الأول.");
+          } else if (/too large/i.test(m)) {
+            alert("جيت هب رفض الملف لأنه كبير. أقصى حجم بيقبله " + mb(MAX_VIDEO) + " ميجا.");
           } else {
             alert("الرفع فشل: " + m + "\nجرب تاني، والملف مش محتاج تختاره من الأول.");
           }
@@ -315,12 +316,7 @@
       fld("hero.cta2.label", "الزرار التاني — النص") + fld("hero.cta2.href", "الزرار التاني — اللينك") +
       "</div>" + strList("strip", "الشريط المتحرك (كلمات)", "مثلاً: ريلز ٩:١٦"));
 
-    var catsHTML = cats.map(function (c, i) {
-      return '<div style="display:flex;gap:6px;margin-bottom:6px">' +
-        '<input data-path="work.categories.' + i + '.label" value="' + esc(c.label) + '" placeholder="الاسم اللي بيظهر">' +
-        '<input data-cat-key="' + i + '" data-old="' + esc(c.key) + '" value="' + esc(c.key) + '" placeholder="المفتاح" style="max-width:96px">' +
-        '<button class="btn danger xs" type="button" data-act="delcat" data-i="' + i + '">✕</button></div>';
-    }).join("");
+    var sections = (cats.length ? cats : [{ key: "reels", label: "ريلز وإعلانات وسوشيال" }, { key: "motion", label: "موشن جرافيك" }]);
 
     var itemsHTML = items.map(function (w, i) {
       return '<div class="item"><div class="hd">' +
@@ -332,7 +328,7 @@
         fld("work.items." + i + ".title", "اسم الشغل") +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
         fld("work.items." + i + ".client", "العميل") +
-        fld("work.items." + i + ".tag", "التصنيف", { type: "select", options: cats }) + "</div>" +
+        fld("work.items." + i + ".tag", "القسم", { type: "select", options: sections }) + "</div>" +
         fld("work.items." + i + ".duration", "المدة (مثلاً 0:45)") +
         mediaRow("work.items." + i + ".src", "video", "استبدل الفيديو") +
         mediaRow("work.items." + i + ".poster", "image", "استبدل الصورة") +
@@ -341,10 +337,10 @@
 
     html += panel("pWork", "الشغل",
       fld("work.title", "عنوان القسم") + fld("work.sub", "الوصف تحت العنوان") +
-      '<div class="fld"><label>التصنيفات</label>' + catsHTML +
-      '<button class="btn ghost xs" type="button" data-act="addcat" style="margin-top:4px">+ تصنيف</button></div>' +
-      '<div class="fld"><label>الشغل (الترتيب من فوق لتحت)</label>' + itemsHTML +
-      '<button class="btn ghost xs" type="button" data-act="addwork" style="margin-top:4px">+ أضف فيديو</button></div>' +
+      '<div class="fld"><label>الشغل — كل فيديو بيتحط في قسمه (الترتيب من فوق لتحت)</label>' + itemsHTML +
+      sections.map(function (sec) {
+        return '<button class="btn ghost xs" type="button" data-act="addwork" data-tag="' + esc(sec.key) + '" style="margin:4px 4px 0 0">+ فيديو في ' + esc(sec.label) + '</button>';
+      }).join("") + '</div>' +
       fld("work.showreel.label", "زرار تحميل الشوريل — النص") +
       mediaRow("work.showreel.file", "video", "استبدل ملف الشوريل"));
 
@@ -433,7 +429,8 @@
 
     if (act === "addwork") {
       C.work.items = C.work.items || [];
-      C.work.items.unshift({ id: "w" + Date.now().toString(36), title: "", client: "", tag: (C.work.categories[0] || {}).key || "", src: "", poster: "", duration: "" });
+      var tag = b.getAttribute("data-tag") || ((C.work.categories || [])[0] || {}).key || "reels";
+      C.work.items.unshift({ id: "w" + Date.now().toString(36), title: "", client: "", tag: tag, src: "", poster: "", duration: "" });
       markDirty(true); renderAll();
       var first = document.querySelector('#pWork input[data-path="work.items.0.title"]');
       if (first) first.focus();

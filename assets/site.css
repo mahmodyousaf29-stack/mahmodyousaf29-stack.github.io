@@ -226,3 +226,43 @@ footer a:hover{color:var(--gold-l)}
 .thumb.ph{background:radial-gradient(60% 60% at 50% 45%,rgba(212,175,55,.16),rgba(212,175,55,0) 72%),linear-gradient(160deg,#101016,#08080b)}
 .thumb.ph:before{content:"";position:absolute;inset:0;background:url(assets/logo-mark.png) center/38% no-repeat;opacity:.85}
 .fsep{font-style:normal;margin:0 5px;opacity:.55}
+
+/* ================= motion ================= */
+@media (prefers-reduced-motion: no-preference){
+  html.js-motion .m-in{opacity:0;transform:translateY(18px);
+    transition:opacity .62s cubic-bezier(.22,.7,.24,1),transform .62s cubic-bezier(.22,.7,.24,1);
+    will-change:opacity,transform}
+  html.js-motion .m-in.m-on{opacity:1;transform:none;will-change:auto}
+
+  /* hero: the mark breathes, the gold drifts */
+  .plate img{animation:plateFloat 7.5s ease-in-out infinite}
+  .plate img.hero-img{animation:plateFloat 8.5s ease-in-out infinite}
+  .plate:before{animation:goldPulse 6s ease-in-out infinite}
+  .pl-rule{animation:ruleShine 4.5s ease-in-out infinite}
+  .hero .kicker{animation:softIn .9s cubic-bezier(.22,.7,.24,1) both}
+  .hero h1{animation:softIn .9s .08s cubic-bezier(.22,.7,.24,1) both}
+  .hero p{animation:softIn .9s .16s cubic-bezier(.22,.7,.24,1) both}
+  .hero .cta{animation:softIn .9s .24s cubic-bezier(.22,.7,.24,1) both}
+
+  /* hover + tap */
+  .btn,.card,.thumb,.nav a,.foot a{transition:transform .22s ease,box-shadow .28s ease,opacity .2s ease,color .2s ease}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(212,175,55,.18)}
+  .btn:active{transform:translateY(0) scale(.985)}
+  .card:hover{transform:translateY(-3px)}
+  .card:hover .thumb img{transform:scale(1.035)}
+  .card:active{transform:scale(.995)}
+  .thumb img{transition:transform .5s cubic-bezier(.22,.7,.24,1)}
+}
+@keyframes plateFloat{0%,100%{transform:translateY(-5px)}50%{transform:translateY(5px)}}
+@keyframes goldPulse{0%,100%{opacity:.55}50%{opacity:.95}}
+@keyframes ruleShine{0%,100%{opacity:.45;width:38px}50%{opacity:1;width:58px}}
+@keyframes softIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ---------- work sections ---------- */
+#grid{display:block}
+.wsec{margin:0 0 34px}
+.wsec h3{display:flex;align-items:center;gap:10px;font-size:15.5px;font-weight:800;letter-spacing:.2px;color:#e9edf4;margin:0 0 14px}
+.wsec h3:before{content:"";width:26px;height:2px;border-radius:2px;background:linear-gradient(90deg,#d4af37,rgba(212,175,55,0))}
+.wgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.wgrid.one{grid-template-columns:1fr;max-width:300px}
+@media(min-width:820px){ .wgrid{grid-template-columns:repeat(3,1fr);gap:16px} }
