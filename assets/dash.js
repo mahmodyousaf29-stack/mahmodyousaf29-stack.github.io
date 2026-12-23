@@ -30,11 +30,16 @@
     } catch (e) {}
   }
 
-  function gh(path, tok) {
+  function gh(path, tok, opts) {
+    opts = opts || {};
+    var h = { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json" };
+    if (opts.body) h["Content-Type"] = "application/json";
     return fetch("https://api.github.com" + path, {
-      headers: { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json" }, cache: "no-store"
+      method: opts.method || "GET", headers: h, body: opts.body || undefined, cache: "no-store"
     });
   }
+
+  var MSG_READONLY = "التوكن ده قراءة بس، فمش هيعرف يرفع أو يحفظ. افتح التوكن من github.com/settings/personal-access-tokens → Repository permissions → Contents → اختار Read and write، وبعد كده الصق التوكن هنا تاني.";
 
   /* Checks the token is his, can see this one repo, and can write to it. */
   function verify(tok) {
@@ -58,10 +63,18 @@
       return r.json();
     }).then(function (repo) {
       var p = repo.permissions || {};
-      if (!p.push) {
-        throw new Error("التوكن ده قراءة بس. لازم يكون فيه Repository permissions → Contents: Read and write.");
-      }
-      return user;
+      if (!p.push) throw new Error(MSG_READONLY);
+      /* permissions.push describes the account, not the token — so prove the
+         write for real: an unreferenced 5-byte blob needs Contents: write and
+         leaves nothing behind in the repo. */
+      return gh("/repos/" + OWNER + "/" + REPO + "/git/blobs", tok, {
+        method: "POST", body: JSON.stringify({ content: "cHJvYmU=", encoding: "base64" })
+      }).then(function (r) {
+        if (r.status === 401 || r.status === 403) throw new Error(MSG_READONLY);
+        if (r.status === 404) throw new Error("التوكن مش شايف الريبو ده. وقت ما تعمله اختار Only select repositories → " + REPO);
+        if (!r.ok) throw new Error("جيت هب رفض اختبار الكتابة (" + r.status + ")");
+        return user;
+      });
     });
   }
 
@@ -194,7 +207,12 @@
         })
         .catch(function (e) {
           btn.disabled = false; btn.textContent = old;
-          alert("الرفع فشل: " + e.message);
+          var m = String(e.message || "");
+          if (/not accessible|Resource not accessible/i.test(m) || /\b403\b/.test(m)) {
+            alert("جيت هب رفض الرفع: " + MSG_READONLY + "\n\nالملف اللي اخترته لسه زي ما هو — مش محتاج تختاره من الأول.");
+          } else {
+            alert("الرفع فشل: " + m + "\nجرب تاني، والملف مش محتاج تختاره من الأول.");
+          }
         });
     });
   }
