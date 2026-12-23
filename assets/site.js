@@ -50,7 +50,7 @@
       bfSend: "ابعت البريف", bfFallback: "افتح واتساب وابعت البريف",
       bfNote: "ملحوظة: أنا مبستخدمش موسيقى.",
       bfNeedName: "اكتب اسمك الأول، واختار نوع الفيديو.", bfSumEmpty: "لسه مفيش اختيارات — اختار نوع الفيديو والمنصة.",
-      bfLengthPh: "مثلاً 0:30", bfBudgetPh: "مثلاً ٣٠٠٠ جنيه"
+      bfLengthPh: "مثلاً 0:30", bfBudgetPh: ""
     },
     en: {
       navWork: "Work", navAbout: "About", navContact: "Contact", navWa: "WhatsApp me",
@@ -85,7 +85,7 @@
       bfSend: "Send the brief", bfFallback: "Open WhatsApp and send the brief",
       bfNote: "Note: I don't use music.",
       bfNeedName: "Add your name first, and pick a video type.", bfSumEmpty: "Nothing picked yet — choose a video type and a platform.",
-      bfLengthPh: "e.g. 0:30", bfBudgetPh: "e.g. 3000 EGP"
+      bfLengthPh: "e.g. 0:30", bfBudgetPh: ""
     }
   };
   function t(k) { var v = T[LANG] ? T[LANG][k] : null; return v == null ? (T.en[k] || "") : v; }
