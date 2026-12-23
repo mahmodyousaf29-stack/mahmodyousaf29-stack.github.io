@@ -22,7 +22,7 @@
 <link rel="icon" type="image/png" href="assets/logo-64.png">
 <link rel="apple-touch-icon" href="assets/logo-180.png">
 <script>document.documentElement.className+=" js-motion";</script>
-<link rel="stylesheet" href="assets/site.css?v=25">
+<link rel="stylesheet" href="assets/site.css?v=26">
 </head>
 <body>
 
@@ -145,45 +145,61 @@
 
             <div class="mat" data-slot="video">
               <span class="mat-l" data-i18n="matVideo">الفيديو</span>
-              <label class="mat-pick" for="up-file"><span data-i18n="matPick">اختار ملف</span></label>
+              <label class="mat-drop" for="up-file">
+                <span class="mat-plus" aria-hidden="true">+</span>
+                <span class="mat-pick-t" data-i18n="matPick">اختار ملف</span>
+                <span class="mat-n" id="mat-video-n" data-i18n="matNone">مفيش ملف</span>
+              </label>
               <input id="up-file" type="file" accept="video/*" class="hidden-file">
-              <span class="mat-n" id="mat-video-n" data-i18n="matNone">مفيش ملف</span>
               <button class="mat-x" type="button" data-clear="up-file" aria-label="مسح">✕</button>
             </div>
 
             <div class="mat" data-slot="logo">
               <span class="mat-l" data-i18n="matLogo">اللوجو</span>
-              <label class="mat-pick" for="mat-logo"><span data-i18n="matPick">اختار ملف</span></label>
+              <label class="mat-drop" for="mat-logo">
+                <span class="mat-plus" aria-hidden="true">+</span>
+                <span class="mat-pick-t" data-i18n="matPick">اختار ملف</span>
+                <span class="mat-n" id="mat-logo-n" data-i18n="matNone">مفيش ملف</span>
+              </label>
               <input id="mat-logo" type="file" accept="image/*" class="hidden-file">
-              <span class="mat-n" id="mat-logo-n" data-i18n="matNone">مفيش ملف</span>
               <button class="mat-x" type="button" data-clear="mat-logo" aria-label="مسح">✕</button>
             </div>
 
             <div class="mat" data-slot="brand">
               <span class="mat-l" data-i18n="matBrand">هوية البراند</span>
-              <label class="mat-pick" for="mat-brand"><span data-i18n="matPick">اختار ملف</span></label>
+              <label class="mat-drop" for="mat-brand">
+                <span class="mat-plus" aria-hidden="true">+</span>
+                <span class="mat-pick-t" data-i18n="matPick">اختار ملف</span>
+                <span class="mat-n" id="mat-brand-n" data-i18n="matNone">مفيش ملف</span>
+              </label>
               <input id="mat-brand" type="file" accept="image/*,.pdf,.zip,application/pdf,application/zip" class="hidden-file">
-              <span class="mat-n" id="mat-brand-n" data-i18n="matNone">مفيش ملف</span>
               <button class="mat-x" type="button" data-clear="mat-brand" aria-label="مسح">✕</button>
             </div>
 
             <div class="mat" data-slot="srt">
               <span class="mat-l" data-i18n="matSrt">ملف ترجمة SRT</span>
-              <label class="mat-pick" for="mat-srt"><span data-i18n="matPick">اختار ملف</span></label>
+              <label class="mat-drop" for="mat-srt">
+                <span class="mat-plus" aria-hidden="true">+</span>
+                <span class="mat-pick-t" data-i18n="matPick">اختار ملف</span>
+                <span class="mat-n" id="mat-srt-n" data-i18n="matNone">مفيش ملف</span>
+              </label>
               <input id="mat-srt" type="file" accept=".srt,text/plain" class="hidden-file">
-              <span class="mat-n" id="mat-srt-n" data-i18n="matNone">مفيش ملف</span>
               <button class="mat-x" type="button" data-clear="mat-srt" aria-label="مسح">✕</button>
             </div>
 
             <div class="mat mat-style" data-slot="style">
               <span class="mat-l" data-i18n="matStyle">ستايل المونتاج</span>
-              <input id="mat-style-text" class="mat-t" data-i18n-ph="matStylePh" placeholder="اكتب الستايل أو حط لينك مرجع">
+              <textarea id="mat-style-text" class="mat-t" rows="2" data-i18n-ph="matStylePh" placeholder="اكتب الستايل أو حط لينك مرجع"></textarea>
             </div>
+
             <div class="mat" data-slot="styleclip">
               <span class="mat-l" data-i18n="matStyleClip">كليب مرجعي (اختياري)</span>
-              <label class="mat-pick" for="mat-style-clip"><span data-i18n="matPick">اختار ملف</span></label>
+              <label class="mat-drop" for="mat-style-clip">
+                <span class="mat-plus" aria-hidden="true">+</span>
+                <span class="mat-pick-t" data-i18n="matPick">اختار ملف</span>
+                <span class="mat-n" id="mat-style-clip-n" data-i18n="matNone">مفيش ملف</span>
+              </label>
               <input id="mat-style-clip" type="file" accept="video/*" class="hidden-file">
-              <span class="mat-n" id="mat-style-clip-n" data-i18n="matNone">مفيش ملف</span>
               <button class="mat-x" type="button" data-clear="mat-style-clip" aria-label="مسح">✕</button>
             </div>
 
@@ -215,6 +231,6 @@
   <div class="cap" id="cap"></div>
 </div></div>
 
-<script src="assets/site.js?v=30"></script>
+<script src="assets/site.js?v=31"></script>
 </body>
 </html>

@@ -862,6 +862,8 @@
       inp.addEventListener("change", function () {
         var f = matFile(m), lab = $(m.n);
         if (lab) lab.textContent = f ? matName(f) : t("matNone");
+        var box = inp.closest ? inp.closest(".mat") : null;
+        if (box) box.classList.toggle("has", !!f);
         matTotal();
       });
     });
@@ -872,6 +874,8 @@
         if (inp) inp.value = "";
         var m = MATS.filter(function (x) { return x.id === id; })[0];
         if (m) { var n = $(m.n); if (n) n.textContent = t("matNone"); }
+        var box = inp && inp.closest ? inp.closest(".mat") : null;
+        if (box) box.classList.remove("has");
         var msg = $("up-msg"); if (msg) msg.textContent = "";
         matTotal();
       });
@@ -992,6 +996,7 @@
         compose("", links);
         MATS.forEach(function (m) { var inp = $(m.id); if (inp) inp.value = ""; });
         Array.prototype.forEach.call(document.querySelectorAll(".mat-n"), function (n) { n.textContent = t("matNone"); });
+        Array.prototype.forEach.call(document.querySelectorAll(".mat.has"), function (b2) { b2.classList.remove("has"); });
         matTotal();
       }).then(function () {
         if (btn) { btn.disabled = false; btn.textContent = oldTxt; }

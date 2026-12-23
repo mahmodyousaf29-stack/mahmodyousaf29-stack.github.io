@@ -513,38 +513,41 @@ html[dir="ltr"] body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Robo
 @media(min-width:820px){ .wgrid.one{max-width:440px} }
 .wgrid .card{min-width:0}
 
-/* ---------- project files: one compact row per slot ---------- */
-.mats{gap:8px}
-.mats-sub{margin:0 0 6px}
-.mat{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:10px;
-  padding:9px 10px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.018)}
-.mat-l{font-size:12.5px;font-weight:800;color:#dfe4ea;white-space:nowrap}
-.mat-pick{font-size:11.5px;font-weight:800;color:#1a1206;background:linear-gradient(165deg,#f3dc9a,#d4af37 60%,#b48c26);
-  border-radius:9px;padding:7px 10px;cursor:pointer;white-space:nowrap}
-.mat-n{font-size:11.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.mat-x{width:26px;height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:transparent;
-  color:#8f96a1;font-size:11px;cursor:pointer;line-height:1}
-.mat-x:hover{color:#ffb4b4;border-color:rgba(255,120,120,.45)}
-.mat-style{grid-template-columns:auto 1fr}
-.mat-t{width:100%;background:#0a0a0d;border:1px solid rgba(255,255,255,.14);color:var(--txt);
-  border-radius:10px;padding:10px 12px;font-family:inherit;font-size:13px;min-width:0}
+
+/* ---------- project files: one quiet block per slot ---------- */
+.mats{gap:0}
+.mats-sub{margin:0 0 12px}
+.mat{position:relative;display:block;margin:0 0 12px;padding:0;border:0;background:none}
+.mat-l{display:block;font-size:11.5px;font-weight:800;letter-spacing:.2px;color:#9aa2ad;margin:0 0 6px}
+.mat-drop{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:12px 14px;
+  border:1px dashed rgba(212,175,55,.3);border-radius:13px;background:rgba(255,255,255,.015);
+  cursor:pointer;transition:border-color .18s,background .18s}
+.mat-drop:hover{border-color:rgba(212,175,55,.5)}
+.mat-plus{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid rgba(212,175,55,.45);color:#d4af37;font-size:13px;font-weight:900;line-height:1;
+  transition:background .18s,color .18s,border-color .18s}
+.mat-pick-t{font-size:12.5px;font-weight:800;color:#e6e9ee}
+.mat-n{margin-inline-start:auto;font-size:11.5px;color:#8f96a1;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;max-width:52%}
+.mat-x{position:absolute;inset-inline-end:-2px;top:-6px;width:22px;height:22px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.18);background:#141418;color:#aeb6c1;font-size:10px;line-height:1;
+  cursor:pointer;display:none;place-items:center;padding:0}
+.mat-x:hover{color:#ffb4b4;border-color:rgba(255,120,120,.5)}
+.mat.has .mat-drop{border-style:solid;border-color:rgba(212,175,55,.55);
+  background:linear-gradient(180deg,rgba(212,175,55,.1),rgba(212,175,55,.025))}
+.mat.has .mat-plus{background:linear-gradient(165deg,#f6e3a8,#d4af37 60%,#b48c26);color:#1a1206;border-color:transparent}
+.mat.has .mat-n{color:#efe3c4}
+.mat.has .mat-x{display:grid}
+.mat-style .mat-t{display:block;width:100%;min-height:74px;resize:vertical;line-height:1.7;
+  background:#0a0a0d;border:1px solid rgba(255,255,255,.14);color:var(--txt);border-radius:13px;
+  padding:12px 14px;font-family:inherit;font-size:13.5px}
+.mat-style .mat-t:focus{outline:none;border-color:rgba(212,175,55,.6)}
 .mats-total{font-size:11.5px;color:#e8d9a8;margin:2px 0 0}
 .mats-total:empty{display:none}
-@media(max-width:420px){
-  .mat{grid-template-columns:auto 1fr auto;grid-template-areas:"l n x" "p p p";row-gap:7px}
-  .mat-l{grid-area:l}.mat-n{grid-area:n;text-align:end}.mat-x{grid-area:x}
-  .mat-pick{grid-area:p;justify-self:start}
-  .mat-style{grid-template-areas:"l l" "t t";grid-template-columns:1fr}
-  .mat-style .mat-t{grid-area:t}
-}
 
-/* picker label: keep the dark text on gold, and one row on a phone */
-.mats .mat-pick,.mats .mat-pick span{color:#1a1206}
-@media(max-width:420px){
-  .mat{grid-template-columns:auto auto 1fr auto;grid-template-areas:none;column-gap:8px}
-  .mat-l,.mat-n,.mat-x,.mat-pick{grid-area:auto}
-  .mat-l{font-size:11.5px}
-  .mat-n{font-size:10.5px;text-align:end}
-  .mat-pick{padding:6px 9px;font-size:10.5px}
-  .mat-style{grid-template-columns:auto 1fr}
-}
+/* clear control sits on the label line, not over the row */
+.mat-l{padding-inline-end:28px}
+.mat-x{top:0;inset-inline-end:0}
+.mat-style .mat-t{direction:auto;text-align:start}
+.mat-pick-t{white-space:nowrap;font-size:12px}
+.mat-n{max-width:50%;font-size:11px}

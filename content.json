@@ -269,5 +269,12 @@
       "srt": "ملف ترجمة SRT",
       "styleClip": "كليب مرجعي"
     }
-  }
+  },
+  "stripEn": [
+    "9:16 reels",
+    "Social ads",
+    "Branded motion",
+    "Long-form edits",
+    "Animated captions"
+  ]
 }
