@@ -255,8 +255,9 @@
       fld("hero.kicker", "السطر الصغير فوق") +
       fld("hero.title", "العنوان الكبير (سطر جديد = سطر جديد على الموقع)", { type: "area", rows: 2 }) +
       fld("hero.text", "الوصف", { type: "area" }) +
-      mediaRow("hero.video", "video", "استبدل فيديو الهيرو") +
-      mediaRow("hero.poster", "image", "استبدل صورة الغلاف") +
+      mediaRow("hero.image", "image", "استبدل صورة الهيرو") +
+      mediaRow("hero.video", "video", "فيديو الهيرو (اختياري — بيغلب الصورة لو موجود)") +
+      mediaRow("hero.poster", "image", "صورة غلاف الفيديو") +
       '<div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
       fld("hero.cta1.label", "الزرار الأول — النص") + fld("hero.cta1.href", "الزرار الأول — اللينك") +
       fld("hero.cta2.label", "الزرار التاني — النص") + fld("hero.cta2.href", "الزرار التاني — اللينك") +
