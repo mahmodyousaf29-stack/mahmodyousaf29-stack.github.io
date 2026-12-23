@@ -51,21 +51,12 @@
     "items": [
       {
         "id": "wmy0avlma",
-        "title": "",
+        "title": "رجلك بتوجعك",
         "client": "",
         "tag": "reels",
         "src": "https://res.cloudinary.com/lqownd03/video/upload/v1798040488/portfolio-work/maoqnzlhilmzjuisqzrg.mp4",
         "poster": "",
         "duration": "0:31"
-      },
-      {
-        "id": "wmy08yfby",
-        "title": "ريل — مونتاج",
-        "client": "",
-        "tag": "reels",
-        "src": "assets/vmy083nyd.mp4",
-        "poster": "assets/poster-reel.jpg",
-        "duration": "0:16"
       }
     ]
   },
