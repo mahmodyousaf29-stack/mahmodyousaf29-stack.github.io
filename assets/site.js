@@ -41,7 +41,8 @@
       upStatus: function (s) { return "الرفع ما كملش (" + s + ")."; },
       upTooBig: function (mb, max) { return "الفيديو كبير أوي (" + mb + " ميجا) والحد الأقصى " + max + " ميجا."; },
       sizeLab: function (mb) { return mb + " ميجا"; },
-      aboutKicker: "عني", ctaWork: "شوف الشغل", ctaTalk: "اتكلم معايا"
+      aboutKicker: "عني", ctaWork: "شوف الشغل", ctaTalk: "اتكلم معايا",
+      before: "قبل", after: "بعد", cmpAria: "اسحب للمقارنة بين قبل وبعد"
     },
     en: {
       navWork: "Work", navAbout: "About", navContact: "Contact", navWa: "WhatsApp me",
@@ -67,7 +68,8 @@
       upStatus: function (s) { return "The upload didn't go through (" + s + ")."; },
       upTooBig: function (mb, max) { return "The video is too big (" + mb + " MB) — the limit is " + max + " MB."; },
       sizeLab: function (mb) { return mb + " MB"; },
-      aboutKicker: "About", ctaWork: "See the work", ctaTalk: "Talk to me"
+      aboutKicker: "About", ctaWork: "See the work", ctaTalk: "Talk to me",
+      before: "Before", after: "After", cmpAria: "Drag to compare before and after"
     }
   };
   function t(k) { var v = T[LANG] ? T[LANG][k] : null; return v == null ? (T.en[k] || "") : v; }
@@ -96,6 +98,7 @@
     try { localStorage.setItem(LANG_KEY, LANG); } catch (e) {}
     applyStatic();
     renderAll();
+    try { document.dispatchEvent(new Event("langchange")); } catch (e) {}
   }
 
   var $ = function (id) { return document.getElementById(id); };
@@ -191,16 +194,28 @@
   function renderHero(c) {
     var h = c.hero || {};
     setText("heroKicker", tv(h, "kicker"));
-    var t = $("heroTitle");
+    var titleEl = $("heroTitle");
     var ht = tv(h, "title");
-    if (t && ht) t.innerHTML = esc(ht).replace(/\n/g, "<br>");
+    if (titleEl && ht) titleEl.innerHTML = esc(ht).replace(/\n/g, "<br>");
     setText("heroText", tv(h, "text"));
     var box = $("heroMedia");
     if (box) {
       if (h.video) {
-        box.innerHTML = '<div class="frame"><video id="heroVideo" src="' + esc(h.video) + '"' +
-          (h.poster ? ' poster="' + esc(h.poster) + '"' : "") +
-          ' autoplay muted loop playsinline preload="auto"></video><div class="glow"></div></div>';
+        var pst = h.poster ? ' poster="' + esc(h.poster) + '"' : "";
+        box.innerHTML =
+          '<div class="cmp" id="cmp">' +
+            '<video class="cmp-v" id="cmpAfter" src="' + esc(h.video) + '"' + pst +
+              ' muted loop playsinline preload="auto" disablepictureinpicture></video>' +
+            '<div class="cmp-cut" id="cmpCut">' +
+              '<video class="cmp-v cmp-flat" id="cmpBefore" src="' + esc(h.video) + '"' + pst +
+                ' muted loop playsinline preload="auto" disablepictureinpicture></video>' +
+            '</div>' +
+            '<span class="cmp-tag cmp-tag-l">' + esc(t("before")) + '</span>' +
+            '<span class="cmp-tag cmp-tag-r">' + esc(t("after")) + '</span>' +
+            '<div class="cmp-line" id="cmpLine"><button class="cmp-knob" id="cmpKnob" type="button" ' +
+              'role="slider" aria-label="' + esc(t("cmpAria")) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">' +
+              '<i></i></button></div>' +
+          '</div>';
       } else {
         var img = h.image || pick(C, "brand.logo", "assets/logo-mark.png");
         box.innerHTML = '<div class="plate"><img class="' + (h.image ? "hero-img" : "") + '" src="' + esc(img) + '" alt="">' +
@@ -218,6 +233,80 @@
     var waT = $("waTop"), waB = $("waBig");
     if (waT) waT.href = wa();
     if (waB) waB.href = wa();
+    initCompare();
+  }
+
+  /* ---------- hero before/after ---------- */
+  var cmpBoundEl = null;
+  function initCompare() {
+    var box = $("cmp");
+    if (!box) { cmpBoundEl = null; return; }
+    var after = $("cmpAfter"), before = $("cmpBefore"), cut = $("cmpCut"), line = $("cmpLine"), knob = $("cmpKnob");
+    if (!after || !before || !cut || !knob) return;
+
+    var conn = navigator.connection || {};
+    var calm = (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) || conn.saveData;
+    var pct = 50;
+
+    function paint(p) {
+      pct = Math.max(0, Math.min(100, p));
+      var ltr = !document.documentElement || document.documentElement.getAttribute("dir") !== "rtl";
+      cut.style.clipPath = ltr
+        ? "inset(0 " + (100 - pct) + "% 0 0)"
+        : "inset(0 0 0 " + (100 - pct) + "%)";
+      line.style.left = (ltr ? pct : 100 - pct) + "%";
+      knob.setAttribute("aria-valuenow", Math.round(pct));
+    }
+    function fromEvent(e) {
+      var r = box.getBoundingClientRect();
+      var x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+      var f = Math.max(0, Math.min(1, x / r.width));
+      var ltr = !document.documentElement || document.documentElement.getAttribute("dir") !== "rtl";
+      paint((ltr ? f : 1 - f) * 100);
+    }
+
+    if (cmpBoundEl !== box) {
+      cmpBoundEl = box;
+      var dragging = false;
+      function down(e) { dragging = true; fromEvent(e); if (e.cancelable) e.preventDefault(); }
+      function move(e) { if (dragging) fromEvent(e); }
+      function up() { dragging = false; }
+      box.addEventListener("pointerdown", down);
+      box.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+      box.addEventListener("touchstart", down, { passive: false });
+      box.addEventListener("touchmove", move, { passive: true });
+      window.addEventListener("touchend", up);
+      box.addEventListener("mousedown", down);
+      window.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", up);
+      knob.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          e.preventDefault();
+          var d = e.key === "ArrowRight" ? 5 : -5;
+          var ltr = !document.documentElement || document.documentElement.getAttribute("dir") !== "rtl";
+          paint(pct + (ltr ? d : -d));
+        }
+      });
+    }
+
+    paint(pct);
+
+    if (calm) {                       /* reduced motion or Save-Data: still frames, same split */
+      after.removeAttribute("autoplay"); before.removeAttribute("autoplay");
+      try { after.pause(); before.pause(); } catch (e) {}
+      return;
+    }
+    after.muted = true; before.muted = true;
+    var kick = function (v) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); };
+    kick(after); kick(before);
+    after.addEventListener("timeupdate", function () {
+      if (Math.abs(before.currentTime - after.currentTime) > 0.18) {
+        try { before.currentTime = after.currentTime; } catch (e) {}
+      }
+    });
+    after.addEventListener("play", function () { if (before.paused) kick(before); });
+    before.addEventListener("play", function () { if (after.paused) kick(after); });
   }
 
   var cats = [{ key: "reels", label: "ريلز وإعلانات وسوشيال" }, { key: "motion", label: "موشن جرافيك" }];

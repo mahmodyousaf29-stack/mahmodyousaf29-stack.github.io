@@ -10,8 +10,8 @@
     "kicker": "متاح لمشاريع جديدة",
     "title": "مونتاج يخلّي\nالفيديو يوقف السكرول",
     "text": "مونتير فيديو — ريلز وإعلانات وموشن جرافيك. شغل جاهز للنشر، سريع الإيقاع، وبصوت وصورة نضيفين.",
-    "video": "",
-    "poster": "",
+    "video": "https://res.cloudinary.com/lqownd03/video/upload/v1798040488/portfolio-work/maoqnzlhilmzjuisqzrg.mp4",
+    "poster": "assets/poster-hisreel.jpg",
     "cta1": {
       "label": "شوف الشغل",
       "href": "#work",
