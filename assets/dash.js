@@ -33,6 +33,7 @@
 
   /* Checks the token is his, can see this one repo, and can write to it. */
   function verify(tok) {
+    var user = null;
     return gh("/user", tok).then(function (r) {
       if (r.status === 401) throw new Error("التوكن غلط أو اتقفل — اعمل واحد جديد.");
       if (!r.ok) throw new Error("جيت هب مردّش (" + r.status + ")");
@@ -41,6 +42,7 @@
       if ((u.login || "").toLowerCase() !== OWNER.toLowerCase()) {
         throw new Error("التوكن بتاع حساب تاني (@" + u.login + ") — لازم يكون بتاع @" + OWNER);
       }
+      user = u;
       return gh("/repos/" + OWNER + "/" + REPO, tok);
     }).then(function (r) {
       if (r.status === 404) {
@@ -54,7 +56,7 @@
       if (!p.push) {
         throw new Error("التوكن ده قراءة بس. لازم يكون فيه Repository permissions → Contents: Read and write.");
       }
-      return repo;
+      return user;
     });
   }
 
