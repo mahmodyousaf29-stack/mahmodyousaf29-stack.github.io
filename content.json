@@ -173,5 +173,77 @@
     "Branded motion",
     "Long-form edits",
     "Animated captions"
-  ]
+  ],
+  "process": {
+    "title": "طريقة الشغل",
+    "titleEn": "How I work",
+    "sub": "أربع خطوات واضحة من أول ملف لحد التسليم.",
+    "subEn": "Four clear steps from the first file to delivery.",
+    "steps": [
+      {
+        "t": "تبعت الملفات",
+        "tEn": "You send the files",
+        "d": "الملفات والأفكار والموسيقى اللي تحبها، وبثبّت البريف من الأول.",
+        "dEn": "You send the footage, the ideas and any music you like, and I lock the brief up front."
+      },
+      {
+        "t": "نسخة أولى",
+        "tEn": "First cut",
+        "d": "تشوف نسخة أولى كاملة، مش مقطع تجربة، وبترد بملاحظاتك مرة واحدة.",
+        "dEn": "You get a full first cut, not a teaser, and you send your notes in one pass."
+      },
+      {
+        "t": "تعديلات",
+        "tEn": "Revisions",
+        "d": "بظبّط الإيقاع والكابشن والصوت على ملاحظاتك.",
+        "dEn": "I tune the pacing, captions and sound to your notes."
+      },
+      {
+        "t": "تسليم",
+        "tEn": "Delivery",
+        "d": "ملفات جاهزة للنشر بالمقاسات اللي تحتاجها.",
+        "dEn": "Publish-ready files in the sizes you need."
+      }
+    ],
+    "delivery": "مدة التسليم: [اكتب المدة هنا]",
+    "deliveryEn": "Delivery: [add your turnaround]",
+    "revisions": "التعديلات: [اكتب العدد هنا]",
+    "revisionsEn": "Revisions: [add how many]"
+  },
+  "brief": {
+    "title": "ابعت بريف المشروع",
+    "titleEn": "Send the project brief",
+    "sub": "خمس أسئلة سريعة، وبعدها الرسالة بتتجهز لوحدها.",
+    "subEn": "Five quick questions, then the message writes itself.",
+    "types": [
+      "ريل / ستوري",
+      "إعلان سوشيال",
+      "موشن جرافيك",
+      "فيديو طويل",
+      "حاجة تانية"
+    ],
+    "typesEn": [
+      "Reel / story",
+      "Social ad",
+      "Motion graphics",
+      "Long video",
+      "Something else"
+    ],
+    "platforms": [
+      "انستجرام",
+      "تيك توك",
+      "يوتيوب",
+      "فيسبوك",
+      "لينكد إن"
+    ],
+    "platformsEn": [
+      "Instagram",
+      "TikTok",
+      "YouTube",
+      "Facebook",
+      "LinkedIn"
+    ],
+    "send": "ابعت البريف على واتساب",
+    "sendEn": "Send the brief on WhatsApp"
+  }
 }

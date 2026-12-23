@@ -42,7 +42,11 @@
       upTooBig: function (mb, max) { return "الفيديو كبير أوي (" + mb + " ميجا) والحد الأقصى " + max + " ميجا."; },
       sizeLab: function (mb) { return mb + " ميجا"; },
       aboutKicker: "عني", ctaWork: "شوف الشغل", ctaTalk: "اتكلم معايا",
-      before: "قبل", after: "بعد", cmpAria: "اسحب للمقارنة بين قبل وبعد"
+      before: "قبل", after: "بعد", cmpAria: "اسحب للمقارنة بين قبل وبعد",
+      bfType: "نوع الفيديو", bfLength: "المدة", bfPlatform: "المنصة", bfDeadline: "الموعد النهائي",
+      bfSend: "ابعت البريف على واتساب", bfFallback: "افتح واتساب وابعت البريف",
+      bfNeedName: "اكتب اسمك الأول، واختار نوع الفيديو.", bfSumEmpty: "لسه مفيش اختيارات — اختار نوع الفيديو والمنصة.",
+      bfLengthPh: "مثلاً 0:30", bfBudgetPh: "مثلاً ٣٠٠٠ جنيه"
     },
     en: {
       navWork: "Work", navAbout: "About", navContact: "Contact", navWa: "WhatsApp me",
@@ -69,7 +73,11 @@
       upTooBig: function (mb, max) { return "The video is too big (" + mb + " MB) — the limit is " + max + " MB."; },
       sizeLab: function (mb) { return mb + " MB"; },
       aboutKicker: "About", ctaWork: "See the work", ctaTalk: "Talk to me",
-      before: "Before", after: "After", cmpAria: "Drag to compare before and after"
+      before: "Before", after: "After", cmpAria: "Drag to compare before and after",
+      bfType: "Type of video", bfLength: "Length", bfPlatform: "Platform", bfDeadline: "Deadline",
+      bfSend: "Send the brief on WhatsApp", bfFallback: "Open WhatsApp and send the brief",
+      bfNeedName: "Add your name first, and pick a video type.", bfSumEmpty: "Nothing picked yet — choose a video type and a platform.",
+      bfLengthPh: "e.g. 0:30", bfBudgetPh: "e.g. 3000 EGP"
     }
   };
   function t(k) { var v = T[LANG] ? T[LANG][k] : null; return v == null ? (T.en[k] || "") : v; }
@@ -504,22 +512,158 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePlayer(); });
   })();
 
-  /* ---------- contact form ---------- */
+  /* ---------- how I work ---------- */
+  function renderProcess(c) {
+    var pr = c.process || {};
+    setText("prTitle", tv(pr, "title"));
+    setText("prSub", tv(pr, "sub"));
+    var box = $("steps");
+    if (!box) return;
+    var sec = box.closest ? box.closest("section") : null;
+    var steps = Array.isArray(pr.steps) ? pr.steps : [];
+    if (sec) sec.style.display = steps.length ? "" : "none";
+    if (!steps.length) return;
+    box.innerHTML = '<div class="rail" aria-hidden="true"><i id="railFill"></i></div>' +
+      steps.map(function (st, i) {
+        return '<article class="step"><span class="step-n">' + ("0" + (i + 1)).slice(-2) + '</span>' +
+          '<div class="step-b"><b>' + esc(tv(st, "t")) + '</b><p>' + esc(tv(st, "d")) + '</p></div></article>';
+      }).join("");
+    var meta = $("stepsMeta");
+    if (meta) {
+      var bits = [];
+      if (tv(pr, "delivery")) bits.push('<span class="meta-chip">' + esc(tv(pr, "delivery")) + "</span>");
+      if (tv(pr, "revisions")) bits.push('<span class="meta-chip">' + esc(tv(pr, "revisions")) + "</span>");
+      meta.innerHTML = bits.join("");
+    }
+    initRail();
+  }
+
+  function initRail() {
+    if (!$("steps")) return;
+    function upd() {
+      var fill = $("railFill"), b2 = $("steps");
+      if (!fill || !b2) return;
+      var vh = window.innerHeight || 0;
+      var r = b2.getBoundingClientRect();
+      var seen = Math.min(Math.max(vh * 0.78 - r.top, 0), r.height);
+      fill.style.height = (r.height ? Math.round((seen / r.height) * 100) : 0) + "%";
+      Array.prototype.forEach.call(b2.querySelectorAll(".step"), function (st) {
+        var sr = st.getBoundingClientRect();
+        st.classList.toggle("seen", sr.top < vh * 0.86);
+      });
+    }
+    upd();
+    if (!window.__railTick) {
+      window.__railTick = setInterval(upd, 400);
+      window.addEventListener("scroll", upd, { passive: true });
+      window.addEventListener("resize", upd);
+    }
+  }
+
+  /* ---------- brief ---------- */
+  var brief = { type: -1, platform: -1 };
+
+  function briefPick(group) {
+    var bf = (C && C.brief) || {};
+    var list = tvArr(bf, group === "type" ? "types" : "platforms");
+    var i = brief[group];
+    return (i >= 0 && i < list.length) ? list[i] : "";
+  }
+
+  function briefSummary() {
+    var el = $("briefSum");
+    if (!el) return;
+    var len = ($("f-length") && $("f-length").value || "").trim();
+    var dl = ($("f-deadline") && $("f-deadline").value || "").trim();
+    var bd = ($("f-budget") && $("f-budget").value || "").trim();
+    var bits = [];
+    if (briefPick("type")) bits.push(briefPick("type"));
+    if (len) bits.push(len);
+    if (briefPick("platform")) bits.push(briefPick("platform"));
+    if (dl) bits.push(dl);
+    if (bd) bits.push(bd);
+    el.innerHTML = bits.length
+      ? '<span class="sum-l">' + esc(isEn() ? "Your brief" : "البريف بتاعك") + "</span>" + bits.map(function (x) { return '<span class="sum-i">' + esc(x) + "</span>"; }).join("")
+      : '<span class="sum-empty">' + esc(t("bfSumEmpty")) + "</span>";
+  }
+
+  function renderBrief(c) {
+    var bf = c.brief || {};
+    setText("bfTitle", tv(bf, "title"));
+    setText("bfSub", tv(bf, "sub"));
+    var types = tvArr(bf, "types"), plats = tvArr(bf, "platforms");
+    var tBox = $("f-type-chips"), pBox = $("f-plat-chips");
+    function chips(box, list, group) {
+      if (!box) return;
+      box.innerHTML = list.map(function (x, i) {
+        var on = brief[group] === i;
+        return '<button type="button" class="chip-btn' + (on ? " on" : "") + '" data-group="' + group + '" data-i="' + i + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(x) + "</button>";
+      }).join("");
+    }
+    chips(tBox, types, "type");
+    chips(pBox, plats, "platform");
+    var lenEl = $("f-length"), bdEl = $("f-budget");
+    if (lenEl) lenEl.placeholder = t("bfLengthPh");
+    if (bdEl) bdEl.placeholder = t("bfBudgetPh");
+    briefSummary();
+  }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".chip-btn");
+    if (!b) return;
+    var g = b.getAttribute("data-group"), v = +b.getAttribute("data-i");
+    brief[g] = brief[g] === v ? -1 : v;
+    Array.prototype.forEach.call(document.querySelectorAll('.chip-btn[data-group="' + g + '"]'), function (x) {
+      var on = +x.getAttribute("data-i") === brief[g];
+      x.classList.toggle("on", on);
+      x.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    briefSummary();
+  });
+  document.addEventListener("input", function (e) {
+    var id = e.target && e.target.id;
+    if (id === "f-length" || id === "f-deadline" || id === "f-budget") briefSummary();
+  });
+
   var form = $("cform");
   if (form) {
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var name = ($("f-name").value || "").trim();
-      var type = $("f-type").value;
-      var budget = ($("f-budget").value || "").trim();
-      var msg = ($("f-msg").value || "").trim();
+      var len = ($("f-length").value || "").trim();
+      var dl = ($("f-deadline").value || "").trim();
+      var bd = ($("f-budget").value || "").trim();
+      var note = $("formNote");
+      var bType = briefPick("type"), bPlat = briefPick("platform");
+      if (!name || !bType) { if (note) note.textContent = t("bfNeedName"); return; }
+      if (note) note.textContent = "";
+      if (dl && /^\d{4}-\d{2}-\d{2}$/.test(dl)) {
+        var p = dl.split("-");
+        dl = p[2] + "/" + p[1] + "/" + p[0];
+      }
       var first = tv(C.brand, "name").split(" ")[0] || "";
       var body = isEn()
-        ? ("Hi " + first + ", I'm " + (name || "—") + ".\n" +
-           "Type of work: " + type + "\n" + (budget ? "Budget: " + budget + "\n" : "") + (msg ? "\n" + msg : ""))
-        : ("أهلاً " + first + "، أنا " + (name || "—") + ".\n" +
-           "نوع الشغل: " + type + "\n" + (budget ? "الميزانية: " + budget + "\n" : "") + (msg ? "\n" + msg : ""));
-      window.open(wa(body), "_blank", "noopener");
+        ? ("Hi " + first + ", I'd like to brief you on a video.\n\n" +
+           "Type: " + bType + "\n" +
+           (len ? "Length: " + len + "\n" : "") +
+           (bPlat ? "Platform: " + bPlat + "\n" : "") +
+           (dl ? "Deadline: " + dl + "\n" : "") +
+           (bd ? "Budget: " + bd + "\n" : "") +
+           "\n— " + name)
+        : ("أهلاً " + first + "، عندي بريف فيديو.\n\n" +
+           "النوع: " + bType + "\n" +
+           (len ? "المدة: " + len + "\n" : "") +
+           (bPlat ? "المنصة: " + bPlat + "\n" : "") +
+           (dl ? "الموعد النهائي: " + dl + "\n" : "") +
+           (bd ? "الميزانية: " + bd + "\n" : "") +
+           "\n— " + name);
+      var url = wa(body);
+      var w = window.open(url, "_blank", "noopener");
+      var fb = $("bfFallback");
+      if (fb) {
+        if (!w) { fb.href = url; fb.style.display = "inline-flex"; }
+        else { fb.style.display = "none"; }
+      }
     });
   }
 
@@ -674,7 +818,7 @@
   function renderAll() {
     applyStatic();
     renderBrand(C); renderHero(C); renderWork(C); renderServices(C);
-    renderClients(C); renderAbout(C); renderContact(C);
+    renderProcess(C); renderClients(C); renderAbout(C); renderContact(C); renderBrief(C);
     var y = $("yr"); if (y) y.textContent = new Date().getFullYear();
   }
   var langBtn = $("langBtn");

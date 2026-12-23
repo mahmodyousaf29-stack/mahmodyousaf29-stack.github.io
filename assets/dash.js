@@ -538,6 +538,21 @@
       '<div class="fld"><label>معلومات سريعة</label>' + factsHTML +
       '<button class="btn ghost xs" type="button" data-act="addfact">+ معلومة</button></div>');
 
+    var stepHTML = ((C.process && C.process.steps) || []).map(function (st, i) {
+      return '<div class="item"><b style="font-size:12px;color:#d8c08a">خطوة ' + (i + 1) + "</b>" +
+        fld("process.steps." + i + ".t", "اسم الخطوة") +
+        fld("process.steps." + i + ".d", "وصف الخطوة", { type: "area", rows: 2 }) + "</div>";
+    }).join("");
+    html += panel("pProcess", "طريقة الشغل (الخطوات)",
+      fld("process.title", "عنوان القسم") + fld("process.sub", "الوصف تحت العنوان") + stepHTML +
+      fld("process.delivery", "مدة التسليم") + fld("process.revisions", "التعديلات"));
+
+    html += panel("pBrief", "البريف (٥ أسئلة)",
+      fld("brief.title", "عنوان البريف") + fld("brief.sub", "الوصف تحت العنوان") +
+      strList("brief.types", "أنواع الفيديو (اختيارات)") +
+      strList("brief.platforms", "المنصات (اختيارات)") +
+      fld("brief.send", "نص زرار الإرسال"));
+
     html += panel("pContact", "التواصل",
       fld("contact.title", "العنوان") + fld("contact.text", "النص", { type: "area", rows: 2 }) +
       fld("contact.whatsapp", "رقم الواتساب (بكود الدولة بدون +)", { dir: "ltr", noEn: true }) +

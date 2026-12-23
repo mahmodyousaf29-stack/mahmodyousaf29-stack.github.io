@@ -72,6 +72,14 @@
   </div>
 </section>
 
+<section id="process">
+  <div class="wrap">
+    <div class="sec-head"><div><h2 id="prTitle">طريقة الشغل</h2><p id="prSub"></p></div></div>
+    <div class="steps" id="steps"></div>
+    <div class="steps-meta" id="stepsMeta"></div>
+  </div>
+</section>
+
 <section>
   <div class="wrap">
     <div class="sec-head"><div><h2 id="clTitle">بيشتغل مع</h2></div></div>
@@ -89,26 +97,38 @@
         <p class="hint" style="margin-top:14px" data-i18n="ctHint">The link opens WhatsApp with a ready message — you can edit it before sending.</p>
       </div>
       <div class="box">
+        <h3 id="bfTitle" style="margin:0 0 6px;font-size:16px">ابعت بريف المشروع</h3>
+        <p class="mini" id="bfSub" style="margin:0 0 14px">خمس أسئلة سريعة، وبعدها الرسالة بتتجهز لوحدها.</p>
         <form id="cform">
           <div class="field">
             <label for="f-name" data-i18n="fName">Your name</label>
             <input id="f-name" required placeholder="Type your name" autocomplete="name" data-i18n-ph="fNamePh">
           </div>
+          <div class="field">
+            <label data-i18n="bfType">نوع الفيديو</label>
+            <div class="chips" id="f-type-chips" data-group="type"></div>
+          </div>
+          <div class="field">
+            <label for="f-length" data-i18n="bfLength">المدة</label>
+            <input id="f-length" placeholder="0:30" dir="ltr">
+          </div>
+          <div class="field">
+            <label data-i18n="bfPlatform">المنصة</label>
+            <div class="chips" id="f-plat-chips" data-group="platform"></div>
+          </div>
           <div class="two">
             <div class="field">
-              <label for="f-type" data-i18n="fType">Type of work</label>
-              <select id="f-type"></select>
+              <label for="f-deadline" data-i18n="bfDeadline">الموعد النهائي</label>
+              <input id="f-deadline" type="date" dir="ltr">
             </div>
             <div class="field">
               <label for="f-budget" data-i18n="fBudget">Budget (optional)</label>
               <input id="f-budget" placeholder="e.g. 3000 EGP" data-i18n-ph="fBudgetPh">
             </div>
           </div>
-          <div class="field">
-            <label for="f-msg" data-i18n="fMsg">Project details</label>
-            <textarea id="f-msg" placeholder="Content type, length, number of videos, delivery date" data-i18n-ph="fMsgPh"></textarea>
-          </div>
-          <button class="btn p" type="submit" data-i18n="fSend">Send on WhatsApp</button>
+          <div class="brief-sum" id="briefSum"></div>
+          <button class="btn p" type="submit" id="bfSend" data-i18n="bfSend">ابعت البريف على واتساب</button>
+          <a class="btn wa" id="bfFallback" href="#" target="_blank" rel="noopener" style="display:none;margin-top:10px" data-i18n="bfFallback">افتح واتساب وابعت البريف</a>
           <p class="hint" id="formNote"></p>
         </form>
       </div>
@@ -152,6 +172,6 @@
   <div class="cap" id="cap"></div>
 </div></div>
 
-<script src="assets/site.js?v=16"></script>
+<script src="assets/site.js?v=17"></script>
 </body>
 </html>
