@@ -8,6 +8,10 @@
   var SESSION_KEY = "portfolio_pat_s";/* old session-only key, purged on load */
   var LEGACY_KEY = "portfolio_pat";   /* old classic-token key, purged on load */
   var MAX_VIDEO = 38 * 1048576, MAX_IMG = 8 * 1048576;   /* GitHub rejects a base64 file body past ~39 MB */
+  var CLOUD = "lqownd03";                               /* his own work videos live on Cloudinary */
+  var CLOUD_VIDEO = "https://api.cloudinary.com/v1_1/" + CLOUD + "/video/upload";
+  var PRESET_WORK = "work_videos";                      /* unsigned, folder portfolio-work */
+  var MAX_CLOUD = 100 * 1048576;                        /* Cloudinary takes videos up to 100 MB */
 
   var $ = function (id) { return document.getElementById(id); };
   var C = null, SHA = null, dirty = false, busy = false;
@@ -210,15 +214,123 @@
     });
   }
 
+  /* ---------- Cloudinary (his own work videos) ---------- */
+  function cloudUpload(file, onProgress) {
+    return new Promise(function (resolve, reject) {
+      var fd = new FormData();
+      fd.append("upload_preset", PRESET_WORK);
+      fd.append("file", file);
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", CLOUD_VIDEO);
+      xhr.upload.onprogress = function (e) { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
+      xhr.onload = function () {
+        var j = null;
+        try { j = JSON.parse(xhr.responseText); } catch (e) {}
+        if (xhr.status < 300 && j && j.secure_url) return resolve(j);
+        var m = (j && j.error && j.error.message) || ("الرفع اترفض (" + xhr.status + ")");
+        reject(new Error(m));
+      };
+      xhr.onerror = function () { reject(new Error("الشبكة قطعت — جرب تاني")); };
+      xhr.send(fd);
+    });
+  }
+
+  /* A frame out of the video itself, so the tile gets a real poster instead of
+     the empty plate. Returns null when the browser can't decode the file. */
+  function posterFromVideo(file) {
+    return new Promise(function (resolve) {
+      var url = URL.createObjectURL(file);
+      var v = document.createElement("video");
+      var done = false;
+      function end(blob) {
+        if (done) return;
+        done = true;
+        try { URL.revokeObjectURL(url); } catch (e) {}
+        try { v.removeAttribute("src"); } catch (e) {}
+        resolve(blob || null);
+      }
+      var timer = setTimeout(function () { end(null); }, 20000);
+      v.muted = true; v.playsInline = true; v.preload = "metadata";
+      v.onloadedmetadata = function () {
+        var t = Math.min(Math.max((v.duration || 2) * 0.2, 0.4), 3);
+        try { v.currentTime = t; } catch (e) { clearTimeout(timer); end(null); }
+      };
+      v.onseeked = function () {
+        try {
+          var w = v.videoWidth || 720, h = v.videoHeight || 1280;
+          var scale = Math.min(1, 720 / Math.max(w, h));
+          var cv = document.createElement("canvas");
+          cv.width = Math.max(1, Math.round(w * scale));
+          cv.height = Math.max(1, Math.round(h * scale));
+          cv.getContext("2d").drawImage(v, 0, 0, cv.width, cv.height);
+          cv.toBlob(function (b) { clearTimeout(timer); end(b); }, "image/jpeg", 0.82);
+        } catch (e) { clearTimeout(timer); end(null); }
+      };
+      v.onerror = function () { clearTimeout(timer); end(null); };
+      v.src = url;
+    });
+  }
+
+  function fmtDur(sec) {
+    var s = Math.round(Number(sec) || 0);
+    if (!s) return "";
+    return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+  }
+
+  /* Upload one work video to Cloudinary, grab a poster frame from it and put
+     that small image in the repo. Resolves {src, poster, duration}. */
+  function uploadWorkVideo(file, onProgress) {
+    var posterP = posterFromVideo(file).catch(function () { return null; });
+    return cloudUpload(file, onProgress).then(function (res) {
+      var out = { src: res.secure_url, poster: "", duration: fmtDur(res.duration) };
+      return posterP.then(function (pb) {
+        if (!pb) return out;
+        var pname = "assets/poster-" + Date.now().toString(36) + ".jpg";
+        return ghPutFile(pname, pb, "Media " + pname, null).then(function () {
+          out.poster = pname; return out;
+        }).catch(function () { return out; });
+      });
+    });
+  }
+
+  function baseTitle(f) {
+    return String(f.name || "").replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || "شغل جديد";
+  }
+
   function uploadFor(path, kind, btn) {
     var isVid = kind === "video";
+    var isWorkVideo = isVid && /^work\.items\.\d+\.src$/.test(path);
     var old = btn.textContent;
-    pickFile(isVid ? "video/*" : "image/*", isVid ? MAX_VIDEO : MAX_IMG).then(function (f) {
+    pickFile(isVid ? "video/*" : "image/*", isVid ? (isWorkVideo ? MAX_CLOUD : MAX_VIDEO) : MAX_IMG).then(function (f) {
       if (!f) return;
       if (f.size > 5 * 1048576) {
         var go = confirm("الحجم " + mb(f.size) + " ميجا. الرفع ممكن ياخد من " + uploadRange(f.size) + " دقيقة.\n" +
           "سيب الصفحة مفتوحة لحد ما يخلص. نكمل؟");
         if (!go) return;
+      }
+      if (isWorkVideo) {
+        var idx = +path.split(".")[2];
+        btn.disabled = true;
+        btn.textContent = "بيرفع… 0%";
+        uploadWorkVideo(f, function (p) { btn.textContent = "بيرفع… " + Math.round(p * 100) + "%"; })
+          .then(function (r) {
+            setPath(C, path, r.src);
+            var it = C.work.items && C.work.items[idx];
+            if (it) {
+              if (!(it.title || "").trim()) it.title = baseTitle(f);
+              if (!(it.duration || "").trim() && r.duration) it.duration = r.duration;
+            }
+            if (r.poster) setPath(C, "work.items." + idx + ".poster", r.poster);
+            markDirty(true);
+            btn.textContent = "تم ✓";
+            renderAll();
+            setTimeout(function () { btn.disabled = false; btn.textContent = old; }, 1200);
+          })
+          .catch(function (e) {
+            btn.disabled = false; btn.textContent = old;
+            alert("الرفع فشل: " + (e.message || "") + "\nالفيديو القديم لسه زي ما هو.");
+          });
+        return;
       }
       var dir = path.indexOf("work.items") === 0 ? "work" : "assets";
       var ext = (f.name.split(".").pop() || (isVid ? "mp4" : "jpg")).toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -453,20 +565,18 @@
     if (act === "newwork") {
       var ntag = b.getAttribute("data-tag") || ((C.work.categories || [])[0] || {}).key || "reels";
       var oldTxt = b.textContent;
-      pickFile("video/*", MAX_VIDEO).then(function (f) {
+      pickFile("video/*", MAX_CLOUD).then(function (f) {
         if (!f) return;                       /* cancelled: no item is created */
         if (f.size > 5 * 1048576) {
           var go = confirm("الحجم " + mb(f.size) + " ميجا. الرفع ممكن ياخد من " + uploadRange(f.size) + " دقيقة.\nنكمل؟");
           if (!go) return;
         }
-        var name = "work/v" + Date.now().toString(36) + ".mp4";
         b.disabled = true;
         b.textContent = "بيرفع… 0%";
-        ghPutFile(name, f, "Media " + name, function (p) { b.textContent = "بيرفع… " + Math.round(p * 100) + "%"; })
-          .then(function () {
-            var base = String(f.name || "").replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
+        uploadWorkVideo(f, function (p) { b.textContent = "بيرفع… " + Math.round(p * 100) + "%"; })
+          .then(function (r) {
             C.work.items = C.work.items || [];
-            C.work.items.unshift({ id: "w" + Date.now().toString(36), title: base || "شغل جديد", client: "", tag: ntag, src: name, poster: "", duration: "" });
+            C.work.items.unshift({ id: "w" + Date.now().toString(36), title: baseTitle(f), client: "", tag: ntag, src: r.src, poster: r.poster, duration: r.duration });
             markDirty(true);
             renderAll();
             b.textContent = "تم ✓ — دوس حفظ ونشر";
