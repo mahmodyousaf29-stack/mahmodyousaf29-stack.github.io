@@ -610,6 +610,32 @@
     linkedin: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.4 3H3.6c-.33 0-.6.27-.6.6v16.8c0 .33.27.6.6.6h16.8c.33 0 .6-.27.6-.6V3.6c0-.33-.27-.6-.6-.6zM8.34 18.34H5.67V9.75h2.67v8.59zM7 8.58a1.55 1.55 0 1 1 0-3.1 1.55 1.55 0 0 1 0 3.1zm11.34 9.76h-2.66v-4.5c0-1.08-.02-2.46-1.5-2.46-1.5 0-1.73 1.17-1.73 2.38v4.58H9.8V9.75h2.55v1.17h.04c.36-.67 1.22-1.38 2.52-1.38 2.7 0 3.2 1.77 3.2 4.07v4.73z"/></svg>',
     generic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4c2.6 2.6 2.6 14.6 0 17.2M12 3.4c-2.6 2.6-2.6 14.6 0 17.2"/></svg>'
   };
+  var TYPE_KEYS = [
+    ["reel", ["ريل", "ستوري", "reel", "story", "short"]],
+    ["long", ["طويلة", "طويل", "long", "youtube video"]],
+    ["ad", ["اعلان", "سوشيال ميديا", "ad", "ads", "social"]],
+    ["motion", ["موشن", "motion", "graphic", "انيميشن"]],
+    ["ai", ["ذكاء اصطناعي", "ai", "artificial"]],
+    ["other", ["تانية", "اخري", "other", "else"]]
+  ];
+  var TYPE_SVG = {
+    reel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="6.6" y="2.6" width="10.8" height="18.8" rx="2.4"/><path d="M10.6 9.3v5.4l4.3-2.7z" fill="currentColor" stroke="none"/></svg>',
+    long: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2.4" y="5.6" width="19.2" height="12.8" rx="2.4"/><path d="M10.2 9.4v5.2l4.4-2.6z" fill="currentColor" stroke="none"/></svg>',
+    ad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 9.6v4.8h3.2L14 18.6V5.4L7.2 9.6z"/><path d="M17.2 8.4a5 5 0 0 1 0 7.2" stroke-linecap="round"/><path d="M19.6 6a8.4 8.4 0 0 1 0 12" stroke-linecap="round"/></svg>',
+    motion: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2.8 14.2 9l6.2 2.2-6.2 2.2L12 19.6 9.8 13.4 3.6 11.2 9.8 9z"/><circle cx="18.4" cy="5.4" r="1.5"/></svg>',
+    ai: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="6.4" y="6.4" width="11.2" height="11.2" rx="2.4"/><path d="M10.4 3.2v3.2M13.6 3.2v3.2M10.4 17.6v3.2M13.6 17.6v3.2M3.2 10.4h3.2M3.2 13.6h3.2M17.6 10.4h3.2M17.6 13.6h3.2" stroke-linecap="round"/><path d="M12 9.8l.9 1.8 1.8.9-1.8.9-.9 1.8-.9-1.8-1.8-.9 1.8-.9z" fill="currentColor" stroke="none"/></svg>',
+    other: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 12h7.2M12 8.4v7.2"/></svg>'
+  };
+  function typeIcon(label) {
+    var n = platNorm(label);
+    for (var i = 0; i < TYPE_KEYS.length; i++) {
+      var keys = TYPE_KEYS[i][1];
+      for (var j = 0; j < keys.length; j++) {
+        if (n.indexOf(platNorm(keys[j])) >= 0) return TYPE_SVG[TYPE_KEYS[i][0]];
+      }
+    }
+    return TYPE_SVG.other;
+  }
   function platIcon(label) {
     var n = platNorm(label);
     for (var i = 0; i < PLAT_KEYS.length; i++) {
@@ -672,18 +698,21 @@
         return '<button type="button" class="chip-btn' + (on ? " on" : "") + '" data-group="' + group + '" data-i="' + i + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(x) + "</button>";
       }).join("");
     }
-    chips(tBox, types, "type");
-    if (pBox) {
-      pBox.className = "chips chips-plat";
-      pBox.innerHTML = plats.map(function (x, i) {
-        var on = brief.platform === i;
-        return '<button type="button" class="chip-btn plat-tile' + (on ? " on" : "") + '" data-group="platform" data-i="' + i +
+    /* icon tiles: one shape for the video types and one for the platforms */
+    function tiles(box, list, group, iconFn) {
+      if (!box) return;
+      box.className = "chips chips-plat";
+      box.innerHTML = list.map(function (x, i) {
+        var on = brief[group] === i;
+        return '<button type="button" class="chip-btn plat-tile' + (on ? " on" : "") + '" data-group="' + group + '" data-i="' + i +
           '" aria-pressed="' + (on ? "true" : "false") + '">' +
-          '<span class="pt-ic" aria-hidden="true">' + platIcon(x) + "</span>" +
+          '<span class="pt-ic" aria-hidden="true">' + iconFn(x) + "</span>" +
           '<span class="pt-l">' + esc(x) + "</span>" +
           '<span class="pt-k" aria-hidden="true">✓</span></button>';
       }).join("");
     }
+    tiles(tBox, types, "type", typeIcon);
+    tiles(pBox, plats, "platform", platIcon);
     chips(dBox, briefList("delivery"), "delivery");
     var noteEl = $("bfNote");
     if (noteEl) { var nt = tv(bf, "note") || t("bfNote"); noteEl.textContent = nt; noteEl.style.display = nt ? "" : "none"; }

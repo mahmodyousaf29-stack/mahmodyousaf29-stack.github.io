@@ -227,17 +227,19 @@
     "sub": "خمس أسئلة سريعة، وبعدها الرسالة بتتجهز لوحدها.",
     "subEn": "Five quick questions, then the message writes itself.",
     "types": [
-      "ريل / ستوري",
-      "إعلان سوشيال",
+      "ريل",
+      "فيديوهات طويلة",
+      "إعلان سوشيال ميديا",
       "موشن جرافيك",
-      "فيديو طويل",
+      "فيديو ذكاء اصطناعي",
       "حاجة تانية"
     ],
     "typesEn": [
-      "Reel / story",
+      "Reel",
+      "Long videos",
       "Social ad",
       "Motion graphics",
-      "Long video",
+      "AI video",
       "Something else"
     ],
     "platforms": [
