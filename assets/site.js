@@ -202,12 +202,17 @@
     if (box) {
       if (h.video) {
         var pst = h.poster ? ' poster="' + esc(h.poster) + '"' : "";
+        /* the "before" side is its own media source; until his raw file is in
+           hero.before, the same clip is shown degraded as a stand-in */
+        var bSrc = h.before || h.video;
+        var bPst = h.before ? (h.beforePoster ? ' poster="' + esc(h.beforePoster) + '"' : "") : pst;
+        var bFlat = h.before ? "" : " cmp-flat";
         box.innerHTML =
           '<div class="cmp" id="cmp">' +
             '<video class="cmp-v" id="cmpAfter" src="' + esc(h.video) + '"' + pst +
               ' muted loop playsinline preload="auto" disablepictureinpicture></video>' +
             '<div class="cmp-cut" id="cmpCut">' +
-              '<video class="cmp-v cmp-flat" id="cmpBefore" src="' + esc(h.video) + '"' + pst +
+              '<video class="cmp-v' + bFlat + '" id="cmpBefore" src="' + esc(bSrc) + '"' + bPst +
                 ' muted loop playsinline preload="auto" disablepictureinpicture></video>' +
             '</div>' +
             '<span class="cmp-tag cmp-tag-l">' + esc(t("before")) + '</span>' +
