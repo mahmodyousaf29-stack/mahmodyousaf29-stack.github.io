@@ -22,7 +22,7 @@
 <link rel="icon" type="image/png" href="assets/logo-64.png">
 <link rel="apple-touch-icon" href="assets/logo-180.png">
 <script>document.documentElement.className+=" js-motion";</script>
-<link rel="stylesheet" href="assets/site.css?v=23">
+<link rel="stylesheet" href="assets/site.css?v=25">
 </head>
 <body>
 
@@ -139,13 +139,55 @@
               <input id="f-budget" placeholder="" data-i18n-ph="fBudgetPh">
             </div>
           </div>
-          <div class="field bf-file">
-            <label data-i18n="upFile">الفيديو</label>
-            <label class="filebtn" for="up-file" id="up-filebtn">
-              <span id="up-fname" data-i18n="upPick">اختار فيديو من الموبايل</span>
-            </label>
-            <input id="up-file" type="file" accept="video/*" class="hidden-file">
-            <p class="mini" style="margin:6px 0 0" data-i18n="upOptional">لو الفيديو جاهز ارفعه هنا — اختياري، وبيروح لمحمود على طول.</p>
+          <div class="field mats" id="mats">
+            <label data-i18n="matHead">ملفات المشروع</label>
+            <p class="mini mats-sub" data-i18n="matSub">ارفع اللي عندك — كل حاجة في مكانها، وكله اختياري غير الفيديو.</p>
+
+            <div class="mat" data-slot="video">
+              <span class="mat-l" data-i18n="matVideo">الفيديو</span>
+              <label class="mat-pick" for="up-file"><span data-i18n="matPick">اختار ملف</span></label>
+              <input id="up-file" type="file" accept="video/*" class="hidden-file">
+              <span class="mat-n" id="mat-video-n" data-i18n="matNone">مفيش ملف</span>
+              <button class="mat-x" type="button" data-clear="up-file" aria-label="مسح">✕</button>
+            </div>
+
+            <div class="mat" data-slot="logo">
+              <span class="mat-l" data-i18n="matLogo">اللوجو</span>
+              <label class="mat-pick" for="mat-logo"><span data-i18n="matPick">اختار ملف</span></label>
+              <input id="mat-logo" type="file" accept="image/*" class="hidden-file">
+              <span class="mat-n" id="mat-logo-n" data-i18n="matNone">مفيش ملف</span>
+              <button class="mat-x" type="button" data-clear="mat-logo" aria-label="مسح">✕</button>
+            </div>
+
+            <div class="mat" data-slot="brand">
+              <span class="mat-l" data-i18n="matBrand">هوية البراند</span>
+              <label class="mat-pick" for="mat-brand"><span data-i18n="matPick">اختار ملف</span></label>
+              <input id="mat-brand" type="file" accept="image/*,.pdf,.zip,application/pdf,application/zip" class="hidden-file">
+              <span class="mat-n" id="mat-brand-n" data-i18n="matNone">مفيش ملف</span>
+              <button class="mat-x" type="button" data-clear="mat-brand" aria-label="مسح">✕</button>
+            </div>
+
+            <div class="mat" data-slot="srt">
+              <span class="mat-l" data-i18n="matSrt">ملف ترجمة SRT</span>
+              <label class="mat-pick" for="mat-srt"><span data-i18n="matPick">اختار ملف</span></label>
+              <input id="mat-srt" type="file" accept=".srt,text/plain" class="hidden-file">
+              <span class="mat-n" id="mat-srt-n" data-i18n="matNone">مفيش ملف</span>
+              <button class="mat-x" type="button" data-clear="mat-srt" aria-label="مسح">✕</button>
+            </div>
+
+            <div class="mat mat-style" data-slot="style">
+              <span class="mat-l" data-i18n="matStyle">ستايل المونتاج</span>
+              <input id="mat-style-text" class="mat-t" data-i18n-ph="matStylePh" placeholder="اكتب الستايل أو حط لينك مرجع">
+            </div>
+            <div class="mat" data-slot="styleclip">
+              <span class="mat-l" data-i18n="matStyleClip">كليب مرجعي (اختياري)</span>
+              <label class="mat-pick" for="mat-style-clip"><span data-i18n="matPick">اختار ملف</span></label>
+              <input id="mat-style-clip" type="file" accept="video/*" class="hidden-file">
+              <span class="mat-n" id="mat-style-clip-n" data-i18n="matNone">مفيش ملف</span>
+              <button class="mat-x" type="button" data-clear="mat-style-clip" aria-label="مسح">✕</button>
+            </div>
+
+            <p class="mats-total" id="matTotal"></p>
             <div class="upbar" id="up-bar-wrap"><div class="upbar-in" id="up-bar"></div></div>
             <p class="hint" id="up-msg"></p>
           </div>
@@ -173,6 +215,6 @@
   <div class="cap" id="cap"></div>
 </div></div>
 
-<script src="assets/site.js?v=28"></script>
+<script src="assets/site.js?v=30"></script>
 </body>
 </html>

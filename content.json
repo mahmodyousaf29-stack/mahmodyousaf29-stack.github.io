@@ -275,6 +275,13 @@
     "deliveryCustom": "أو اكتب بنفسك",
     "deliveryCustomEn": "or type your own",
     "note": "ملحوظة: أنا مبستخدمش موسيقى.",
-    "noteEn": "Note: I don't use music."
+    "noteEn": "Note: I don't use music.",
+    "labels": {
+      "video": "الفيديو",
+      "logo": "اللوجو",
+      "brand": "هوية البراند",
+      "srt": "ملف ترجمة SRT",
+      "styleClip": "كليب مرجعي"
+    }
   }
 }

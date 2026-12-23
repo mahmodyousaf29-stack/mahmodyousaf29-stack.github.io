@@ -558,6 +558,12 @@
       strList("brief.deliveryOptions", "اختيارات التسليم") +
       fld("brief.deliveryCustom", "نص الخيار الحر تحت الاختيارات") +
       fld("brief.note", "الملحوظة الكبيرة فوق الزرار", { type: "area", rows: 2 }) +
+      '<p class="mini" style="font-size:11px;color:#8f96a1;margin:8px 0 4px">أسماء خانات ملفات المشروع (تظهر للعميل في البريف)</p>' +
+      fld("brief.labels.video", "اسم خانة الفيديو") +
+      fld("brief.labels.logo", "اسم خانة اللوجو") +
+      fld("brief.labels.brand", "اسم خانة هوية البراند") +
+      fld("brief.labels.srt", "اسم خانة ملف الترجمة") +
+      fld("brief.labels.styleClip", "اسم خانة الكليب المرجعي") +
       fld("brief.send", "نص زرار الإرسال"));
 
     html += panel("pContact", "التواصل",

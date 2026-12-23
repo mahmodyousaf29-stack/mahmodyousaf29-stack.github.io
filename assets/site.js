@@ -35,6 +35,12 @@
       upOptional: "لو الفيديو جاهز ارفعه هنا — اختياري، وبيروح لمحمود على طول.",
       upMini: "اختار الفيديو من موبايلك، وبيروح لك على طول — من غير تسجيل ولا إيميل.",
       upName: "اسمك", upFile: "الفيديو", upPick: "اختار فيديو من الموبايل", upNote: "ملاحظة (اختياري)",
+      matHead: "ملفات المشروع", matSub: "ارفع اللي عندك — كل حاجة في مكانها، وكله اختياري غير الفيديو.",
+      matVideo: "الفيديو", matLogo: "اللوجو", matBrand: "هوية البراند", matSrt: "ملف ترجمة SRT",
+      matStyle: "ستايل المونتاج", matStyleClip: "كليب مرجعي (اختياري)", matPick: "اختار ملف", matNone: "مفيش ملف",
+      matStylePh: "اكتب الستايل أو حط لينك مرجع",
+      matTotal: function (mb) { return "إجمالي اللي هيرفع: " + mb + " ميجا."; },
+      matBig: function (n, mb, max) { return "\"" + n + "\" كبير (" + mb + " ميجا) والحد " + max + " ميجا — هيتشال والباقي يروح عادي."; },
       upNotePh: "نوع الشغل، المدة، أي تفاصيل", upBtn: "ارفع الفيديو",
       upWa: "ابعت الفيديو لمحمود على واتساب", upWaDetails: "ابعت التفاصيل لمحمود على واتساب",
       upStart: "بيرفع…", upPct: function (p) { return "بيرفع… " + p + "%"; },
@@ -70,6 +76,12 @@
       upOptional: "If the video is ready, attach it here — optional, it goes straight to Mahmoud.",
       upMini: "Pick the video from your phone and it comes straight to me — no sign-up, no email.",
       upName: "Your name", upFile: "Video", upPick: "Choose a video from your phone", upNote: "Note (optional)",
+      matHead: "Project files", matSub: "Send what you have — each in its own slot, all optional except the video.",
+      matVideo: "The video", matLogo: "The logo", matBrand: "Brand identity", matSrt: "Subtitle file (SRT)",
+      matStyle: "Editing style", matStyleClip: "Reference clip (optional)", matPick: "Choose a file", matNone: "No file",
+      matStylePh: "Describe the look, or paste a reference link",
+      matTotal: function (mb) { return "Total to upload: " + mb + " MB."; },
+      matBig: function (n, mb, max) { return "\"" + n + "\" is too big (" + mb + " MB, limit " + max + " MB) — it is left out and the rest still goes."; },
       upNotePh: "Type of work, length, any details", upBtn: "Upload the video",
       upWa: "Send the video to Mahmoud on WhatsApp", upWaDetails: "Send the details to Mahmoud on WhatsApp",
       upStart: "Uploading…", upPct: function (p) { return "Uploading… " + p + "%"; },
@@ -348,14 +360,19 @@
 
     paint(pct);
 
+    var isVid = function (el) { return !!el && el.tagName === "VIDEO"; };
     if (calm) {                       /* reduced motion or Save-Data: still frames, same split */
-      after.removeAttribute("autoplay"); before.removeAttribute("autoplay");
-      try { after.pause(); before.pause(); } catch (e) {}
+      after.removeAttribute("autoplay");
+      if (isVid(before)) before.removeAttribute("autoplay");
+      try { after.pause(); if (isVid(before)) before.pause(); } catch (e) {}
       return;
     }
-    after.muted = true; before.muted = true;
-    var kick = function (v) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); };
-    kick(after); kick(before);
+    after.muted = true;
+    var kick = function (v) { if (!isVid(v)) return; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); };
+    kick(after);
+    if (!isVid(before)) return;          /* the canvas half follows the video; nothing to play */
+    before.muted = true;
+    kick(before);
     after.addEventListener("timeupdate", function () {
       if (Math.abs(before.currentTime - after.currentTime) > 0.18) {
         try { before.currentTime = after.currentTime; } catch (e) {}
@@ -805,6 +822,63 @@
     Array.prototype.forEach.call(document.querySelectorAll(".ferr"), function (e) { e.textContent = ""; });
   }
 
+  var MATS = [
+    { id: "up-file", key: "video", kind: "video", label: "matVideo", n: "mat-video-n" },
+    { id: "mat-logo", key: "logo", kind: "image", label: "matLogo", n: "mat-logo-n" },
+    { id: "mat-brand", key: "brand", kind: "auto", label: "matBrand", n: "mat-brand-n" },
+    { id: "mat-srt", key: "srt", kind: "raw", label: "matSrt", n: "mat-srt-n" },
+    { id: "mat-style-clip", key: "styleClip", kind: "video", label: "matStyleClip", n: "mat-style-clip-n" }
+  ];
+  function matKind(file, fallback) {
+    var ty = (file && file.type) || "";
+    if (/^image\//.test(ty)) return "image";
+    if (/^video\//.test(ty)) return "video";
+    return "raw";
+  }
+  function matLabel(m) {
+    var bf = (C && C.brief) || {};
+    var custom = bf.labels || {};
+    var v = isEn() ? (custom[m.key + "En"] || "") : (custom[m.key] || "");
+    return v || t(m.label);          /* his wording if he set one, otherwise the language default */
+  }
+  function matFile(m) {
+    var el = $(m.id);
+    return el && el.files && el.files[0] ? el.files[0] : null;
+  }
+  function matName(file) {
+    var n = file.name || "";
+    return (n.length > 26 ? n.slice(0, 23) + "…" : n) + " · " + t("sizeLab")((file.size / 1048576).toFixed(1));
+  }
+  function matTotal() {
+    var total = 0, count = 0;
+    MATS.forEach(function (m) { var f = matFile(m); if (f) { total += f.size; count++; } });
+    var el = $("matTotal");
+    if (el) el.textContent = count ? t("matTotal")((total / 1048576).toFixed(1)) : "";
+  }
+  function initMats() {
+    MATS.forEach(function (m) {
+      var inp = $(m.id);
+      if (!inp) return;
+      inp.addEventListener("change", function () {
+        var f = matFile(m), lab = $(m.n);
+        if (lab) lab.textContent = f ? matName(f) : t("matNone");
+        matTotal();
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-clear]"), function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-clear");
+        var inp = $(id);
+        if (inp) inp.value = "";
+        var m = MATS.filter(function (x) { return x.id === id; })[0];
+        if (m) { var n = $(m.n); if (n) n.textContent = t("matNone"); }
+        var msg = $("up-msg"); if (msg) msg.textContent = "";
+        matTotal();
+      });
+    });
+    matTotal();
+  }
+
   var form = $("cform");
   if (form) {
     form.addEventListener("submit", function (e) {
@@ -836,7 +910,10 @@
       var btn = $("bfSend"), oldTxt = btn ? btn.textContent : "";
       var msg = $("up-msg"), bar = $("up-bar"), wrap = $("up-bar-wrap");
 
-      function compose(link) {
+      function compose(link, mats) {
+        var styleTxt = ($("mat-style-text") && $("mat-style-text").value || "").trim();
+        var matLines = "";
+        if (mats) { Object.keys(mats).forEach(function (k) { matLines += mats[k].label + ": " + mats[k].url + "\n"; }); }
         var first = tv(C.brand, "name").split(" ")[0] || "";
         var body = isEn()
           ? ("Hi " + first + ", I'd like to brief you on a video.\n\n" +
@@ -847,6 +924,8 @@
              (dl ? "Deadline: " + dl + "\n" : "") +
              (bd ? "Budget: " + bd + "\n" : "") +
              (link ? "File: " + link + "\n" : "") +
+             (styleTxt ? "Style: " + styleTxt + "\n" : "") +
+             matLines +
              "\n— " + name)
           : ("أهلاً " + first + "، عندي بريف فيديو.\n\n" +
              "النوع: " + bType + "\n" +
@@ -856,6 +935,8 @@
              (dl ? "الموعد النهائي: " + dl + "\n" : "") +
              (bd ? "الميزانية: " + bd + "\n" : "") +
              (link ? "الملف: " + link + "\n" : "") +
+             (styleTxt ? "الستايل: " + styleTxt + "\n" : "") +
+             matLines +
              "\n— " + name);
         var url = wa(body);
         var w = window.open(url, "_blank", "noopener");
@@ -866,35 +947,52 @@
         }
       }
 
-      var file = $("up-file") && $("up-file").files && $("up-file").files[0];
-      if (!file) { compose(""); return; }
-      if (file.size > CLD.max) {
-        if (msg) msg.textContent = t("upTooBig")((file.size / 1048576).toFixed(0), 100) + t("upFailTail");
-        compose("");
-        return;
-      }
+      /* every chosen file goes up, each to the resource type it belongs to */
+      var queue = [];
+      MATS.forEach(function (m) {
+        var f = matFile(m);
+        if (!f) return;
+        if (f.size > CLD.max) { if (msg) msg.textContent = t("matBig")(f.name, (f.size / 1048576).toFixed(0), 100); return; }
+        queue.push({ m: m, f: f });
+      });
+      if (!queue.length) { compose(""); return; }
+
+      var links = {}, done = 0;
       if (wrap) wrap.classList.add("on");
       if (btn) btn.disabled = true;
       if (msg) msg.textContent = t("upStart");
-      clientUpload(file, function (p) {
-        if (bar) bar.style.width = p + "%";
-        if (msg) msg.textContent = t("upPct")(p);
-        if (btn) btn.textContent = t("upPct")(p);
-      }).then(function (link) {
+
+      var chain = Promise.resolve();
+      queue.forEach(function (job) {
+        chain = chain.then(function () {
+          return clientUpload(job.f, function (p) {
+            var overall = Math.round(((done + p / 100) / queue.length) * 100);
+            if (bar) bar.style.width = overall + "%";
+            if (msg) msg.textContent = t("upPct")(overall);
+            if (btn) btn.textContent = t("upPct")(overall);
+          }, matKind(job.f, job.m.kind)).then(function (link) {
+            links[job.m.key] = { label: matLabel(job.m), name: job.f.name, url: link };
+            done++;
+          }).catch(function (err) {
+            var st = err && typeof err.status === "number" ? err.status : -2;
+            var why = (err && err.why) || "";
+            var reason = (st === 420 || /limit|quota|credit/i.test(why)) ? t("upQuota")
+              : st === 0 ? t("upNet")
+              : st === -1 ? t("upTimeout")
+              : t("upStatus")(st);
+            if (msg) msg.textContent = reason;
+            done++;
+          });
+        });
+      });
+
+      chain.then(function () {
         if (bar) bar.style.width = "100%";
-        if (msg) msg.textContent = t("upDone")("");
-        compose(link);
-        var inp = $("up-file"); if (inp) inp.value = "";
-        var lab = $("up-fname"); if (lab) lab.textContent = t("upPick");
-      }).catch(function (err) {
-        var st = err && typeof err.status === "number" ? err.status : -2;
-        var why = (err && err.why) || "";
-        var reason = (st === 420 || /limit|quota|credit/i.test(why)) ? t("upQuota")
-          : st === 0 ? t("upNet")
-          : st === -1 ? t("upTimeout")
-          : t("upStatus")(st);
-        if (msg) msg.textContent = reason + t("upFailTail");
-        compose("");                       /* the brief still goes out; the file goes by WhatsApp */
+        if (msg && Object.keys(links).length) msg.textContent = t("upDone")("");
+        compose("", links);
+        MATS.forEach(function (m) { var inp = $(m.id); if (inp) inp.value = ""; });
+        Array.prototype.forEach.call(document.querySelectorAll(".mat-n"), function (n) { n.textContent = t("matNone"); });
+        matTotal();
       }).then(function () {
         if (btn) { btn.disabled = false; btn.textContent = oldTxt; }
         setTimeout(function () { if (wrap) wrap.classList.remove("on"); if (bar) bar.style.width = "0"; }, 2500);
@@ -919,14 +1017,14 @@
   }
 
   /* Uploads one file to Cloudinary with progress; resolves the secure URL. */
-  function clientUpload(file, onProgress) {
+  function clientUpload(file, onProgress, kind) {
     return new Promise(function (resolve, reject) {
       var fd = new FormData();
       fd.append("file", file);
       fd.append("upload_preset", CLD.preset);
       fd.append("tags", CLD.tag);
       var xhr = new XMLHttpRequest();
-      xhr.open("POST", "https://api.cloudinary.com/v1_1/" + CLD.cloud + "/video/upload");
+      xhr.open("POST", "https://api.cloudinary.com/v1_1/" + CLD.cloud + "/" + (kind || "video") + "/upload");
       xhr.upload.onprogress = function (e) {
         if (e.lengthComputable && onProgress) onProgress(Math.round(e.loaded / e.total * 100));
       };
@@ -998,6 +1096,7 @@
   renderAll();
   initMotion();
   initUpload();
+  initMats();
   fetch("content.json?t=" + Date.now(), { cache: "no-store" })
     .then(function (r) { if (!r.ok) throw new Error("x"); return r.json(); })
     .then(function (data) { if (data && typeof data === "object") { C = data; renderAll(); initMotion(); } })

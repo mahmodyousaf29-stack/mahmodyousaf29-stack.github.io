@@ -512,3 +512,39 @@ html[dir="ltr"] body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Robo
 .wgrid.one{grid-template-columns:minmax(0,1fr);max-width:420px;margin-inline:auto}
 @media(min-width:820px){ .wgrid.one{max-width:440px} }
 .wgrid .card{min-width:0}
+
+/* ---------- project files: one compact row per slot ---------- */
+.mats{gap:8px}
+.mats-sub{margin:0 0 6px}
+.mat{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:10px;
+  padding:9px 10px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.018)}
+.mat-l{font-size:12.5px;font-weight:800;color:#dfe4ea;white-space:nowrap}
+.mat-pick{font-size:11.5px;font-weight:800;color:#1a1206;background:linear-gradient(165deg,#f3dc9a,#d4af37 60%,#b48c26);
+  border-radius:9px;padding:7px 10px;cursor:pointer;white-space:nowrap}
+.mat-n{font-size:11.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.mat-x{width:26px;height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:transparent;
+  color:#8f96a1;font-size:11px;cursor:pointer;line-height:1}
+.mat-x:hover{color:#ffb4b4;border-color:rgba(255,120,120,.45)}
+.mat-style{grid-template-columns:auto 1fr}
+.mat-t{width:100%;background:#0a0a0d;border:1px solid rgba(255,255,255,.14);color:var(--txt);
+  border-radius:10px;padding:10px 12px;font-family:inherit;font-size:13px;min-width:0}
+.mats-total{font-size:11.5px;color:#e8d9a8;margin:2px 0 0}
+.mats-total:empty{display:none}
+@media(max-width:420px){
+  .mat{grid-template-columns:auto 1fr auto;grid-template-areas:"l n x" "p p p";row-gap:7px}
+  .mat-l{grid-area:l}.mat-n{grid-area:n;text-align:end}.mat-x{grid-area:x}
+  .mat-pick{grid-area:p;justify-self:start}
+  .mat-style{grid-template-areas:"l l" "t t";grid-template-columns:1fr}
+  .mat-style .mat-t{grid-area:t}
+}
+
+/* picker label: keep the dark text on gold, and one row on a phone */
+.mats .mat-pick,.mats .mat-pick span{color:#1a1206}
+@media(max-width:420px){
+  .mat{grid-template-columns:auto auto 1fr auto;grid-template-areas:none;column-gap:8px}
+  .mat-l,.mat-n,.mat-x,.mat-pick{grid-area:auto}
+  .mat-l{font-size:11.5px}
+  .mat-n{font-size:10.5px;text-align:end}
+  .mat-pick{padding:6px 9px;font-size:10.5px}
+  .mat-style{grid-template-columns:auto 1fr}
+}
