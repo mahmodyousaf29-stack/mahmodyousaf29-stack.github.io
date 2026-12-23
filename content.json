@@ -10,8 +10,8 @@
     "kicker": "متاح لمشاريع جديدة",
     "title": "مونتاج يخلّي\nالفيديو يوقف السكرول",
     "text": "مونتير فيديو — ريلز وإعلانات وموشن جرافيك. شغل جاهز للنشر، سريع الإيقاع، وبصوت وصورة نضيفين.",
-    "video": "https://res.cloudinary.com/lqownd03/video/upload/v1798040488/portfolio-work/maoqnzlhilmzjuisqzrg.mp4",
-    "poster": "assets/poster-hisreel.jpg",
+    "video": "https://res.cloudinary.com/lqownd03/video/upload/v1798041229/portfolio-work/avlhivbstezh80qqp7j3.mp4",
+    "poster": "assets/poster-my0bb471.jpg",
     "cta1": {
       "label": "شوف الشغل",
       "href": "#work",
@@ -80,39 +80,6 @@
         "tag": "reels",
         "src": "https://res.cloudinary.com/lqownd03/video/upload/v1798041229/portfolio-work/avlhivbstezh80qqp7j3.mp4",
         "poster": "assets/poster-my0bb471.jpg",
-        "duration": "0:31",
-        "titleEn": "",
-        "clientEn": ""
-      },
-      {
-        "id": "wmy0azvcq",
-        "title": "يادكتور كشفت",
-        "client": "",
-        "tag": "motion",
-        "src": "https://res.cloudinary.com/lqownd03/video/upload/v1798040692/portfolio-work/awca8jm2maky2vvtczts.mp4",
-        "poster": "assets/poster-my0azkos.jpg",
-        "duration": "0:30",
-        "titleEn": "",
-        "clientEn": ""
-      },
-      {
-        "id": "wmy08yfby",
-        "title": "ريل — مونتاج",
-        "client": "",
-        "tag": "reels",
-        "src": "assets/vmy083nyd.mp4",
-        "poster": "assets/poster-reel.jpg",
-        "duration": "0:16",
-        "titleEn": "",
-        "clientEn": ""
-      },
-      {
-        "id": "wmy0avlma",
-        "title": "",
-        "client": "",
-        "tag": "reels",
-        "src": "https://res.cloudinary.com/lqownd03/video/upload/v1798040488/portfolio-work/maoqnzlhilmzjuisqzrg.mp4",
-        "poster": "",
         "duration": "0:31",
         "titleEn": "",
         "clientEn": ""

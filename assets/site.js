@@ -216,16 +216,25 @@
     setText("heroText", tv(h, "text"));
     var box = $("heroMedia");
     if (box) {
-      if (h.video) {
-        var pst = h.poster ? ' poster="' + esc(h.poster) + '"' : "";
+      /* a lost hero.video must never turn the before/after into a static image:
+         fall back to the first piece of work that has a source */
+      var hv = h.video, hp = h.poster;
+      if (!hv) {
+        var items = pick(c, "work.items", []) || [];
+        for (var wi = 0; wi < items.length; wi++) {
+          if (items[wi] && items[wi].src) { hv = items[wi].src; hp = items[wi].poster || ""; break; }
+        }
+      }
+      if (hv) {
+        var pst = hp ? ' poster="' + esc(hp) + '"' : "";
         /* the "before" side takes its own media source when hero.before is set;
            otherwise the same clip is shown with the ungraded look */
-        var bSrc = h.before || h.video;
+        var bSrc = h.before || hv;
         var bPst = h.before ? (h.beforePoster ? ' poster="' + esc(h.beforePoster) + '"' : "") : pst;
         var bFlat = h.before ? "" : " cmp-flat";
         box.innerHTML =
           '<div class="cmp" id="cmp">' +
-            '<video class="cmp-v" id="cmpAfter" src="' + esc(h.video) + '"' + pst +
+            '<video class="cmp-v" id="cmpAfter" src="' + esc(hv) + '"' + pst +
               ' muted loop playsinline preload="auto" disablepictureinpicture></video>' +
             '<div class="cmp-cut" id="cmpCut">' +
               '<video class="cmp-v' + bFlat + '" id="cmpBefore" src="' + esc(bSrc) + '"' + bPst +
