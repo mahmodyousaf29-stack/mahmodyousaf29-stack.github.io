@@ -1,0 +1,139 @@
+# Maintenance notes
+
+A static portfolio site for Mahmoud Yousaf (video editor): one Arabic/English
+landing page, an about page, and a phone-friendly dashboard at `/admin.html`.
+No build step, no framework, no server. Everything is files committed to this
+repository and served by GitHub Pages.
+
+## Repo and hosting
+
+- Repo: `mahmodyousaf29-stack/mahmodyousaf29-stack.github.io`
+- Branch: `main`
+- Pages: "Deploy from a branch", branch `main`, folder `/` (root)
+- Live: https://mahmodyousaf29-stack.github.io/
+
+## Files
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | landing page markup, bilingual via `data-i18n` / `-En` fields |
+| `about.html` | about page, same stylesheet and script |
+| `admin.html` | dashboard shell; all logic in `assets/dash.js` |
+| `content.json` | **all** site copy, links and media URLs |
+| `assets/site.css` | styles, gold/chrome palette |
+| `assets/site.js` | renders `content.json` into the page, language switch, hero before/after, brief form |
+| `assets/dash.js` | dashboard: fields, uploads, save + deploy |
+| `assets/logo*`, `assets/og-cover.jpg` | brand mark and the link-preview image |
+| `assets/poster-*.jpg` | posters grabbed from uploaded videos |
+
+## content.json drives the site
+
+`site.js` reads `content.json` and fills the page; nothing user-visible is
+hard-coded in the HTML except structural labels. Main keys:
+
+- `brand` — name, `nameEn`, tagline, logo, WhatsApp number
+- `hero` — `kicker`, `title`, `titleEn`, `text`, `wordmark` (Latin name line
+  above the headline), `video`, `before` (optional second clip), `poster`,
+  `cta1`, `cta2`
+  - a `\n` inside `title` / `titleEn` is a **hard line break**; omit it to let
+    the headline wrap naturally
+- `work.items[]` — `id`, `title`, `titleEn`, `tag` (reels/motion), `src`,
+  `poster`, `duration`
+- `services`, `clients`, `about`, `process`, `contact`, `brief`
+- any field with a sibling `<key>En` is the English version of that field
+
+Rule that has bitten before: an item without `src` must never be written to
+`content.json`, and a field the user deliberately cleared must save as empty,
+not as the old value.
+
+## Dashboard and the token
+
+- URL: `/admin.html`. The dashboard is the only supported way to edit content;
+  the user has no computer and works from his phone.
+- The GitHub token lives **only** in the browser: `localStorage` key
+  `portfolio_pat_dev`, saved on the device after the first paste. The
+  "مسح التوكن" button removes it. It is never written to the repo, to
+  `content.json`, or to any page.
+- Saving reads the remote `content.json` first and **merges** the edited fields
+  into it, then commits. Never overwrite the remote file from a stale local
+  copy: an earlier bug wrote a work item's title as "2" that way.
+- Token type: a fine-grained personal access token limited to this one
+  repository with **Contents: read and write**. Nothing else is needed; if it
+  is recreated, request exactly that scope and update the vault item.
+- In the owner's vault the token is the login item
+  "GitHub portfolio token (fine-grained)". A script that needs it copies it to a
+  file with `tools vault write-file --key password --name "GitHub portfolio token (fine-grained)"`
+  and deletes that file as soon as the push is done. Never print it, paste it in
+  chat, or commit it.
+
+## Cloudinary
+
+- Cloud: `lqownd03`
+- Unsigned upload presets (no API key or secret is stored in this repo, and none
+  may be added):
+  - `work_videos` — used by the dashboard. `POST /video/upload`, folder
+    `portfolio-work`, up to 100 MB.
+  - `client_videos` — used by the public brief form. Accepts `/video/upload`,
+    `/image/upload` and `/raw/upload` (probe-verified for mp4, jpg/png, pdf,
+    srt), tag `client-upload`, up to 100 MB.
+- Playback: `heroSrc()` rewrites a Cloudinary video URL to
+  `w_720,q_auto:good,br_600k,f_auto` so a phone downloads one ~2.6 MB file
+  instead of the 10 MB original. Any `/video/upload/<transform>/` URL is left
+  alone.
+- Cloudinary sends `access-control-allow-origin: *`, which is what lets the
+  hero paint video frames onto a canvas for the ungraded half.
+- The **Admin API is not available** to the agent (the vault refuses sandbox
+  access to the API credentials), so test assets created while probing uploads
+  cannot be deleted. Do not create test assets unless they are needed.
+
+## Uploading a video and its poster
+
+1. Dashboard → the work item's upload button. The file goes to Cloudinary
+   (`work_videos`, folder `portfolio-work`) and `src` becomes the returned
+   `secure_url`.
+2. At the same time the browser grabs a frame at ~20% of the duration into a
+   canvas (max 720 px, JPEG q 0.82) and commits it as
+   `assets/poster-<base36 timestamp>.jpg`; `poster` is set to that path.
+3. Duration is filled from Cloudinary's response when the field is empty.
+4. GitHub's contents API refuses a file body over ~39 MB, so anything that goes
+   into the repo itself (posters, images, small videos) is capped at 38 MB;
+   only Cloudinary-hosted video may be larger.
+
+## Deploy and verify
+
+Every commit to `main` triggers a Pages build. It usually takes **50-90 s**.
+
+1. Commit (the dashboard does this for you; a script can use the Git data API:
+   blobs → tree → commit → `PATCH /git/refs/heads/main`).
+2. Poll the live file, not the build API, with a cache-buster:
+   `curl -sS 'https://mahmodyousaf29-stack.github.io/index.html?cb=1'`
+   and check the asset version query string (`site.css?v=NN`, `site.js?v=NN`),
+   or check the asset itself for a string you just added.
+3. `content.json` is data, not markup: confirm it through
+   `https://api.github.com/repos/mahmodyousaf29-stack/mahmodyousaf29-stack.github.io/contents/content.json?ref=main`
+   if `raw.githubusercontent.com` still shows the old copy (that CDN lags the
+   Pages build).
+4. **Bump the version query string** in `index.html`, `about.html` and
+   `admin.html` whenever `site.css`, `site.js` or `dash.js` changes, otherwise
+   phones keep the cached file.
+
+## Things that bit us
+
+- **Hero autoplay.** The reel must play by itself: `muted`, `loop`,
+  `playsinline`, `preload="auto"`, and playback re-requested on media events, on
+  a short timed ladder, and on the first touch/scroll. Do **not** pause it for
+  `navigator.connection.saveData` or reduced-motion: doing that left Android
+  Chrome users staring at a paused poster frame. The poster attribute is removed
+  once playback starts so a pause cannot bring the still back.
+- **The divider knob** is a drag grip (two gold chevrons). It must never look
+  like a play button.
+- **Never** put tool names (CapCut, Google Flow, "AI") or client names
+  (خطوة / Step) anywhere public.
+- Dates are `dd/mm/yyyy` in both languages; native date inputs read wrong to him.
+- Placeholder text ("[add your turnaround]", sample budgets) must never reach
+  the public page: hide the field entirely when it is empty.
+- The dashboard list is authoritative for deletions; deleting an item there and
+  publishing removes it from the site.
+- Test every change at 390 px wide in **both** directions (Arabic RTL and
+  English LTR) before telling him it is done. He checks on his phone and judges
+  harshly.
