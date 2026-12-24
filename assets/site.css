@@ -571,3 +571,38 @@ html[dir="ltr"] body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Robo
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 @media(max-width:420px){ .wordmark span{font-size:11.5px;letter-spacing:.26em} }
 [dir="rtl"] .wordmark{flex-direction:row-reverse;justify-content:flex-start}
+
+/* ---------- share button on a work card ---------- */
+.cardshare{position:absolute;top:9px;inset-inline-start:9px;z-index:3;width:34px;height:34px;
+  display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;
+  border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(5,5,6,.72);
+  color:#eef2f7;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  transition:background .18s,border-color .18s,transform .18s}
+.cardshare:hover{background:rgba(212,175,55,.22);border-color:rgba(212,175,55,.5)}
+.cardshare:active{transform:scale(.94)}
+.cardshare svg{width:15px;height:15px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(10px);z-index:9999;
+  background:rgba(10,10,13,.96);border:1px solid rgba(212,175,55,.45);color:var(--gold-l);
+  padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;
+  max-width:88vw;text-align:center;transition:opacity .2s ease,transform .2s ease}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- one piece, shared on its own page (w/<id>/) ---------- */
+html[data-lang="en"] .i-ar{display:none}
+html[data-lang="ar"] .i-en{display:none}
+.shp-top{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  max-width:760px;margin:0 auto;padding:14px 16px}
+.shp-brand{display:flex;align-items:center;gap:10px;text-decoration:none;
+  font-weight:900;font-size:14px;letter-spacing:.2px;color:var(--txt)}
+.shp-brand img{width:34px;height:34px;object-fit:contain;
+  filter:drop-shadow(0 0 10px rgba(212,175,55,.22))}
+.shp{max-width:760px;margin:0 auto;padding:4px 16px 46px}
+.shp-vid{background:#07070a;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  display:flex;justify-content:center;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.shp-vid video{display:block;width:100%;max-height:68vh;background:#000}
+@media(min-width:700px){ .shp-vid video{width:auto;max-width:100%} }
+.shp-h{font-size:clamp(20px,5.6vw,28px);line-height:1.45;letter-spacing:-.3px;margin:18px 0 6px}
+.shp-meta{color:var(--mut);font-size:12.5px;margin:0 0 20px;font-weight:700}
+.shp-cta{display:flex;gap:10px;flex-wrap:wrap}
+.shp-cta .btn{flex:1 1 190px}
+.shp-foot{max-width:760px;margin:0 auto;padding:0 16px 40px;color:var(--mut);font-size:11.5px}

@@ -475,6 +475,55 @@
     });
   }
 
+  /* ---------- one shareable link per piece ---------- */
+  /* The dashboard writes a static page for every work item at w/<id>/ — that
+     page is what carries the link preview (og:title / og:image), because
+     WhatsApp and Facebook read the tags without running any script. */
+  function shareUrl(w) {
+    if (!w || !w.id) return "";
+    var base = location.origin + location.pathname.replace(/[^\/]*$/, "");
+    return base + "w/" + encodeURIComponent(String(w.id)) + "/";
+  }
+  function toast(msg) {
+    var el = document.createElement("div");
+    el.className = "toast";
+    el.textContent = msg;
+    document.body.appendChild(el);
+    requestAnimationFrame(function () { el.classList.add("on"); });
+    setTimeout(function () {
+      el.classList.remove("on");
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 280);
+    }, 2200);
+  }
+  function copyText(txt) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(txt);
+    return new Promise(function (res, rej) {
+      var ta = document.createElement("textarea");
+      ta.value = txt; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) res(); else rej(new Error("copy"));
+    });
+  }
+  function shareItem(w) {
+    var url = shareUrl(w);
+    if (!url) return;
+    var title = tv(w, "title");
+    var done = function () { toast(isEn() ? "Link copied" : "اتنسخ اللينك"); };
+    var fail = function () { toast(isEn() ? "Couldn't copy — long-press the address bar" : "مش عارف ينسخ — دوس مطوّل على لينك الصفحة"); };
+    if (navigator.share) {
+      navigator.share({ title: title, text: title, url: url }).catch(function (err) {
+        if (err && err.name === "AbortError") return;   /* he closed the sheet on purpose */
+        copyText(url).then(done, fail);
+      });
+      return;
+    }
+    copyText(url).then(done, fail);
+  }
+
   function cardEl(w) {
     var el = document.createElement("div");
     el.className = "card";
@@ -491,6 +540,16 @@
     el.addEventListener("keydown", function (e) {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPlayer(w); }
     });
+    if (shareUrl(w)) {
+      var sb = document.createElement("button");
+      sb.type = "button";
+      sb.className = "cardshare";
+      sb.setAttribute("aria-label", isEn() ? "Share this piece" : "شارك الشغل ده");
+      sb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/></svg>';
+      sb.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); shareItem(w); });
+      sb.addEventListener("keydown", function (e) { e.stopPropagation(); });
+      el.querySelector(".thumb").appendChild(sb);
+    }
     return el;
   }
 

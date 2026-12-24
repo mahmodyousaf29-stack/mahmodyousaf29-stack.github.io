@@ -59,6 +59,29 @@ The form has an optional "file link on Drive" slot, next to the video slot, for
 anything over the 100 MB upload cap. Empty adds no line to the message; a value
 that is not a URL is still sent as typed rather than blocking the brief.
 
+## Shareable link per piece (`w/<id>/`)
+
+Every work item has its own page at `/w/<id>/`, and that page is what carries
+the link preview in WhatsApp, Facebook and X: those crawlers read the `og:`
+tags without running any script, so a query string on `index.html` could never
+show a per-piece card.
+
+- The page is plain static HTML, committed to the repo. `assets/dash.js` builds
+  it (`sharePageHTML`) and `syncSharePages()` writes it on every save: changed
+  pages are updated, and the page of a deleted item is removed. A share-page
+  failure never fails the save itself, it only shows a note.
+- The card image is a frame taken from the video by Cloudinary:
+  `so_2,f_jpg/w_1200,h_630,c_fill,g_auto,q_auto:good`. `f_jpg` is required --
+  without it Cloudinary serves the mp4 back. `g_auto` must sit in its own
+  transformation component or the request 400s.
+- On the site, the share button on each work card uses the phone's share sheet
+  (`navigator.share`) and falls back to copying the link. The dashboard shows
+  the same link next to each item ("link for this piece" button).
+- `ASSET_V` in `dash.js` must match the `site.css?v=` number in the html files;
+  raising it makes the next save rewrite every share page.
+- The page keeps the visitor's language from `portfolio_lang` and has an
+  English/Arabic toggle of its own.
+
 ## Dashboard and the token
 
 - URL: `/admin.html`. The dashboard is the only supported way to edit content;

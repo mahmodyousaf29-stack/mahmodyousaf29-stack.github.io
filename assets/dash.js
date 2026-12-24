@@ -9,6 +9,8 @@
   var LEGACY_KEY = "portfolio_pat";   /* old classic-token key, purged on load */
   var MAX_VIDEO = 38 * 1048576, MAX_IMG = 8 * 1048576;   /* GitHub rejects a base64 file body past ~39 MB */
   var CLOUD = "lqownd03";                               /* his own work videos live on Cloudinary */
+  var SITE = "https://mahmodyousaf29-stack.github.io/";
+  var ASSET_V = 30;   /* same number as site.css?v= in the html files; bumping it regenerates every share page */
   var CLOUD_VIDEO = "https://api.cloudinary.com/v1_1/" + CLOUD + "/video/upload";
   var PRESET_WORK = "work_videos";                      /* unsigned, folder portfolio-work */
   var MAX_CLOUD = 100 * 1048576;                        /* Cloudinary takes videos up to 100 MB */
@@ -174,6 +176,201 @@
   function ghErr(xhr) {
     try { var j = JSON.parse(xhr.responseText); return j.message || ("خطأ " + xhr.status); }
     catch (e) { return "خطأ " + xhr.status; }
+  }
+
+  function ghGetText(path) {
+    return fetch(API + "/contents/" + path + "?ref=" + BRANCH + "&t=" + Date.now(), {
+      headers: { Authorization: "Bearer " + getToken(), Accept: "application/vnd.github+json" }, cache: "no-store"
+    }).then(function (r) {
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error("مش عارف يقرا " + path + " (" + r.status + ")");
+      return r.json().then(function (j) { return { text: b64ToUtf8(j.content), sha: j.sha }; });
+    });
+  }
+
+  function ghPutText(path, text, msg, sha) {
+    return fetch(API + "/contents/" + path, {
+      method: "PUT",
+      headers: { Authorization: "Bearer " + getToken(), Accept: "application/vnd.github+json", "Content-Type": "application/json" },
+      body: JSON.stringify({ message: msg, content: utf8ToB64(text), branch: BRANCH, sha: sha || undefined })
+    }).then(function (r) {
+      if (!r.ok) throw new Error("صفحة المشاركة ما اتحفظتش (" + r.status + ")");
+      return r.json();
+    });
+  }
+
+  function ghDelFile(path, sha, msg) {
+    return fetch(API + "/contents/" + path, {
+      method: "DELETE",
+      headers: { Authorization: "Bearer " + getToken(), Accept: "application/vnd.github+json", "Content-Type": "application/json" },
+      body: JSON.stringify({ message: msg, sha: sha, branch: BRANCH })
+    }).then(function (r) {
+      if (!r.ok && r.status !== 404) throw new Error("مش عارف يمسح " + path);
+      return true;
+    });
+  }
+
+  function ghListDir(path) {
+    return fetch(API + "/contents/" + path + "?ref=" + BRANCH + "&t=" + Date.now(), {
+      headers: { Authorization: "Bearer " + getToken(), Accept: "application/vnd.github+json" }, cache: "no-store"
+    }).then(function (r) {
+      if (r.status === 404) return [];
+      if (!r.ok) throw new Error("مش عارف يقرا مجلد " + path + " (" + r.status + ")");
+      return r.json().then(function (j) { return Array.isArray(j) ? j : []; });
+    });
+  }
+
+  function copyText(txt) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(txt);
+    return new Promise(function (res, rej) {
+      var ta = document.createElement("textarea");
+      ta.value = txt; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) res(); else rej(new Error("copy"));
+    });
+  }
+
+  /* ---------- a shareable page per piece ---------- */
+  /* WhatsApp and Facebook read the link-preview tags without running any
+     script, so every piece gets a real static page at w/<id>/ with its own
+     og: title, text and image. Save writes them, so they follow his edits. */
+  function safeId(id) { return String(id == null ? "" : id).replace(/[^A-Za-z0-9_-]/g, ""); }
+  function pageUrl(id) { return SITE + "w/" + safeId(id) + "/"; }
+
+  function playSrc(u) {
+    if (!u || u.indexOf("res.cloudinary.com") < 0 || u.indexOf("/video/upload/") < 0) return u;
+    if (/\/video\/upload\/[a-z]{1,3}_[^/]*\//i.test(u)) return u;
+    return u.replace("/video/upload/", "/video/upload/w_720,q_auto:good,br_600k,f_auto/");
+  }
+
+  /* a 1200x630 frame from the video: WhatsApp crops a tall poster badly, and
+     Cloudinary can take the frame from the file it already holds */
+  function ogImage(u, poster) {
+    if (u && u.indexOf("res.cloudinary.com") >= 0 && u.indexOf("/video/upload/") >= 0) {
+      var parts = String(u).split("/video/upload/");
+      var rest = parts[1] || "";
+      if (/^[a-z]{1,3}_[^/]*\//i.test(rest)) rest = rest.slice(rest.indexOf("/") + 1);
+      rest = rest.replace(/\.(mp4|mov|m4v|webm|mkv|avi)$/i, ".jpg");
+      if (!/\.jpg$/i.test(rest)) rest += ".jpg";
+      return parts[0] + "/video/upload/so_2,f_jpg/w_1200,h_630,c_fill,g_auto,q_auto:good/" + rest;
+    }
+    if (poster) return /^https?:/i.test(poster) ? poster : SITE + String(poster).replace(/^\/+/, "");
+    return SITE + "assets/og-cover.jpg";
+  }
+
+  function rel(p) {
+    if (!p) return "";
+    return /^https?:/i.test(p) ? p : "../../" + String(p).replace(/^\/+/, "");
+  }
+
+  function catLabel(c, key, en) {
+    var cats = (c && c.work && c.work.categories) || [];
+    for (var i = 0; i < cats.length; i++) {
+      if (cats[i] && cats[i].key === key) return (en ? (cats[i].labelEn || cats[i].label) : cats[i].label) || "";
+    }
+    return "";
+  }
+
+  function sharePageHTML(it, c) {
+    var b = (c && c.brand) || {};
+    var name = b.name || "محمود يوسف", nameEn = b.nameEn || "Mahmoud Yousaf";
+    var logo = rel(b.logo || "assets/logo-mark.png");
+    var tAr = String(it.title || "").trim() || "شغل";
+    var tEn = String(it.titleEn || "").trim() || tAr;
+    var tagAr = catLabel(c, it.tag, false), tagEn = catLabel(c, it.tag, true) || tagAr;
+    var dur = String(it.duration || "").trim();
+    var url = pageUrl(it.id);
+    var img = ogImage(it.src, it.poster);
+    var metaAr = [tagAr, dur].filter(Boolean).join(" · ");
+    var metaEn = [tagEn, dur].filter(Boolean).join(" · ");
+    var descAr = (metaAr ? metaAr + " — " : "") + name + " · مونتير فيديو";
+    var descEn = (metaEn ? metaEn + " — " : "") + nameEn + " · Video editor";
+    var wa = String((c && c.contact && c.contact.whatsapp) || "201157364892").replace(/[^0-9]/g, "");
+    var waHref = "https://wa.me/" + wa + "?text=" + encodeURIComponent("شفت الفيديو «" + tAr + "» على البورتفوليو وحابب أتكلم عن شغل.");
+    var poster = it.poster ? ' poster="' + esc(rel(it.poster)) + '"' : "";
+    var h = [
+      '<!DOCTYPE html>',
+      '<html lang="ar" dir="rtl" data-lang="ar">',
+      '<head>',
+      '<meta charset="utf-8">',
+      '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
+      '<meta name="theme-color" content="#050506">',
+      '<title>' + esc(tAr + " — " + name) + '</title>',
+      '<meta name="description" content="' + esc(descAr) + '">',
+      '<link rel="canonical" href="' + esc(url) + '">',
+      '<meta property="og:type" content="video.other">',
+      '<meta property="og:site_name" content="' + esc(name) + '">',
+      '<meta property="og:title" content="' + esc(tAr) + '">',
+      '<meta property="og:description" content="' + esc(descAr) + '">',
+      '<meta property="og:url" content="' + esc(url) + '">',
+      '<meta property="og:image" content="' + esc(img) + '">',
+      '<meta property="og:image:secure_url" content="' + esc(img) + '">',
+      '<meta property="og:image:width" content="1200">',
+      '<meta property="og:image:height" content="630">',
+      '<meta property="og:image:alt" content="' + esc(tAr) + '">',
+      '<meta property="og:locale" content="ar_EG">',
+      '<meta property="og:locale:alternate" content="en_US">',
+      '<meta name="twitter:card" content="summary_large_image">',
+      '<meta name="twitter:title" content="' + esc(tAr) + '">',
+      '<meta name="twitter:description" content="' + esc(descAr) + '">',
+      '<meta name="twitter:image" content="' + esc(img) + '">',
+      '<link rel="icon" type="image/png" href="../../assets/logo-64.png">',
+      '<link rel="stylesheet" href="../../assets/site.css?v=' + ASSET_V + '">',
+      '</head>',
+      '<body>',
+      '<div class="shp-top">',
+      '  <a class="shp-brand" href="../../index.html"><img src="' + esc(logo) + '" alt=""><span class="i-ar">' + esc(name) + '</span><span class="i-en">' + esc(nameEn) + '</span></a>',
+      '  <button class="btn s" id="lb" type="button" style="padding:9px 14px;font-size:12px">English</button>',
+      '</div>',
+      '<main class="shp">',
+      '  <div class="shp-vid"><video controls playsinline preload="metadata"' + poster + ' src="' + esc(playSrc(it.src)) + '"></video></div>',
+      '  <h1 class="shp-h"><span class="i-ar">' + esc(tAr) + '</span><span class="i-en">' + esc(tEn) + '</span></h1>',
+      '  <p class="shp-meta"><span class="i-ar">' + esc(metaAr) + '</span><span class="i-en">' + esc(metaEn) + '</span></p>',
+      '  <div class="shp-cta">',
+      '    <a class="btn p" href="' + esc(waHref) + '"><span class="i-ar">كلّمه على واتساب</span><span class="i-en">Message on WhatsApp</span></a>',
+      '    <a class="btn s" href="../../index.html#work"><span class="i-ar">شوف كل الشغل</span><span class="i-en">See all the work</span></a>',
+      '  </div>',
+      '</main>',
+      '<script>(function(){var h=document.documentElement,b=document.getElementById("lb");function set(l){h.setAttribute("data-lang",l);h.setAttribute("lang",l==="ar"?"ar":"en");h.setAttribute("dir",l==="ar"?"rtl":"ltr");b.textContent=l==="ar"?"English":"عربي";try{localStorage.setItem("portfolio_lang",l);}catch(e){}}var s="ar";try{s=localStorage.getItem("portfolio_lang")==="en"?"en":"ar";}catch(e){}set(s);b.addEventListener("click",function(){set(h.getAttribute("data-lang")==="ar"?"en":"ar");});})();</' + 'script>',
+      '</body>',
+      '</html>'
+    ];
+    return h.join("\n");
+  }
+
+  /* keeps w/<id>/index.html in step with the work list: writes what changed,
+     and removes the page of a piece he deleted */
+  function syncSharePages(c) {
+    var items = ((c.work || {}).items || []).filter(function (w) { return w && w.src && safeId(w.id); });
+    return ghListDir("w").then(function (entries) {
+      var dirs = {};
+      (entries || []).forEach(function (e) {
+        if (e && e.type === "dir" && /^w\/[A-Za-z0-9_-]+$/.test(e.path)) dirs[e.path] = 1;
+      });
+      var want = {}, jobs = [];
+      items.forEach(function (it) {
+        var dir = "w/" + safeId(it.id), path = dir + "/index.html";
+        want[dir] = 1;
+        var html = sharePageHTML(it, c);
+        jobs.push(ghGetText(path).then(function (cur) {
+          if (cur && cur.text === html) return null;
+          return ghPutText(path, html, "Share page: " + safeId(it.id), cur && cur.sha);
+        }));
+      });
+      Object.keys(dirs).forEach(function (dir) {
+        if (want[dir]) return;
+        jobs.push(ghListDir(dir).then(function (fs) {
+          return Promise.all((fs || []).map(function (f) {
+            return ghDelFile(f.path, f.sha, "Remove share page: " + dir);
+          }));
+        }));
+      });
+      return Promise.all(jobs);
+    });
   }
 
   /* ---------- media upload ---------- */
@@ -489,6 +686,7 @@
         fld("work.items." + i + ".duration", "المدة (مثلاً 0:45)", { noEn: true }) + "</div>" +
         mediaRow("work.items." + i + ".src", "video", "استبدل الفيديو") +
         mediaRow("work.items." + i + ".poster", "image", "استبدل الصورة") +
+        (w.src ? '<button class="btn ghost xs" type="button" data-act="sharelink" data-i="' + i + '" style="margin:0 0 8px">لينك الشغل ده — للمشاركة</button>' : "") +
         '<button class="btn ghost xs" type="button" data-act="movesec" data-i="' + i + '" data-to="' + esc(other.key) + '">↔ انقل للقسم: ' + esc(other.label) + '</button>' +
         "</div>";
     }
@@ -646,6 +844,21 @@
 
     if (act === "upload") { uploadFor(path, b.getAttribute("data-kind"), b); return; }
 
+    if (act === "sharelink") {
+      var sw = C.work.items[i];
+      if (!sw) return;
+      var su = pageUrl(sw.id), old = b.textContent;
+      copyText(su).then(function () {
+        b.textContent = "اتنسخ ✓ — ابعته للعميل";
+        note("لينك الشغل ده: " + su);
+      }, function () {
+        b.textContent = su;
+        note("اللينك: " + su);
+      });
+      setTimeout(function () { b.textContent = old; }, 2600);
+      return;
+    }
+
     if (act === "addstr") { var arr = getPath(C, path) || []; arr.push(""); setPath(C, path, arr); markDirty(true); renderAll(); return; }
     if (act === "delstr") { var a2 = getPath(C, path) || []; a2.splice(i, 1); setPath(C, path, a2); markDirty(true); renderAll(); return; }
 
@@ -766,15 +979,21 @@
       renderAll();
       return ghPutJson("content.json", C, "Update site content", cur.sha);
     }).then(function (r) { SHA = (r && r.content && r.content.sha) || SHA; return r; }).then(function () {
+      /* the per-piece share pages follow the content; a failure here must not
+         make a good save look failed, so it comes back as a message instead */
+      return syncSharePages(C).then(function () { return ""; }, function (e) { return String((e && e.message) || e); });
+    }).then(function (shareErr) {
       dirty = false;
       markDirty(false);
       var d = $("dot"); if (d) d.classList.remove("dirty");
+      var warn = shareErr ? " — صفحات المشاركة ما اتحدّثتش (" + shareErr + ")" : "";
       if (silent) {
-        note("اتحفظ على الموقع ✓ — الفيديو ظاهر للعميل على طول");
+        note("اتحفظ على الموقع ✓ — الفيديو ظاهر للعميل على طول" + warn);
         return true;
       }
-      note("تم النشر — الموقع بياخد دقيقة يحدّث نفسه");
-      $("saveMsg").innerHTML = 'تم النشر ✓ <a class="inline" href="index.html?t=' + Date.now() + '" target="_blank" rel="noopener">شوف الموقع</a>';
+      note("تم النشر — الموقع بياخد دقيقة يحدّث نفسه" + warn);
+      $("saveMsg").innerHTML = 'تم النشر ✓ <a class="inline" href="index.html?t=' + Date.now() + '" target="_blank" rel="noopener">شوف الموقع</a>' +
+        (shareErr ? ' <span style="color:#fca5a5;font-size:11px">(صفحات المشاركة: ' + esc(shareErr) + ')</span>' : "");
       btn.textContent = "تم ✓";
       setTimeout(function () { btn.textContent = "حفظ ونشر"; }, 2000);
       return true;
