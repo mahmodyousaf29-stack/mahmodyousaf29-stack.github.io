@@ -13,7 +13,7 @@
   /* his own product environment in the Cloudinary console: the media library
      opens straight on it (the id comes from his console session) */
   var CLOUD_LIB = "https://console.cloudinary.com/app/c-2b0ef7a1faa7b3b6ef0914c773992b/assets/media_library/homepage";
-  var ASSET_V = 31;   /* same number as site.css?v= in the html files; bumping it regenerates every share page */
+  var ASSET_V = 33;   /* same number as site.css?v= in the html files; bumping it regenerates every share page */
   var CLOUD_VIDEO = "https://api.cloudinary.com/v1_1/" + CLOUD + "/video/upload";
   var PRESET_WORK = "work_videos";                      /* unsigned, folder portfolio-work */
   var MAX_CLOUD = 100 * 1048576;                        /* Cloudinary takes videos up to 100 MB */
@@ -1012,6 +1012,8 @@
     note(silent ? "بيحفظ على الموقع…" : "بيحفظ…");
     return ghGetJson("content.json").then(function (cur) {
       C = mergeContent(cur.data, C);
+      C.meta = C.meta || {};
+      C.meta.updated = new Date().toISOString().slice(0, 10);   /* the footer date */
       renderAll();
       return ghPutJson("content.json", C, "Update site content", cur.sha);
     }).then(function (r) { SHA = (r && r.content && r.content.sha) || SHA; return r; }).then(function () {

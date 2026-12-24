@@ -588,7 +588,11 @@
       var list = sectionList(cat);
       var g = document.createElement("div");
       g.className = "wgrid" + (list.length === 1 ? " one" : "");
-      list.forEach(function (w) { g.appendChild(cardEl(w)); });
+      list.forEach(function (w, wi) {
+        var card = cardEl(w);
+        if (wi === 0) card.classList.add("feat");   /* one piece leads the section */
+        g.appendChild(card);
+      });
       if (!list.length) {
         var e = document.createElement("p");
         e.className = "mini";
@@ -697,6 +701,22 @@
     if (!ov || !pv) return;
     pv.src = w.src;
     if (w.poster) pv.poster = w.poster; else pv.removeAttribute("poster");
+    /* a weak connection must not leave a black box: say so and offer WhatsApp */
+    var err = $("ovErr");
+    if (err) {
+      err.style.display = "none";
+      var num = String(((C || {}).contact || {}).whatsapp || "201157364892").replace(/[^0-9]/g, "");
+      var ea = err.querySelector("a");
+      if (ea) {
+        ea.href = "https://wa.me/" + num;
+        ea.textContent = isEn() ? "Message me on WhatsApp" : "كلّمني على واتساب";
+      }
+      var ep = err.querySelector("p");
+      if (ep) ep.textContent = isEn()
+        ? "The video didn't load — the connection may be weak. Message me and I'll send it."
+        : "الفيديو مش بيتحمّل — يمكن الشبكة ضعيفة. كلّمني وأنا أبعتهولك.";
+    }
+    pv.onerror = function () { if (err) err.style.display = "flex"; };
     var wt = tv(w, "title"), wc = tv(w, "client");
     if (cap) cap.textContent = wt + (wc ? " — " + wc : "");
     ov.classList.add("on");
@@ -1274,11 +1294,33 @@
   }
 
   /* ---------- boot ---------- */
+  function renderFoot(c) {
+    var num = String(((c || {}).contact || {}).whatsapp || "201157364892").replace(/[^0-9]/g, "");
+    var wa = $("footWa");
+    if (wa) {
+      wa.textContent = num.length > 6
+        ? "+" + num.slice(0, 2) + " " + num.slice(2, 5) + " " + num.slice(5, 8) + " " + num.slice(8)
+        : "";
+      wa.style.display = wa.textContent ? "" : "none";
+    }
+    var up = $("footUpd");
+    if (up) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(((c || {}).meta || {}).updated || ""));
+      if (m) {
+        up.textContent = (isEn() ? "Updated " : "آخر تحديث: ") + m[3] + "/" + m[2] + "/" + m[1];
+        up.style.display = "";
+      } else {
+        up.style.display = "none";
+      }
+    }
+  }
+
   function renderAll() {
     applyStatic();
     renderBrand(C); renderHero(C); renderWork(C); renderServices(C);
     renderProcess(C); renderClients(C); renderAbout(C); renderContact(C); renderBrief(C);
     initWaFloat();
+    renderFoot(C);
     var y = $("yr"); if (y) y.textContent = new Date().getFullYear();
   }
   var langBtn = $("langBtn");
