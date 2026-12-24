@@ -155,6 +155,26 @@ Every commit to `main` triggers a Pages build. It usually takes **50-90 s**.
    `admin.html` whenever `site.css`, `site.js` or `dash.js` changes, otherwise
    phones keep the cached file.
 
+## Heading face: Foda Kufi Free
+
+- The file is `assets/fonts/foda-kufi-free.otf` (27 KB, v1.000, 242 glyphs), served
+  from the repo. Never hotlink a mirror. `@font-face` lives in `site.css` under
+  "display face: the big Arabic headings".
+- Applied only to the big Arabic headings: `html[dir="rtl"] h1`, `.sec-head h2`,
+  `.contact h2`. English headings stay on Inter, body text is untouched.
+- The shadda in "يخلّي" attaches correctly in this cut. The other free Foda face
+  (Foda Free Font) floats every haraka above the word and must not be used for a
+  headline.
+- The gradient on those headings is painted per line (`background-size:100% <line-height>`
+  with `repeat-y`), so a two-line headline does not fade into dark bronze on line two.
+- Licence: Fo Da publishes this cut as "Foda Kufi RegularFree" on MyFonts at $0.00,
+  and its Webfonts licence is $0.00 at every pageview tier (single domain). The
+  foundry's Gumroad store does not list it, and the paid family (Behance $30,
+  MyFonts) is a different product. Font mirrors disagree about the free cut
+  (arfonts: personal + commercial, dafont101: personal only), so the foundry's
+  MyFonts listing is the authority. The font file itself carries no licence string.
+  Re-check if the site moves to another domain.
+
 ## Things that bit us
 
 - **Hero autoplay.** The reel must play by itself: `muted`, `loop`,
