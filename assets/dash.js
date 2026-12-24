@@ -13,7 +13,7 @@
   /* his own product environment in the Cloudinary console: the media library
      opens straight on it (the id comes from his console session) */
   var CLOUD_LIB = "https://console.cloudinary.com/app/c-2b0ef7a1faa7b3b6ef0914c773992b/assets/media_library/homepage";
-  var ASSET_V = 34;   /* same number as site.css?v= in the html files; bumping it regenerates every share page */
+  var ASSET_V = 35;   /* same number as site.css?v= in the html files; bumping it regenerates every share page */
   var CLOUD_VIDEO = "https://api.cloudinary.com/v1_1/" + CLOUD + "/video/upload";
   var PRESET_WORK = "work_videos";                      /* unsigned, folder portfolio-work */
   var MAX_CLOUD = 100 * 1048576;                        /* Cloudinary takes videos up to 100 MB */
@@ -695,11 +695,10 @@
     function workItemHTML(w) {
       var i = items.indexOf(w);
       var other = sections.filter(function (x) { return x.key !== w.tag; })[0] || sections[0];
-      return '<div class="item"><div class="hd">' +
+      return '<div class="item" data-i="' + i + '"><div class="hd">' +
         (w.poster ? '<img src="' + esc(w.poster) + '?t=' + Date.now() + '" alt="">' : "") +
         "<b>" + esc(w.title || "بدون اسم") + "</b>" +
-        '<button class="btn ghost xs" type="button" data-act="up" data-i="' + i + '">▲</button>' +
-        '<button class="btn ghost xs" type="button" data-act="down" data-i="' + i + '">▼</button>' +
+        '<button class="dragh" type="button" data-drag="1" data-i="' + i + '" aria-label="اسحب للترتيب">⠿ اسحب</button>' +
         '<button class="btn danger xs" type="button" data-act="delwork" data-i="' + i + '">حذف</button></div>' +
         fld("work.items." + i + ".title", "اسم الشغل") +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
@@ -726,6 +725,9 @@
     }).join("");
 
     html += panel("pWork", "الشغل",
+      '<p class="mini" style="font-size:11.5px;color:#8f96a1;margin:0 0 12px;line-height:1.8">' +
+      'الترتيب بقى بالسحب بدل الأسهم: دوس على ⠿ واسحب الفيديو فوق أو تحت. ' +
+      'السحب جوّه القسم الواحد بس، فمش هينقل فيديو لقسم تاني بالغلط.</p>' +
       fld("work.title", "عنوان القسم") + fld("work.sub", "الوصف تحت العنوان") +
       workSectionsHTML +
       fld("work.showreel.label", "زرار تحميل الشوريل — النص") +
@@ -872,6 +874,53 @@
     renderAll();
   });
 
+  /* ---------- drag to reorder (touch and mouse) ---------- */
+  var dragFrom = null, dragOver = null;
+  document.addEventListener("pointerdown", function (e) {
+    var h = e.target.closest && e.target.closest("[data-drag]");
+    if (!h) return;
+    var item = h.closest(".item");
+    if (!item || !C || !C.work || !C.work.items) return;
+    var i = +item.getAttribute("data-i");
+    var it = C.work.items[i];
+    if (!it) return;
+    dragFrom = { i: i, tag: it.tag || "", el: item };
+    dragOver = null;
+    item.classList.add("dragging");
+    try { h.setPointerCapture(e.pointerId); } catch (err) {}
+    e.preventDefault();
+  }, { passive: false });
+
+  document.addEventListener("pointermove", function (e) {
+    if (!dragFrom) return;
+    var el = document.elementFromPoint(e.clientX, e.clientY);
+    var over = el && el.closest ? el.closest("#pWork .item") : null;
+    if (!over) return;
+    var j = +over.getAttribute("data-i");
+    var items = C.work.items;
+    if (!items[j] || (items[j].tag || "") !== dragFrom.tag) return;   /* never across sections */
+    dragOver = j;
+    Array.prototype.forEach.call(document.querySelectorAll("#pWork .item"), function (n) {
+      n.classList.toggle("drop", n === over);
+    });
+  });
+
+  document.addEventListener("pointerup", function () {
+    if (!dragFrom) return;
+    var from = dragFrom.i, to = dragOver, tag = dragFrom.tag;
+    if (dragFrom.el) dragFrom.el.classList.remove("dragging");
+    Array.prototype.forEach.call(document.querySelectorAll("#pWork .item"), function (n) { n.classList.remove("drop"); });
+    dragFrom = null; dragOver = null;
+    if (to == null || to === from) return;
+    var items = C.work.items;
+    if (!items[to] || (items[to].tag || "") !== tag) return;
+    var moved = items.splice(from, 1)[0];
+    items.splice(to, 0, moved);
+    markDirty(true);
+    renderAll();
+    note("الترتيب اتغير — دوس حفظ ونشر");
+  });
+
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-act]");
     if (!b) return;
@@ -950,13 +999,7 @@
       if (!confirm("تمسح \"" + (C.work.items[i].title || "الفيديو") + "\" من الموقع؟")) return;
       C.work.items.splice(i, 1); markDirty(true); renderAll(); return;
     }
-    if (act === "up" || act === "down") {
-      var j = act === "up" ? i - 1 : i + 1;
-      if (j < 0 || j >= C.work.items.length) return;
-      var tmp = C.work.items[i]; C.work.items[i] = C.work.items[j]; C.work.items[j] = tmp;
-      markDirty(true); renderAll(); return;
-    }
-
+    
     if (act === "addsvc") { C.services.items.push({ title: "خدمة جديدة", text: "" }); markDirty(true); renderAll(); return; }
     if (act === "delsvc") { C.services.items.splice(i, 1); markDirty(true); renderAll(); return; }
     if (act === "addpara") { C.about.paras.push(""); C.about.parasEn = C.about.parasEn || []; C.about.parasEn.push(""); markDirty(true); renderAll(); return; }

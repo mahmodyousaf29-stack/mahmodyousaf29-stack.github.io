@@ -1369,6 +1369,21 @@
     renderFoot(C);
     var y = $("yr"); if (y) y.textContent = new Date().getFullYear();
   }
+  /* the section bar lives inside the sticky header and only appears once the
+     hero is behind him, so nothing doubles up at the top */
+  (function sectionBar() {
+    var top = document.querySelector(".top");
+    if (!top) return;
+    var on = false;
+    function upd() {
+      var y = window.pageYOffset || 0;
+      var want = y > 140;
+      if (want !== on) { on = want; top.classList.toggle("scrolled", on); }
+    }
+    window.addEventListener("scroll", upd, { passive: true });
+    upd();
+  })();
+
   var langBtn = $("langBtn");
   if (langBtn) langBtn.addEventListener("click", function () { setLang(isEn() ? "ar" : "en"); });
   /* render once, with the real content in hand: painting the built-in defaults

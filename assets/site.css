@@ -645,3 +645,21 @@ html[data-lang="ar"] .i-en{display:none}
 .about-photo[hidden]{display:none}
 .about-photo img{width:100%;max-width:300px;height:auto;border-radius:18px;display:block;
   border:1px solid var(--line2);box-shadow:0 18px 44px rgba(0,0,0,.45)}
+
+/* ---------- section bar inside the sticky header, phones only ---------- */
+.secbar{display:none}
+@media(max-width:640px){
+  .top.scrolled .secbar{display:flex;gap:6px;padding:0 10px 7px;border-top:1px solid rgba(212,175,55,.1);
+    padding-top:6px}
+  .secbar a{flex:1 1 0;text-align:center;text-decoration:none;font-size:11.5px;font-weight:800;
+    color:#b9c0c9;padding:5px 4px;border-radius:8px;border:1px solid rgba(255,255,255,.08);
+    background:rgba(255,255,255,.03)}
+  .secbar a:active{color:var(--gold-l);border-color:rgba(212,175,55,.45)}
+}
+
+/* ---------- dashboard: drag to reorder ---------- */
+.item.dragging{opacity:.55;border-color:rgba(212,175,55,.55)}
+.dragh{display:inline-flex;align-items:center;gap:6px;cursor:grab;touch-action:none;
+  padding:8px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.04);color:#cfd6e2;font:inherit;font-size:11.5px;font-weight:800}
+.dragh:active{cursor:grabbing;border-color:rgba(212,175,55,.5);color:var(--gold-l)}
