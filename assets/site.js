@@ -39,6 +39,9 @@
       matVideo: "الفيديو", matLogo: "اللوجو", matBrand: "هوية البراند", matSrt: "ملف ترجمة SRT",
       matStyle: "ستايل المونتاج", matStyleClip: "كليب مرجعي (اختياري)", matPick: "اختار ملف", matNone: "مفيش ملف",
       matStylePh: "اكتب الستايل أو حط لينك مرجع",
+      matLink: "لينك الملفات على درايف (اختياري)", matLinkPh: "https://drive.google.com/…",
+      matLinkBad: "ده مش شكله لينك — هيتحط في الرسالة زي ما هو.",
+      matLinkLab: "الملفات",
       matTotal: function (mb) { return "إجمالي اللي هيرفع: " + mb + " ميجا."; },
       matBig: function (n, mb, max) { return "\"" + n + "\" كبير (" + mb + " ميجا) والحد " + max + " ميجا — هيتشال والباقي يروح عادي."; },
       upNotePh: "نوع الشغل، المدة، أي تفاصيل", upBtn: "ارفع الفيديو",
@@ -80,6 +83,9 @@
       matVideo: "The video", matLogo: "The logo", matBrand: "Brand identity", matSrt: "Subtitle file (SRT)",
       matStyle: "Editing style", matStyleClip: "Reference clip (optional)", matPick: "Choose a file", matNone: "No file",
       matStylePh: "Describe the look, or paste a reference link",
+      matLink: "File link on Drive (optional)", matLinkPh: "https://drive.google.com/…",
+      matLinkBad: "That doesn't look like a link — it will still go in the message as typed.",
+      matLinkLab: "Files",
       matTotal: function (mb) { return "Total to upload: " + mb + " MB."; },
       matBig: function (n, mb, max) { return "\"" + n + "\" is too big (" + mb + " MB, limit " + max + " MB) — it is left out and the rest still goes."; },
       upNotePh: "Type of work, length, any details", upBtn: "Upload the video",
@@ -847,6 +853,7 @@
   document.addEventListener("input", function (e) {
     var id = e.target && e.target.id;
     if (id === "f-length" || id === "f-deadline" || id === "f-budget" || id === "f-deliv-custom") briefSummary();
+    if (id === "mat-link-url") linkHint("");
   });
 
   function fieldError(el, msg) {
@@ -864,6 +871,27 @@
   }
   function clearErrors() {
     Array.prototype.forEach.call(document.querySelectorAll(".ferr"), function (e) { e.textContent = ""; });
+  }
+
+  /* the optional files link: accept what a client actually pastes — with or
+     without https://, with stray spaces — and never let it stop the send */
+  function normLink(raw) {
+    var s = String(raw || "").trim();
+    if (!s) return { url: "", bad: false };
+    var cand = s.replace(/\s+/g, "");
+    var m = /^(?:https?:\/\/)?([^\/?#]+)(?:[\/?#].*)?$/i.exec(cand);
+    var host = m ? m[1] : "";
+    if (host && host.indexOf(".") > 0 && /^[\w.\-]+$/.test(host)) {
+      return { url: /^https?:\/\//i.test(cand) ? cand : "https://" + cand, bad: false };
+    }
+    return { url: s, bad: true };
+  }
+  function linkHint(msg) {
+    var box = $("mat-link");
+    if (!box) return;
+    var e = box.querySelector(".ferr");
+    if (!e) { e = document.createElement("p"); e.className = "ferr"; box.appendChild(e); }
+    e.textContent = msg || "";
   }
 
   var MATS = [
@@ -949,8 +977,10 @@
         }
         if (!okDate) { fieldError($("f-deadline"), t("bfDateBad")); return; }
       }
+      var link = normLink($("mat-link-url") && $("mat-link-url").value);
       var bType = briefPick("type"), bPlat = briefPick("platform"), bDeliv = briefDelivery();
       clearErrors();
+      linkHint(link.bad ? t("matLinkBad") : "");
       if (!name) { fieldError($("f-name"), t("bfNeedNameOnly")); return; }
       if (!bType) { fieldError($("f-type-chips"), t("bfNeedType")); return; }
       if (note) note.textContent = "";
@@ -958,7 +988,7 @@
       var btn = $("bfSend"), oldTxt = btn ? btn.textContent : "";
       var msg = $("up-msg"), bar = $("up-bar"), wrap = $("up-bar-wrap");
 
-      function compose(link, mats) {
+      function compose(linkUrl, mats) {
         var styleTxt = ($("mat-style-text") && $("mat-style-text").value || "").trim();
         var matLines = "";
         if (mats) { Object.keys(mats).forEach(function (k) { matLines += mats[k].label + ": " + mats[k].url + "\n"; }); }
@@ -971,7 +1001,7 @@
              (bDeliv ? "Delivery: " + bDeliv + "\n" : "") +
              (dl ? "Deadline: " + dl + "\n" : "") +
              (bd ? "Budget: " + bd + "\n" : "") +
-             (link ? "File: " + link + "\n" : "") +
+             (linkUrl ? t("matLinkLab") + ": " + linkUrl + "\n" : "") +
              (styleTxt ? "Style: " + styleTxt + "\n" : "") +
              matLines +
              "\n— " + name)
@@ -982,17 +1012,42 @@
              (bDeliv ? "التسليم: " + bDeliv + "\n" : "") +
              (dl ? "الموعد النهائي: " + dl + "\n" : "") +
              (bd ? "الميزانية: " + bd + "\n" : "") +
-             (link ? "الملف: " + link + "\n" : "") +
+             (linkUrl ? t("matLinkLab") + ": " + linkUrl + "\n" : "") +
              (styleTxt ? "الستايل: " + styleTxt + "\n" : "") +
              matLines +
              "\n— " + name);
+        sendToWhatsApp(body);
+      }
+
+      /* On a phone the brief goes into the app itself (whatsapp://); the wa.me
+         link is only the safety net, and it must not fire so early that it
+         cuts in while the app is still opening. On a computer wa.me is right. */
+      function isPhone() {
+        return /Android|iPhone|iPad|iPod|Windows Phone/i.test(navigator.userAgent || "");
+      }
+      function sendToWhatsApp(body) {
+        var num = pick(C, "contact.whatsapp", "");
         var url = wa(body);
-        var w = window.open(url, "_blank", "noopener");
         var fb = $("bfFallback");
-        if (fb) {
-          if (!w) { fb.href = url; fb.style.display = "inline-flex"; }
-          else { fb.style.display = "none"; }
+        if (fb) { fb.href = url; fb.style.display = "none"; }
+        function showFb() { if (fb) { fb.href = url; fb.style.display = "inline-flex"; } }
+        if (!isPhone()) {
+          var w = window.open(url, "_blank", "noopener");
+          if (!w) showFb();
+          return;
         }
+        var appUrl = "whatsapp://send?" + (num ? "phone=" + num + "&" : "") + "text=" + encodeURIComponent(body);
+        var left = false;
+        var mark = function () { left = true; };
+        document.addEventListener("visibilitychange", mark);
+        window.addEventListener("pagehide", mark);
+        window.addEventListener("blur", mark);
+        window.location.href = appUrl;
+        setTimeout(function () {
+          if (left || document.hidden || document.visibilityState === "hidden") return;
+          showFb();
+          window.location.href = url;
+        }, 3000);
       }
 
       /* every chosen file goes up, each to the resource type it belongs to */
@@ -1003,7 +1058,7 @@
         if (f.size > CLD.max) { if (msg) msg.textContent = t("matBig")(f.name, (f.size / 1048576).toFixed(0), 100); return; }
         queue.push({ m: m, f: f });
       });
-      if (!queue.length) { compose(""); return; }
+      if (!queue.length) { compose(link.url); return; }
 
       var links = {}, done = 0;
       if (wrap) wrap.classList.add("on");
@@ -1037,7 +1092,7 @@
       chain.then(function () {
         if (bar) bar.style.width = "100%";
         if (msg && Object.keys(links).length) msg.textContent = t("upDone")("");
-        compose("", links);
+        compose(link.url, links);
         MATS.forEach(function (m) { var inp = $(m.id); if (inp) inp.value = ""; });
         Array.prototype.forEach.call(document.querySelectorAll(".mat-n"), function (n) { n.textContent = t("matNone"); });
         Array.prototype.forEach.call(document.querySelectorAll(".mat.has"), function (b2) { b2.classList.remove("has"); });

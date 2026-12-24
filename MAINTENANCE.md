@@ -46,10 +46,24 @@ Rule that has bitten before: an item without `src` must never be written to
 `content.json`, and a field the user deliberately cleared must save as empty,
 not as the old value.
 
+## Brief form
+
+`site.js` builds the brief message and sends it to WhatsApp. On a phone the
+send opens the app with `whatsapp://send?phone=…&text=…`; the `wa.me` link is
+only the fallback, fired after 3 s and skipped when the page went hidden (the
+app took over). A desktop opens `wa.me` in a new tab. In-app browsers
+(Instagram, Facebook) may block the app handoff, which is why the `wa.me`
+button is kept as a visible second route.
+
+The form has an optional "file link on Drive" slot, next to the video slot, for
+anything over the 100 MB upload cap. Empty adds no line to the message; a value
+that is not a URL is still sent as typed rather than blocking the brief.
+
 ## Dashboard and the token
 
 - URL: `/admin.html`. The dashboard is the only supported way to edit content;
-  the user has no computer and works from his phone.
+  the user works from his phone and also has his own PC (he has done the token
+  steps on the computer), so do not design phone-only flows.
 - The GitHub token lives **only** in the browser: `localStorage` key
   `portfolio_pat_dev`, saved on the device after the first paste. The
   "مسح التوكن" button removes it. It is never written to the repo, to
@@ -75,7 +89,8 @@ not as the old value.
     `portfolio-work`, up to 100 MB.
   - `client_videos` — used by the public brief form. Accepts `/video/upload`,
     `/image/upload` and `/raw/upload` (probe-verified for mp4, jpg/png, pdf,
-    srt), tag `client-upload`, up to 100 MB.
+    srt; the brand-file slot also accepts zip), tag `client-upload`, up to
+    100 MB.
 - Playback: `heroSrc()` rewrites a Cloudinary video URL to
   `w_720,q_auto:good,br_600k,f_auto` so a phone downloads one ~2.6 MB file
   instead of the 10 MB original. Any `/video/upload/<transform>/` URL is left

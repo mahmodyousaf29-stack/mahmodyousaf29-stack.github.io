@@ -22,7 +22,7 @@
 <link rel="icon" type="image/png" href="assets/logo-64.png">
 <link rel="apple-touch-icon" href="assets/logo-180.png">
 <script>document.documentElement.className+=" js-motion";</script>
-<link rel="stylesheet" href="assets/site.css?v=28">
+<link rel="stylesheet" href="assets/site.css?v=29">
 </head>
 <body>
 
@@ -154,6 +154,11 @@
               <button class="mat-x" type="button" data-clear="up-file" aria-label="مسح">✕</button>
             </div>
 
+            <div class="mat mat-link" id="mat-link" data-slot="link">
+              <label class="mat-l" for="mat-link-url" data-i18n="matLink">لينك الملفات على درايف (اختياري)</label>
+              <input id="mat-link-url" class="mat-t" type="text" inputmode="url" dir="ltr" autocomplete="off" spellcheck="false" data-i18n-ph="matLinkPh" placeholder="https://drive.google.com/…">
+            </div>
+
             <div class="mat" data-slot="logo">
               <span class="mat-l" data-i18n="matLogo">اللوجو</span>
               <label class="mat-drop" for="mat-logo">
@@ -231,6 +236,6 @@
   <div class="cap" id="cap"></div>
 </div></div>
 
-<script src="assets/site.js?v=34"></script>
+<script src="assets/site.js?v=35"></script>
 </body>
 </html>
