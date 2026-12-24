@@ -342,6 +342,25 @@
     return h.join("\n");
   }
 
+  /* one commit per file on one branch: GitHub's contents API answers 409 when
+     two writes race, so the pages are written one after another */
+  function runSeq(tasks) {
+    return tasks.reduce(function (p, t) { return p.then(function () { return t(); }); }, Promise.resolve());
+  }
+
+  function putSharePage(path, html, msg) {
+    return ghGetText(path).then(function (cur) {
+      if (cur && cur.text === html) return null;
+      return ghPutText(path, html, msg, cur && cur.sha).catch(function (e) {
+        if (!/409/.test(String(e && e.message))) throw e;
+        return ghGetText(path).then(function (again) {
+          if (again && again.text === html) return null;
+          return ghPutText(path, html, msg, again && again.sha);
+        });
+      });
+    });
+  }
+
   /* keeps w/<id>/index.html in step with the work list: writes what changed,
      and removes the page of a piece he deleted */
   function syncSharePages(c) {
@@ -351,25 +370,24 @@
       (entries || []).forEach(function (e) {
         if (e && e.type === "dir" && /^w\/[A-Za-z0-9_-]+$/.test(e.path)) dirs[e.path] = 1;
       });
-      var want = {}, jobs = [];
+      var want = {}, tasks = [];
       items.forEach(function (it) {
         var dir = "w/" + safeId(it.id), path = dir + "/index.html";
         want[dir] = 1;
         var html = sharePageHTML(it, c);
-        jobs.push(ghGetText(path).then(function (cur) {
-          if (cur && cur.text === html) return null;
-          return ghPutText(path, html, "Share page: " + safeId(it.id), cur && cur.sha);
-        }));
+        tasks.push(function () { return putSharePage(path, html, "Share page: " + safeId(it.id)); });
       });
       Object.keys(dirs).forEach(function (dir) {
         if (want[dir]) return;
-        jobs.push(ghListDir(dir).then(function (fs) {
-          return Promise.all((fs || []).map(function (f) {
-            return ghDelFile(f.path, f.sha, "Remove share page: " + dir);
-          }));
-        }));
+        tasks.push(function () {
+          return ghListDir(dir).then(function (fs) {
+            return runSeq((fs || []).map(function (f) {
+              return function () { return ghDelFile(f.path, f.sha, "Remove share page: " + dir); };
+            }));
+          });
+        });
       });
-      return Promise.all(jobs);
+      return runSeq(tasks);
     });
   }
 
