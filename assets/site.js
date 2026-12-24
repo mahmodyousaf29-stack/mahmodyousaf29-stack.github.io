@@ -670,7 +670,29 @@
   }
 
   /* ---------- player ---------- */
+  /* ---------- floating WhatsApp button ---------- */
+  /* stays on screen while he scrolls, and steps out of the way of the brief
+     form so it can never sit on top of a field or the send button */
+  var waFloatDone = false;
+  function initWaFloat() {
+    var b = $("waFloat");
+    if (!b || waFloatDone) return;
+    waFloatDone = true;
+    var c = (C && C.contact) || {};
+    var num = String(c.whatsapp || "201157364892").replace(/[^0-9]/g, "");
+    var msg = tv(c, "waMessage");
+    b.href = "https://wa.me/" + num + (msg ? "?text=" + encodeURIComponent(msg) : "");
+    var form = $("cform");
+    if (form && window.IntersectionObserver) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { b.classList.toggle("off", !!e.isIntersecting); });
+      }, { threshold: 0 });
+      io.observe(form);
+    }
+  }
+
   function openPlayer(w) {
+    var wf = $("waFloat"); if (wf) wf.classList.add("off");
     var ov = $("ov"), pv = $("pv"), cap = $("cap");
     if (!ov || !pv) return;
     pv.src = w.src;
@@ -683,6 +705,7 @@
     var p = pv.play(); if (p && p.catch) p.catch(function () {});
   }
   function closePlayer() {
+    var wf2 = $("waFloat"); if (wf2) wf2.classList.remove("off");
     var ov = $("ov"), pv = $("pv");
     if (!ov || !pv) return;
     pv.pause(); pv.removeAttribute("src"); pv.load();
@@ -1252,6 +1275,7 @@
     applyStatic();
     renderBrand(C); renderHero(C); renderWork(C); renderServices(C);
     renderProcess(C); renderClients(C); renderAbout(C); renderContact(C); renderBrief(C);
+    initWaFloat();
     var y = $("yr"); if (y) y.textContent = new Date().getFullYear();
   }
   var langBtn = $("langBtn");
