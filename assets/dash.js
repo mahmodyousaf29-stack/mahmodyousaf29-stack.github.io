@@ -10,6 +10,9 @@
   var MAX_VIDEO = 38 * 1048576, MAX_IMG = 8 * 1048576;   /* GitHub rejects a base64 file body past ~39 MB */
   var CLOUD = "lqownd03";                               /* his own work videos live on Cloudinary */
   var SITE = "https://mahmodyousaf29-stack.github.io/";
+  /* his own product environment in the Cloudinary console: the media library
+     opens straight on it (the id comes from his console session) */
+  var CLOUD_LIB = "https://console.cloudinary.com/app/c-2b0ef7a1faa7b3b6ef0914c773992b/assets/media_library/homepage";
   var ASSET_V = 31;   /* same number as site.css?v= in the html files; bumping it regenerates every share page */
   var CLOUD_VIDEO = "https://api.cloudinary.com/v1_1/" + CLOUD + "/video/upload";
   var PRESET_WORK = "work_videos";                      /* unsigned, folder portfolio-work */
@@ -727,6 +730,20 @@
       workSectionsHTML +
       fld("work.showreel.label", "زرار تحميل الشوريل — النص") +
       mediaRow("work.showreel.file", "video", "استبدل ملف الشوريل"));
+
+    /* the uploads a client sends from the brief form land in his own Cloudinary
+       account; the console has no link that pre-filters by tag, so the button
+       opens the media library and names the tag to search for */
+    html += panel("pUploads", "فيديوهات العملاء",
+      '<p class="mini" style="font-size:12px;color:#8f96a1;margin:0 0 12px;line-height:1.9">' +
+      'كل فيديو بيرفعه عميل من الفورم بيوصل على حسابك في Cloudinary بوسم ' +
+      '<b style="color:#d8c08a">client-upload</b>. دوس الزرار يفتح مكتبتك في تاب جديد، ' +
+      'وبعدين اكتب الوسم في خانة البحث عشان تشوف رفعات العملاء بس.</p>' +
+      '<a class="btn gold" href="' + CLOUD_LIB + '" target="_blank" rel="noopener" ' +
+      'style="width:100%;text-decoration:none">افتح فيديوهات العملاء على Cloudinary</a>' +
+      '<p class="mini" style="font-size:11px;color:#8f96a1;margin:10px 0 0;line-height:1.8">' +
+      'Open client uploads on Cloudinary — opens in a new tab. Type ' +
+      '<b style="color:#d8c08a">client-upload</b> in the search box to see only what clients sent.</p>');
 
     var svcHTML = (C.services.items || []).map(function (s, i) {
       return '<div class="item">' + fld("services.items." + i + ".title", "الخدمة") +
