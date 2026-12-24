@@ -635,4 +635,13 @@ html[data-lang="ar"] .i-en{display:none}
   gap:14px;text-align:center;padding:22px;border-radius:16px;background:linear-gradient(160deg,#101016,#08080b);
   border:1px solid var(--line2);z-index:2}
 .overr p{margin:0;color:#cfd6e2;font-size:13.5px;line-height:1.9;max-width:26ch}
+.ovbar{display:flex;gap:8px;margin-top:10px}
+.ovbar .btn{flex:1 1 0;padding:11px 10px;font-size:12.5px;border-radius:11px}
+.ovbar .btn[disabled]{opacity:.65}
 .overr .btn{width:100%;max-width:250px}
+
+/* ---------- about photo (only when he has one) ---------- */
+.about-photo{margin:14px 0 18px}
+.about-photo[hidden]{display:none}
+.about-photo img{width:100%;max-width:300px;height:auto;border-radius:18px;display:block;
+  border:1px solid var(--line2);box-shadow:0 18px 44px rgba(0,0,0,.45)}

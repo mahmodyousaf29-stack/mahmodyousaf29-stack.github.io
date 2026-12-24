@@ -236,10 +236,19 @@
     return "https://wa.me/" + (pick(C, "contact.whatsapp", "") || "") + "?text=" + encodeURIComponent(text || dflt);
   }
 
+  /* a weak connection gets a lighter file instead of a stall */
+  function netQuality() {
+    var c = navigator.connection || {};
+    if (c.saveData) return "w_540,q_auto:good,br_400k,f_auto";
+    var t = c.effectiveType || "";
+    if (t === "slow-2g" || t === "2g") return "w_480,q_auto:low,br_300k,f_auto";
+    if (t === "3g") return "w_640,q_auto:good,br_450k,f_auto";
+    return "w_720,q_auto:good,br_600k,f_auto";
+  }
   function heroSrc(u) {
     if (!u || u.indexOf("res.cloudinary.com") < 0 || u.indexOf("/video/upload/") < 0) return u;
     if (/\/video\/upload\/[a-z]{1,3}_[^/]*\//i.test(u)) return u;      /* already transformed */
-    return u.replace("/video/upload/", "/video/upload/w_720,q_auto:good,br_600k,f_auto/");
+    return u.replace("/video/upload/", "/video/upload/" + netQuality() + "/");
   }
 
   function renderHero(c) {
@@ -524,7 +533,7 @@
     copyText(url).then(done, fail);
   }
 
-  function cardEl(w) {
+  function cardEl(w, list) {
     var el = document.createElement("div");
     el.className = "card";
     el.setAttribute("role", "button");
@@ -536,9 +545,9 @@
       (w.duration ? '<div class="dur">' + esc(w.duration) + "</div>" : "") +
       "</div>" +
       '<div class="meta"><b>' + esc(tv(w, "title")) + "</b><small>" + esc(tv(w, "client")) + "</small></div>";
-    el.addEventListener("click", function () { openPlayer(w); });
+    el.addEventListener("click", function () { openPlayer(w, works); });
     el.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPlayer(w); }
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPlayer(w, works); }
     });
     if (shareUrl(w)) {
       var sb = document.createElement("button");
@@ -589,7 +598,7 @@
       var g = document.createElement("div");
       g.className = "wgrid" + (list.length === 1 ? " one" : "");
       list.forEach(function (w, wi) {
-        var card = cardEl(w);
+        var card = cardEl(w, list);
         if (wi === 0) card.classList.add("feat");   /* one piece leads the section */
         g.appendChild(card);
       });
@@ -652,6 +661,10 @@
     setText("abTitle", tv(a, "title"));
     var p = $("abParas");
     if (p) p.innerHTML = tvArr(a, "paras").map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("");
+    var ph = $("abPhoto"), pw = $("abPhotoWrap"), psrc = String(a.photo || "");
+    if (ph && pw) {
+      if (psrc) { ph.src = psrc; pw.hidden = false; } else { pw.hidden = true; }
+    }
     var f = $("abFacts");
     if (f) f.innerHTML = (a.facts || []).map(function (x) {
       return "<div><b>" + esc(tv(x, "k")) + "</b><span>" + esc(tv(x, "v")) + "</span></div>";
@@ -695,11 +708,44 @@
     }
   }
 
-  function openPlayer(w) {
+  var playList = [], playIdx = 0;
+
+  /* saves the piece to the phone: fl_attachment is refused on this account,
+     so the file is fetched and handed to the browser as a blob */
+  function downloadVideo(w) {
+    var url = heroSrc(w.src);
+    var base = String(tv(w, "title") || "video").replace(/[\\/:*?"<>|]+/g, " ").trim() || "video";
+    var btn = $("ovDl"), old = btn ? btn.textContent : "";
+    if (btn) { btn.disabled = true; btn.textContent = isEn() ? "Saving…" : "بيحمّل…"; }
+    fetch(url, { mode: "cors" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then(function (b) {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(b);
+        a.download = base + ".mp4";
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); }, 5000);
+        if (btn) { btn.textContent = isEn() ? "Saved ✓" : "اتحمّل ✓"; setTimeout(function () { btn.textContent = old; btn.disabled = false; }, 2500); }
+      })
+      .catch(function () {
+        if (btn) { btn.textContent = old; btn.disabled = false; }
+        toast(isEn() ? "Couldn't save it — try again" : "مش عارف يحمّله — جرب تاني");
+      });
+  }
+
+  function openPlayer(w, list) {
     var wf = $("waFloat"); if (wf) wf.classList.add("off");
     var ov = $("ov"), pv = $("pv"), cap = $("cap");
     if (!ov || !pv) return;
-    pv.src = w.src;
+    if (Array.isArray(list) && list.length) { playList = list; playIdx = Math.max(0, list.indexOf(w)); }
+    var dl = $("ovDl"), nx = $("ovNext");
+    if (dl) { dl.textContent = isEn() ? "Download" : "تحميل الفيديو"; dl.disabled = false; dl.onclick = function () { downloadVideo(w); }; }
+    if (nx) {
+      nx.style.display = playList.length > 1 ? "" : "none";
+      nx.textContent = isEn() ? "Next video ›" : "الفيديو اللي بعده ›";
+      nx.onclick = function () { var n = playList[(playIdx + 1) % playList.length]; if (n) openPlayer(n); };
+    }
+    pv.src = heroSrc(w.src);
     if (w.poster) pv.poster = w.poster; else pv.removeAttribute("poster");
     /* a weak connection must not leave a black box: say so and offer WhatsApp */
     var err = $("ovErr");
