@@ -736,14 +736,15 @@
        opens the media library and names the tag to search for */
     html += panel("pUploads", "فيديوهات العملاء",
       '<p class="mini" style="font-size:12px;color:#8f96a1;margin:0 0 12px;line-height:1.9">' +
-      'كل فيديو بيرفعه عميل من الفورم بيوصل على حسابك في Cloudinary بوسم ' +
-      '<b style="color:#d8c08a">client-upload</b>. دوس الزرار يفتح مكتبتك في تاب جديد، ' +
-      'وبعدين اكتب الوسم في خانة البحث عشان تشوف رفعات العملاء بس.</p>' +
+      'كل فيديو بيرفعه عميل من الفورم بيتحفظ في فولدر ' +
+      '<b style="color:#d8c08a">client-uploads</b> جوه حسابك في Cloudinary. ' +
+      'دوس الزرار يفتح مكتبتك في تاب جديد، والفولدر هناك في القايمة على الشمال — ' +
+      'دوسة واحدة عليه وتلاقي رفعات العملاء كلها.</p>' +
       '<a class="btn gold" href="' + CLOUD_LIB + '" target="_blank" rel="noopener" ' +
       'style="width:100%;text-decoration:none">افتح فيديوهات العملاء على Cloudinary</a>' +
       '<p class="mini" style="font-size:11px;color:#8f96a1;margin:10px 0 0;line-height:1.8">' +
-      'Open client uploads on Cloudinary — opens in a new tab. Type ' +
-      '<b style="color:#d8c08a">client-upload</b> in the search box to see only what clients sent.</p>');
+      'Client uploads are saved in the <b style="color:#d8c08a">client-uploads</b> folder of your Cloudinary account. ' +
+      'The button opens your media library in a new tab — the folder is in the left panel, one click away.</p>');
 
     var svcHTML = (C.services.items || []).map(function (s, i) {
       return '<div class="item">' + fld("services.items." + i + ".title", "الخدمة") +

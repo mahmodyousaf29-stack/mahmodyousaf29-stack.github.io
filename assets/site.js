@@ -1187,7 +1187,7 @@
   }
 
   /* ---------- client video upload (unsigned, upload-only) ---------- */
-  var CLD = { cloud: "lqownd03", preset: "client_videos", tag: "client-upload", max: 100 * 1048576 };
+  var CLD = { cloud: "lqownd03", preset: "client_videos", tag: "client-upload", folder: "client-uploads", max: 100 * 1048576 };
 
   function initUpload() {
     var inp = $("up-file");
@@ -1209,6 +1209,9 @@
       fd.append("file", file);
       fd.append("upload_preset", CLD.preset);
       fd.append("tags", CLD.tag);
+      /* every client upload lands in one folder, so the media library can be
+         opened straight on it instead of searching for a tag */
+      fd.append("folder", CLD.folder);
       var xhr = new XMLHttpRequest();
       xhr.open("POST", "https://api.cloudinary.com/v1_1/" + CLD.cloud + "/" + (kind || "video") + "/upload");
       xhr.upload.onprogress = function (e) {
