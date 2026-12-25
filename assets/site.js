@@ -18,7 +18,7 @@
   }
   var T = {
     ar: {
-      navWork: "الشغل", navAbout: "عني", navContact: "تواصل", navWa: "كلّمني واتساب", navPrivacy: "الخصوصية",
+      navWork: "الشغل", navAbout: "عني", navContact: "تواصل", navWa: "كلّمني واتساب", navPrivacy: "الخصوصية", navTg: "تلجرام",
       plate: "ريلز · إعلانات · موشن", soon: "قريباً", back: "→ رجوع لكل الأقسام",
       pieces: function (n) {
         if (n === 1) return "شغل واحد";
@@ -27,7 +27,7 @@
         return n <= 10 ? d + " قطع" : d + " قطعة";
       }, empty: "مفيش شغل في القسم ده لسه.",
       home: "الرئيسية", close: "إغلاق",
-      ctHint: "اللينك بيفتح واتساب برسالة جاهزة — تقدر تعدّلها قبل ما تبعتها.",
+      ctHint: "لينك الواتساب بيفتح برسالة جاهزة — تقدر تعدّلها قبل ما تبعتها.",
       fName: "اسمك", fNamePh: "اكتب اسمك", fType: "نوع الشغل", fBudget: "الميزانية (اختياري)",
       fBudgetPh: "مثلاً ٣٠٠٠ جنيه", fMsg: "تفاصيل المشروع", fMsgPh: "نوع المحتوى، المدة، عدد الفيديوهات، وموعد التسليم",
       fSend: "ابعت على واتساب",
@@ -68,11 +68,11 @@
       bfLengthPh: "مثلاً 0:30", bfBudgetPh: ""
     },
     en: {
-      navWork: "Work", navAbout: "About", navContact: "Contact", navWa: "WhatsApp me", navPrivacy: "Privacy",
+      navWork: "Work", navAbout: "About", navContact: "Contact", navWa: "WhatsApp me", navPrivacy: "Privacy", navTg: "Telegram",
       plate: "Reels · Ads · Motion", soon: "Soon", back: "← Back to all sections",
       pieces: function (n) { return n + (n === 1 ? " piece" : " pieces"); }, empty: "No work in this section yet.",
       home: "Home", close: "Close",
-      ctHint: "The link opens WhatsApp with a ready message — you can edit it before sending.",
+      ctHint: "The WhatsApp link opens with a ready message — you can edit it before sending.",
       fName: "Your name", fNamePh: "Type your name", fType: "Type of work", fBudget: "Budget (optional)",
       fBudgetPh: "e.g. 3000 EGP", fMsg: "Project details", fMsgPh: "Content type, length, number of videos, delivery date",
       fSend: "Send on WhatsApp",
@@ -733,6 +733,7 @@
 
   function openPlayer(w, list) {
     var wf = $("waFloat"); if (wf) wf.classList.add("off");
+    var tf = $("tgFloat"); if (tf) tf.classList.add("off");
     var ov = $("ov"), pv = $("pv"), cap = $("cap");
     if (!ov || !pv) return;
     if (Array.isArray(list) && list.length) { playList = list; playIdx = Math.max(0, list.indexOf(w)); }
@@ -778,6 +779,7 @@
   }
   function closePlayer() {
     var wf2 = $("waFloat"); if (wf2) wf2.classList.remove("off");
+    var tf2 = $("tgFloat"); if (tf2) tf2.classList.remove("off");
     var ov = $("ov"), pv = $("pv");
     if (!ov || !pv) return;
     pv.pause(); pv.removeAttribute("src"); pv.load();

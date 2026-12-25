@@ -622,7 +622,7 @@ html[data-lang="ar"] .i-en{display:none}
 .shp-foot{max-width:760px;margin:0 auto;padding:0 16px 40px;color:var(--mut);font-size:11.5px}
 
 /* ---------- floating WhatsApp button ---------- */
-.wafloat{position:fixed;inset-inline-end:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));
+.wafloat{position:fixed;inset-inline-end:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));
   z-index:55;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:#25d366;color:#fff;text-decoration:none;
   box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14) inset;
@@ -630,7 +630,7 @@ html[data-lang="ar"] .i-en{display:none}
 .wafloat svg{width:28px;height:28px}
 .wafloat:active{transform:scale(.94)}
 .wafloat.off{opacity:0;transform:translateY(14px) scale(.9);pointer-events:none}
-@media(max-width:420px){ .wafloat{width:50px;height:50px;inset-inline-end:13px;bottom:calc(15px + env(safe-area-inset-bottom,0px))} .wafloat svg{width:26px;height:26px} }
+@media(max-width:420px){ .wafloat{width:50px;height:50px;inset-inline-end:13px;bottom:calc(75px + env(safe-area-inset-bottom,0px))} .wafloat svg{width:26px;height:26px} }
 
 /* ---------- a video that will not load ---------- */
 #ov .box{position:relative}
@@ -731,3 +731,43 @@ html[dir="rtl"] .faq-row p{font-size:13.5px;line-height:2}
 html[dir="rtl"] .priv h2{font-size:clamp(17.5px,4vw,21px);line-height:1.6;word-spacing:.06em;
   letter-spacing:0;font-weight:900}
 html[dir="rtl"] .priv .lead{font-size:16px}
+
+/* ---------- telegram ---------- */
+/* gold and silver on black only: the glyph is the official Telegram mark,
+   filled in the palette's gold on dark surfaces and in ink on the silver
+   floating button */
+.tgi,.nav a.tgi{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;flex:0 0 auto;
+  border-radius:10px;text-decoration:none;color:var(--gold);
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));
+  border:1px solid var(--line2);transition:border-color .2s,color .2s,transform .16s}
+.tgi:hover{border-color:rgba(212,175,55,.55);color:var(--gold-l)}
+.tgi:active{transform:scale(.94)}
+.tgi svg{width:17px;height:19px}
+.btn.tg{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.035));
+  color:#eef0f4;border:1px solid var(--line2)}
+.btn.tg:hover{border-color:rgba(212,175,55,.45)}
+.btn.tg svg{width:16px;height:18px;color:var(--gold-l)}
+/* the telegram button sits under the WhatsApp one, in the same column, so the
+   brief form's gutter keeps both of them off the fields */
+.tgfloat{position:fixed;inset-inline-end:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));
+  z-index:55;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(165deg,#f7f9fb,#b6bdc6 55%,#7d848d);color:#0b0b0e;text-decoration:none;
+  box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14) inset;
+  transition:opacity .22s ease,transform .22s ease}
+.tgfloat svg{width:25px;height:28px}
+.tgfloat:active{transform:scale(.94)}
+.tgfloat.off{opacity:0;transform:translateY(14px) scale(.9);pointer-events:none}
+@media(max-width:420px){
+  .tgfloat{width:50px;height:50px;inset-inline-end:13px;bottom:calc(15px + env(safe-area-inset-bottom,0px))}
+  .tgfloat svg{width:23px;height:26px}
+}
+/* the header hides its plain links on a phone; the telegram icon stays */
+@media(max-width:640px){ .nav a.tgi{display:inline-flex} }
+
+/* the form keeps a gutter on the floating buttons' side, which leaves the chip
+   grid narrow on a phone: two across keeps "Instagram" and "Something else"
+   whole instead of breaking them mid-word */
+@media(max-width:560px){
+  #cform .chips,
+  #cform .chips-plat{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

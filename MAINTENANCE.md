@@ -223,6 +223,28 @@ Every commit to `main` triggers a Pages build. It usually takes **50-90 s**.
   `analytics.goatcounter` field.
 - `noindex`, and its links point at the real home, work section and WhatsApp.
 
+## Telegram button
+
+- His handle is `mahmoudyousaf`, so the link is `https://t.me/mahmoudyousaf`. It
+  is written out in the markup (`index.html`, `about.html`, `privacy.html`), not
+  in `content.json`: three places to change if the handle ever changes.
+- Three places, like WhatsApp: the header (icon next to the WhatsApp button,
+  `nav a.tgi`), the contact section (`#tgBig`, `.btn.tg`), and a floating button
+  under the WhatsApp one (`#tgFloat`, `.tgfloat`).
+- Palette only: gold glyph on dark surfaces, silver floating button with an ink
+  glyph. Never Telegram blue. The glyph is the Telegram paper plane.
+- The floating WhatsApp button moved one slot up (bottom 84px on desktop, 75px
+  on phones) and Telegram takes the corner (18px / 15px). Both sit in the same
+  column, so the brief form's 58px gutter keeps them off the fields, and the
+  player hides both while it is open (`openPlayer` / `closePlayer` add `.off`).
+- The header hides plain links under 640px, so `nav a.tgi` is exempted
+  explicitly; the icon has to stay visible on a phone.
+- Under 560px the chip grids are two across: the gutter leaves them narrow and
+  three across broke "Instagram" and "Something else" mid-word.
+- `t.me` opens the Telegram app on a phone and the web chat on a desktop. A
+  plain handle link carries no prefilled message, which is why the contact hint
+  under the buttons names WhatsApp.
+
 ## Privacy page
 
 - `privacy.html`, linked from the footer of the home, about and 404 pages
