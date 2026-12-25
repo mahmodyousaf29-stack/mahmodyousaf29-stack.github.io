@@ -239,6 +239,9 @@ Every commit to `main` triggers a Pages build. It usually takes **50-90 s**.
   link goes into the message), the language choice kept in `localStorage`, no
   cookies or ad pixels, and the three services that see an IP: GitHub Pages,
   Cloudinary, GoatCounter. Re-read the page whenever one of those changes.
+- The page says the counter shows totals only. That is GoatCounter's default; if
+  individual pageviews are ever switched on in its settings, the counter also
+  keeps a per-visit session string, and the privacy page has to say so.
 - Section titles use the reading face at 17.5-21px, not Foda Kufi: at that size
   the display face's letters collide. The page `h1` keeps the display face like
   the rest of the site.
