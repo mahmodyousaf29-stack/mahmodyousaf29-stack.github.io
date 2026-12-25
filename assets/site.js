@@ -701,13 +701,9 @@
     var num = String(c.whatsapp || "201157364892").replace(/[^0-9]/g, "");
     var msg = tv(c, "waMessage");
     b.href = "https://wa.me/" + num + (msg ? "?text=" + encodeURIComponent(msg) : "");
-    var form = $("cform");
-    if (form && window.IntersectionObserver) {
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) { b.classList.toggle("off", !!e.isIntersecting); });
-      }, { threshold: 0 });
-      io.observe(form);
-    }
+    /* the button stays put the whole way down, including over the brief form:
+       the form's fields are given a gutter on its side in the stylesheet so it
+       never sits on an input or the send button (it used to hide itself here) */
   }
 
   var playList = [], playIdx = 0;

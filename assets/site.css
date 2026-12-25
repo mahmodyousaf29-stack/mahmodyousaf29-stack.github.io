@@ -707,3 +707,10 @@ html[dir="rtl"] .faq-row p{font-size:13.5px;line-height:2}
 .nf .row .btn{flex:0 1 auto}
 .shp-rev{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 .shp-rev .btn{width:100%}
+
+/* the floating button sits in a reserved gutter beside the brief form, so it
+   never lands on a field or on the send button */
+@media(max-width:640px){
+  #contact #cform{padding-inline-end:58px}
+  #contact #cform .mats{padding-inline-end:0}
+}
