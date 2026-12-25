@@ -229,6 +229,9 @@ Every commit to `main` triggers a Pages build. It usually takes **50-90 s**.
   Homepage links shared on WhatsApp will show the new card too.
 - `og-cover.jpg` stays as the fallback in `dash.js` (`ogImage`) for an item with
   no Cloudinary video.
+- `og:image` must be a **full https URL**. Facebook and LinkedIn ignore a relative
+  path, so `content="assets/…"` silently gives no preview image; the old
+  `og-cover.jpg` tag had that bug and was fixed with this change.
 
 ## Things that bit us
 
