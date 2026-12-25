@@ -202,7 +202,10 @@ Every commit to `main` triggers a Pages build. It usually takes **50-90 s**.
   visitor. Numbers are a floor, not a census — ad blockers hide some visits.
 - The share pages are written by the dashboard, so after the address changes they
   pick it up on the next save.
-- He has no account yet; the panel links to https://www.goatcounter.com/signup.
+- His account: `mehrez29.goatcounter.com` (created by him, Dec 25 2026). Counter
+  address `https://mehrez29.goatcounter.com/count`, numbers at
+  `https://mehrez29.goatcounter.com` (private: it asks him to sign in, which is why
+  the link is only useful in his own browser).
 
 ## "Ask for a change" button
 
