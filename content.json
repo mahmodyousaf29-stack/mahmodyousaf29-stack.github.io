@@ -236,8 +236,8 @@
     ]
   },
   "analytics": {
-    "goatcounter": "",
-    "dashboard": ""
+    "goatcounter": "https://mehrez29.goatcounter.com/count",
+    "dashboard": "https://mehrez29.goatcounter.com"
   },
   "brief": {
     "title": "ابعت بريف المشروع",
