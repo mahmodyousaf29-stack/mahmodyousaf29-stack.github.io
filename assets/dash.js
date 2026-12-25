@@ -13,7 +13,7 @@
   /* his own product environment in the Cloudinary console: the media library
      opens straight on it (the id comes from his console session) */
   var CLOUD_LIB = "https://console.cloudinary.com/app/c-2b0ef7a1faa7b3b6ef0914c773992b/assets/media_library/homepage";
-  var ASSET_V = 37;   /* same number as site.css?v= in the html files; bumping it regenerates every share page */
+  var ASSET_V = 38;   /* same number as site.css?v= in the html files; bumping it regenerates every share page */
   var CLOUD_VIDEO = "https://api.cloudinary.com/v1_1/" + CLOUD + "/video/upload";
   var PRESET_WORK = "work_videos";                      /* unsigned, folder portfolio-work */
   var MAX_CLOUD = 100 * 1048576;                        /* Cloudinary takes videos up to 100 MB */

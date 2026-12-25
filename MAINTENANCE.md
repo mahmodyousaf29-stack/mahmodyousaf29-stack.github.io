@@ -223,6 +223,28 @@ Every commit to `main` triggers a Pages build. It usually takes **50-90 s**.
   `analytics.goatcounter` field.
 - `noindex`, and its links point at the real home, work section and WhatsApp.
 
+## Privacy page
+
+- `privacy.html`, linked from the footer of the home, about and 404 pages
+  (`navPrivacy` in `site.js` for the first two, plain `.i-ar`/`.i-en` spans on
+  404).
+- A plain static page like `404.html`: it does not load `site.js`. Its own small
+  script sets `data-lang` on `<html>` (before paint, from `portfolio_lang`),
+  drives the language button and the counter loader, so nothing on it depends on
+  `content.json`.
+- Every sentence has to stay true to what the site actually does: the counter
+  (GoatCounter, cookieless, aggregate only, servers in Finland and Germany), the
+  brief form (no server, the message is built in the browser and handed to
+  WhatsApp), uploads (straight to Cloudinary, folder `client-uploads`, only the
+  link goes into the message), the language choice kept in `localStorage`, no
+  cookies or ad pixels, and the three services that see an IP: GitHub Pages,
+  Cloudinary, GoatCounter. Re-read the page whenever one of those changes.
+- Section titles use the reading face at 17.5-21px, not Foda Kufi: at that size
+  the display face's letters collide. The page `h1` keeps the display face like
+  the rest of the site.
+- Checked at 390px in both languages: no horizontal overflow, text column 350px,
+  and only one language's spans visible at a time.
+
 ## Share image
 
 - Home and about pages use `assets/og-social.jpg` (1200×630, Arabic-first, his

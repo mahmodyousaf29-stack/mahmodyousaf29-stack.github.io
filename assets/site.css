@@ -714,3 +714,20 @@ html[dir="rtl"] .faq-row p{font-size:13.5px;line-height:2}
   #contact #cform{padding-inline-end:58px}
   #contact #cform .mats{padding-inline-end:0}
 }
+
+/* ---------- privacy ---------- */
+.priv{max-width:720px}
+.priv .lead{color:#dfe4ea;font-size:15.5px}
+.priv h2{margin:26px 0 8px;font-size:clamp(17.5px,3.9vw,21px);font-weight:900;letter-spacing:-.2px;
+  color:#f1f4f8;padding-top:18px;border-top:1px solid var(--line);max-width:640px}
+.priv h2:first-of-type{padding-top:0;border-top:0;margin-top:24px}
+.priv p{max-width:640px}
+.priv .pnote{margin-top:22px;padding:14px 16px;border-radius:14px;
+  background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  color:var(--mut);font-size:13px;line-height:1.9}
+.priv .pnote a{color:var(--gold-l);text-decoration:none}
+/* the display face is for the big page headings only: at section size its
+   letters collide, so the section titles stay in the reading face */
+html[dir="rtl"] .priv h2{font-size:clamp(17.5px,4vw,21px);line-height:1.6;word-spacing:.06em;
+  letter-spacing:0;font-weight:900}
+html[dir="rtl"] .priv .lead{font-size:16px}

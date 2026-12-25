@@ -18,7 +18,7 @@
   }
   var T = {
     ar: {
-      navWork: "الشغل", navAbout: "عني", navContact: "تواصل", navWa: "كلّمني واتساب",
+      navWork: "الشغل", navAbout: "عني", navContact: "تواصل", navWa: "كلّمني واتساب", navPrivacy: "الخصوصية",
       plate: "ريلز · إعلانات · موشن", soon: "قريباً", back: "→ رجوع لكل الأقسام",
       pieces: function (n) {
         if (n === 1) return "شغل واحد";
@@ -68,7 +68,7 @@
       bfLengthPh: "مثلاً 0:30", bfBudgetPh: ""
     },
     en: {
-      navWork: "Work", navAbout: "About", navContact: "Contact", navWa: "WhatsApp me",
+      navWork: "Work", navAbout: "About", navContact: "Contact", navWa: "WhatsApp me", navPrivacy: "Privacy",
       plate: "Reels · Ads · Motion", soon: "Soon", back: "← Back to all sections",
       pieces: function (n) { return n + (n === 1 ? " piece" : " pieces"); }, empty: "No work in this section yet.",
       home: "Home", close: "Close",
