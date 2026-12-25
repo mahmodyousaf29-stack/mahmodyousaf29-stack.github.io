@@ -23,7 +23,9 @@ repository and served by GitHub Pages.
 | `assets/site.css` | styles, gold/chrome palette |
 | `assets/site.js` | renders `content.json` into the page, language switch, hero before/after, brief form |
 | `assets/dash.js` | dashboard: fields, uploads, save + deploy |
-| `assets/logo*`, `assets/og-cover.jpg` | brand mark and the link-preview image |
+| `assets/logo*`, `assets/og-cover.jpg` | brand mark and the older link-preview image (still the fallback) |
+| `assets/og-social.jpg` | the share card for the home and about pages (LinkedIn / Facebook / WhatsApp) |
+| `404.html` | the page GitHub serves for a link that does not exist |
 | `assets/poster-*.jpg` | posters grabbed from uploaded videos |
 
 ## content.json drives the site
@@ -175,6 +177,59 @@ Every commit to `main` triggers a Pages build. It usually takes **50-90 s**.
   MyFonts listing is the authority. The font file itself carries no licence string.
   Re-check if the site moves to another domain.
 
+## Questions section (FAQ)
+
+- Copy lives in `content.json` under `faq`: `title`, `sub`, `items[]` with `q`/`a`
+  and `qEn`/`aEn`. Edited from the dashboard panel «الأسئلة الشائعة».
+- A row with an empty question **or** an empty answer is skipped by `renderFaq()`,
+  and the whole section hides when no row is complete. Nothing is ever invented:
+  delivery and revisions repeat `process.delivery` / `process.revisions`, and the
+  music answer repeats `brief.note`.
+- How payment works is **not** on the site yet and must not be guessed; add the row
+  when he gives the wording.
+
+## Visit counter (GoatCounter)
+
+- Address lives in `content.json` → `analytics.goatcounter`, e.g.
+  `https://NAME.goatcounter.com/count`, with the numbers page in
+  `analytics.dashboard`. Both are set from the dashboard panel «عدّاد الزيارات».
+- Nothing loads while the field is empty: `site.js` (home, about), the share-page
+  template in `dash.js`, and an inline loader in `404.html` all check the address
+  before injecting `https://gc.zgo.at/count.js`. A dead script tag must never
+  reach the public page.
+- Cookieless, so no consent banner: GoatCounter counts page views and derives
+  country, referrer, browser and screen size without storing anything about the
+  visitor. Numbers are a floor, not a census — ad blockers hide some visits.
+- The share pages are written by the dashboard, so after the address changes they
+  pick it up on the next save.
+- He has no account yet; the panel links to https://www.goatcounter.com/signup.
+
+## "Ask for a change" button
+
+- On every piece page (`/w/<id>/`, built by `sharePageHTML`) and in the player on
+  the home page, next to download/next.
+- Both open WhatsApp with a ready message that names the piece, so he knows which
+  project the note is about without asking. The wording lives in `dash.js`
+  (`revHref`) and `site.js` (`openPlayer`).
+
+## 404 page
+
+- `404.html` at the repo root; GitHub Pages serves it for any unknown path.
+- It uses `<base href="/">` so `/assets/...` still resolves when the bad URL is
+  deep, keeps the Arabic/English toggle, and loads the counter through the same
+  `analytics.goatcounter` field.
+- `noindex`, and its links point at the real home, work section and WhatsApp.
+
+## Share image
+
+- Home and about pages use `assets/og-social.jpg` (1200×630, Arabic-first, his
+  photo, the site palette). Piece pages keep their Cloudinary video frames.
+- One preview image per page is all a static site can offer: LinkedIn, Facebook
+  and WhatsApp all read the same `og:image`, so the split is by page, not by app.
+  Homepage links shared on WhatsApp will show the new card too.
+- `og-cover.jpg` stays as the fallback in `dash.js` (`ogImage`) for an item with
+  no Cloudinary video.
+
 ## Things that bit us
 
 - **Hero autoplay.** The reel must play by itself: `muted`, `loop`,
@@ -187,6 +242,10 @@ Every commit to `main` triggers a Pages build. It usually takes **50-90 s**.
   like a play button.
 - **Never** put tool names (CapCut, Google Flow, "AI") or client names
   (خطوة / Step) anywhere public.
+- **The player is a fixed overlay.** Adding a button row underneath the video
+  pushed the controls off a phone screen, so the video is capped at
+  `calc(100svh - 232px)` and the overlay carries 52px of top padding for the
+  close button. Re-measure both when the player gains another row.
 - Dates are `dd/mm/yyyy` in both languages; native date inputs read wrong to him.
 - Placeholder text ("[add your turnaround]", sample budgets) must never reach
   the public page: hide the field entirely when it is empty.

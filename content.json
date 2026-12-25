@@ -209,6 +209,36 @@
     "revisions": "التعديلات: لحد ما يعجبك",
     "revisionsEn": "Revisions: until you're happy"
   },
+  "faq": {
+    "title": "أسئلة شائعة",
+    "titleEn": "Questions",
+    "sub": "أهم حاجة قبل ما تبعت البريف.",
+    "subEn": "What to know before you send the brief.",
+    "items": [
+      {
+        "q": "التسليم بياخد قد إيه؟",
+        "a": "من يومين لأسبوع.",
+        "qEn": "How long does delivery take?",
+        "aEn": "Two days to a week."
+      },
+      {
+        "q": "التعديلات؟",
+        "a": "لحد ما يعجبك.",
+        "qEn": "What about revisions?",
+        "aEn": "Until you’re happy."
+      },
+      {
+        "q": "بتستخدم موسيقى؟",
+        "a": "لأ، أنا مبستخدمش موسيقى.",
+        "qEn": "Do you use music?",
+        "aEn": "No, I don’t use music."
+      }
+    ]
+  },
+  "analytics": {
+    "goatcounter": "",
+    "dashboard": ""
+  },
   "brief": {
     "title": "ابعت بريف المشروع",
     "titleEn": "Send the project brief",
@@ -280,6 +310,6 @@
     "Animated captions"
   ],
   "meta": {
-    "updated": "2026-12-24"
+    "updated": "2026-12-25"
   }
 }

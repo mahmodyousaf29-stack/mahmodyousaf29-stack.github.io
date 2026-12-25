@@ -13,7 +13,7 @@
   /* his own product environment in the Cloudinary console: the media library
      opens straight on it (the id comes from his console session) */
   var CLOUD_LIB = "https://console.cloudinary.com/app/c-2b0ef7a1faa7b3b6ef0914c773992b/assets/media_library/homepage";
-  var ASSET_V = 36;   /* same number as site.css?v= in the html files; bumping it regenerates every share page */
+  var ASSET_V = 37;   /* same number as site.css?v= in the html files; bumping it regenerates every share page */
   var CLOUD_VIDEO = "https://api.cloudinary.com/v1_1/" + CLOUD + "/video/upload";
   var PRESET_WORK = "work_videos";                      /* unsigned, folder portfolio-work */
   var MAX_CLOUD = 100 * 1048576;                        /* Cloudinary takes videos up to 100 MB */
@@ -295,6 +295,11 @@
     var wa = String((c && c.contact && c.contact.whatsapp) || "201157364892").replace(/[^0-9]/g, "");
     var waHref = "https://wa.me/" + wa + "?text=" + encodeURIComponent("شفت الفيديو «" + tAr + "» على البورتفوليو وحابب أتكلم عن شغل.");
     var poster = it.poster ? ' poster="' + esc(rel(it.poster)) + '"' : "";
+    var ana = String(((c || {}).analytics || {}).goatcounter || "").trim();
+    var anaTag = /^https:\/\/[A-Za-z0-9-]+\.goatcounter\.com\/count\/?$/.test(ana)
+      ? '<script async src="https://gc.zgo.at/count.js" data-goatcounter="' + esc(ana) + '"></' + 'script>'
+      : "";
+    var revHref = "https://wa.me/" + wa + "?text=" + encodeURIComponent("عايز تعديل على «" + tAr + "» — الفيديو اللي استلمته.");
     var h = [
       '<!DOCTYPE html>',
       '<html lang="ar" dir="rtl" data-lang="ar">',
@@ -323,6 +328,7 @@
       '<meta name="twitter:image" content="' + esc(img) + '">',
       '<link rel="icon" type="image/png" href="../../assets/logo-64.png">',
       '<link rel="stylesheet" href="../../assets/site.css?v=' + ASSET_V + '">',
+      anaTag,
       '</head>',
       '<body>',
       '<div class="shp-top">',
@@ -337,12 +343,15 @@
       '    <a class="btn p" href="' + esc(waHref) + '"><span class="i-ar">كلّمه على واتساب</span><span class="i-en">Message on WhatsApp</span></a>',
       '    <a class="btn s" href="../../index.html#work"><span class="i-ar">شوف كل الشغل</span><span class="i-en">See all the work</span></a>',
       '  </div>',
+      '  <div class="shp-rev">',
+      '    <a class="btn s" href="' + esc(revHref) + '"><span class="i-ar">اطلب تعديل على «' + esc(tAr) + '»</span><span class="i-en">Ask for a change on «' + esc(tEn) + '»</span></a>',
+      '  </div>',
       '</main>',
             '<script>(function(){var h=document.documentElement,b=document.getElementById("lb");function set(l){h.setAttribute("data-lang",l);h.setAttribute("lang",l==="ar"?"ar":"en");h.setAttribute("dir",l==="ar"?"rtl":"ltr");b.textContent=l==="ar"?"English":"عربي";try{localStorage.setItem("portfolio_lang",l);}catch(e){}}var s="ar";try{s=localStorage.getItem("portfolio_lang")==="en"?"en":"ar";}catch(e){}set(s);b.addEventListener("click",function(){set(h.getAttribute("data-lang")==="ar"?"en":"ar");});})();</' + 'script>',
       '</body>',
       '</html>'
     ];
-    return h.join("\n");
+    return h.filter(function (x) { return x !== ""; }).join("\n");
   }
 
   /* one commit per file on one branch: GitHub's contents API answers 409 when
@@ -799,6 +808,17 @@
       fld("process.revisions", "التعديلات", { ph: "مثلاً: جولتين تعديل", phEn: "e.g. two rounds of revisions" }) +
       '<p class="mini" style="font-size:11px;color:#8f96a1;margin:6px 0 0">لو سيبتهم فاضيين، الشرطين دول مش هيظهروا على الموقع.</p>');
 
+    var faqHTML = ((C.faq && C.faq.items) || []).map(function (it, i) {
+      return '<div class="item">' + fld("faq.items." + i + ".q", "السؤال") +
+        fld("faq.items." + i + ".a", "الجواب", { type: "area", rows: 2 }) +
+        '<button class="btn danger xs" type="button" data-act="delfaq" data-i="' + i + '">حذف السؤال</button></div>';
+    }).join("");
+    html += panel("pFaq", "الأسئلة الشائعة",
+      fld("faq.title", "عنوان القسم") + fld("faq.sub", "الوصف تحت العنوان") + faqHTML +
+      '<button class="btn ghost xs" type="button" data-act="addfaq">+ سؤال</button>' +
+      '<p class="mini" style="font-size:11px;color:#8f96a1;margin:10px 0 0;line-height:1.8">' +
+      'لو سيبت السؤال أو الجواب فاضي، السطر مش هيظهر على الموقع خالص.</p>');
+
     html += panel("pBrief", "البريف (٥ أسئلة)",
       fld("brief.title", "عنوان البريف") + fld("brief.sub", "الوصف تحت العنوان") +
       strList("brief.types", "أنواع الفيديو (اختيارات)") +
@@ -821,6 +841,21 @@
       fld("contact.whatsapp", "رقم الواتساب (بكود الدولة بدون +)", { dir: "ltr", noEn: true }) +
       fld("contact.waMessage", "الرسالة الجاهزة اللي بتفتح في واتساب", { type: "area", rows: 2 }) +
       fld("contact.formNote", "الملاحظة تحت الفورم", { type: "area", rows: 2 }));
+
+    var gcUrl = String(getPath(C, "analytics.goatcounter") || "").trim();
+    var gcDash = String(getPath(C, "analytics.dashboard") || "").trim();
+    html += panel("pStats", "عدّاد الزيارات",
+      '<p class="mini" style="font-size:11.5px;color:#8f96a1;margin:0 0 12px;line-height:1.9">' +
+      'العدّاد بيحسب كل صفحة بتتفتح على الموقع، ويعرف البلد والمصدر (فيسبوك، جوجل، لينك مباشر). ' +
+      'مفيش كوكيز ولا بيانات شخصية، فالزائر مش بيتعرّف. الأرقام أقل من الحقيقة لو الزائر عنده مانع إعلانات.</p>' +
+      fld("analytics.goatcounter", "لينك العدّاد من GoatCounter", { noEn: true, dir: "ltr", ph: "https://NAME.goatcounter.com/count" }) +
+      fld("analytics.dashboard", "لينك صفحة الأرقام", { noEn: true, dir: "ltr", ph: "https://NAME.goatcounter.com" }) +
+      (gcDash
+        ? '<a class="btn gold" href="' + esc(gcDash) + '" target="_blank" rel="noopener" style="width:100%;text-decoration:none;margin-top:4px">افتح أرقام الموقع</a>'
+        : '<p class="mini" style="font-size:11.5px;color:#8f96a1;margin:6px 0 0;line-height:1.9">' +
+          'العدّاد محتاج حساب مجاني على GoatCounter باسمك. اعمل حساب، وبعد كده الصق اللينكين فوق واحفظ — العداد بيشتغل على كل صفحات الموقع لوحده.' +
+          '<br><a class="inline" href="https://www.goatcounter.com/signup" target="_blank" rel="noopener">افتح صفحة التسجيل</a></p>') +
+      (gcUrl ? "" : ""));
 
     $("panels").innerHTML = html;
     $("panels").style.display = "block";
@@ -1005,6 +1040,8 @@
     if (act === "addpara") { C.about.paras.push(""); C.about.parasEn = C.about.parasEn || []; C.about.parasEn.push(""); markDirty(true); renderAll(); return; }
     if (act === "delpara") { C.about.paras.splice(i, 1); if (Array.isArray(C.about.parasEn)) C.about.parasEn.splice(i, 1); markDirty(true); renderAll(); return; }
     if (act === "addfact") { C.about.facts.push({ k: "", v: "", kEn: "", vEn: "" }); markDirty(true); renderAll(); return; }
+    if (act === "addfaq") { C.faq = C.faq || {}; C.faq.items = C.faq.items || []; C.faq.items.push({ q: "", a: "", qEn: "", aEn: "" }); markDirty(true); renderAll(); return; }
+    if (act === "delfaq") { if (!confirm("تمسح السؤال ده من الموقع؟")) return; C.faq.items.splice(i, 1); markDirty(true); renderAll(); return; }
     if (act === "delfact") { C.about.facts.splice(i, 1); markDirty(true); renderAll(); return; }
   });
 

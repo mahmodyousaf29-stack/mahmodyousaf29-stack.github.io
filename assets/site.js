@@ -62,6 +62,7 @@
       bfDatePh: "يوم/شهر/سنة", bfDateBad: "الموعد لازم يكون بالشكل يوم/شهر/سنة، مثلاً 30/12/2026.",
       bfDelivery: "متى تحتاج التسليم؟", bfDeliveryCustom: "أو اكتب بنفسك",
       bfSend: "ابعت البريف", bfFallback: "افتح واتساب وابعت البريف",
+      revAsk: "اطلب تعديل على الفيديو",
       bfNote: "ملحوظة: أنا مبستخدمش موسيقى.",
       bfNeedName: "اكتب اسمك الأول، واختار نوع الفيديو.", bfNeedNameOnly: "اكتب اسمك الأول.", bfNeedType: "اختار نوع الفيديو.", bfSumEmpty: "لسه مفيش اختيارات — اختار نوع الفيديو والمنصة.",
       bfLengthPh: "مثلاً 0:30", bfBudgetPh: ""
@@ -106,6 +107,7 @@
       bfDatePh: "dd/mm/yyyy", bfDateBad: "Use dd/mm/yyyy, for example 30/12/2026.",
       bfDelivery: "When do you need it?", bfDeliveryCustom: "or type your own",
       bfSend: "Send the brief", bfFallback: "Open WhatsApp and send the brief",
+      revAsk: "Ask for a change",
       bfNote: "Note: I don't use music.",
       bfNeedName: "Add your name first, and pick a video type.", bfNeedNameOnly: "Add your name first.", bfNeedType: "Pick a video type.", bfSumEmpty: "Nothing picked yet — choose a video type and a platform.",
       bfLengthPh: "e.g. 0:30", bfBudgetPh: ""
@@ -765,6 +767,14 @@
     pv.onerror = function () { if (err) err.style.display = "flex"; };
     var wt = tv(w, "title"), wc = tv(w, "client");
     if (cap) cap.textContent = wt + (wc ? " — " + wc : "");
+    var rv = $("ovRev");
+    if (rv) {
+      var num2 = String(((C || {}).contact || {}).whatsapp || "201157364892").replace(/[^0-9]/g, "");
+      rv.textContent = t("revAsk");
+      rv.href = "https://wa.me/" + num2 + "?text=" + encodeURIComponent(isEn()
+        ? "I'd like a change on «" + (wt || "this video") + "»."
+        : "عايز تعديل على «" + (wt || "الفيديو ده") + "».");
+    }
     ov.classList.add("on");
     document.body.style.overflow = "hidden";
     pv.muted = true;                       /* a muted video is allowed to autoplay */
@@ -813,6 +823,37 @@
       meta.style.display = bits.length ? "" : "none";
     }
     initRail();
+  }
+
+  /* ---------- questions (only the ones he has an answer for) ---------- */
+  function renderFaq(c) {
+    var sec = $("faq"), box = $("faqList");
+    if (!box) return;
+    var f = (c && c.faq) || {};
+    var items = Array.isArray(f.items) ? f.items.filter(function (it) {
+      return it && String(tv(it, "q") || "").trim() && String(tv(it, "a") || "").trim();
+    }) : [];
+    if (sec) sec.hidden = !items.length;
+    if (!items.length) { box.innerHTML = ""; return; }
+    setText("faqTitle", tv(f, "title"));
+    setText("faqSub", tv(f, "sub"));
+    box.innerHTML = items.map(function (it) {
+      return '<div class="faq-row"><b>' + esc(tv(it, "q")) + '</b><p>' + esc(tv(it, "a")) + "</p></div>";
+    }).join("");
+  }
+
+  /* ---------- visit counter ---------- */
+  /* nothing loads until his own counter address is in content.json, so the
+     public page never carries a dead script tag */
+  function initAnalytics(c) {
+    var url = String(((c || {}).analytics || {}).goatcounter || "").trim();
+    if (!/^https:\/\/[A-Za-z0-9-]+\.goatcounter\.com\/count\/?$/.test(url)) return;
+    if (document.querySelector("script[data-goatcounter]")) return;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://gc.zgo.at/count.js";
+    s.setAttribute("data-goatcounter", url);
+    document.head.appendChild(s);
   }
 
   function initRail() {
@@ -1364,7 +1405,7 @@
   function renderAll() {
     applyStatic();
     renderBrand(C); renderHero(C); renderWork(C); renderServices(C);
-    renderProcess(C); renderClients(C); renderAbout(C); renderContact(C); renderBrief(C);
+    renderProcess(C); renderFaq(C); renderClients(C); renderAbout(C); renderContact(C); renderBrief(C);
     initWaFloat();
     renderFoot(C);
     var y = $("yr"); if (y) y.textContent = new Date().getFullYear();
@@ -1392,5 +1433,5 @@
     .then(function (r) { if (!r.ok) throw new Error("x"); return r.json(); })
     .then(function (data) { if (data && typeof data === "object") C = data; })
     .catch(function () {})
-    .then(function () { renderAll(); initMotion(); initUpload(); initMats(); });
+    .then(function () { renderAll(); initMotion(); initUpload(); initMats(); initAnalytics(C); });
 })();
