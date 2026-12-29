@@ -182,8 +182,8 @@
       {
         "t": "تبعت الملفات",
         "tEn": "You send the files",
-        "d": "ملفات",
-        "dEn": "Files"
+        "d": "تبعت الفيديو والملاحظات اللي محتاجها.",
+        "dEn": "You send the video and the notes I need."
       },
       {
         "t": "نسخة أولى",
@@ -204,8 +204,8 @@
         "dEn": "Publish-ready files in the sizes you need."
       }
     ],
-    "delivery": "التسليم: من يومين لأسبوع",
-    "deliveryEn": "Delivery: 2 days to a week",
+    "delivery": "التسليم: من يوم ليومين",
+    "deliveryEn": "Delivery: 1 to 2 days",
     "revisions": "التعديلات: لحد ما يعجبك",
     "revisionsEn": "Revisions: until you're happy"
   },
@@ -217,9 +217,9 @@
     "items": [
       {
         "q": "التسليم بياخد قد إيه؟",
-        "a": "من يومين لأسبوع.",
+        "a": "من يوم ليومين.",
         "qEn": "How long does delivery take?",
-        "aEn": "Two days to a week."
+        "aEn": "One to two days."
       },
       {
         "q": "التعديلات؟",
@@ -310,6 +310,6 @@
     "Animated captions"
   ],
   "meta": {
-    "updated": "2026-12-25"
+    "updated": "2026-12-29"
   }
 }
