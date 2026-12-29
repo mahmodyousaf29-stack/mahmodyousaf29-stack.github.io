@@ -146,7 +146,7 @@
       "My work rests on two things: pacing that keeps people from scrolling past, and clean picture and sound with nothing that looks cheap.",
       "I take a project from the idea through to the export, and deliver it ready to publish on any platform."
     ],
-    "photo": ""
+    "photo": "assets/imy8zy9xz.png"
   },
   "contact": {
     "title": "عندك فيديو محتاج مونتاج؟",
@@ -287,13 +287,11 @@
     "deliveryLabel": "متى تحتاج التسليم؟",
     "deliveryLabelEn": "When do you need it?",
     "deliveryOptions": [
-      "يوم واحد",
       "يومين",
       "٣ أيام",
       "لحد أسبوع"
     ],
     "deliveryOptionsEn": [
-      "1 day",
       "2 days",
       "3 days",
       "Up to a week"
