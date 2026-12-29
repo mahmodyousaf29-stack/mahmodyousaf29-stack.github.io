@@ -172,8 +172,8 @@ show a per-piece card.
     - Anything not on the list is refused by Cloudinary before it is stored:
       `{"error":{"message":"Raw file format html not allowed"}}` (400), and
       `Image file format gif not allowed` / `Image file format avi not allowed`
-      the same way. Probed 29 Dec 2026: jpg, mp4, webm, srt, txt and zip land;
-      html, gif and avi are refused.
+      the same way. Probed 29 Dec 2026: jpg, pdf, mp4, webm, srt, txt and zip
+      land; html, gif and avi are refused.
     - **No size cap is possible on the preset.** Cloudinary's own upload-preset
       guide says presets don't support a per-preset file size limit, and the
       Console has no such field (checked 29 Dec 2026, including Settings →
@@ -204,6 +204,7 @@ show a per-piece card.
   over from the 29 Dec 2026 preset test: `client-uploads/kmm0mdan97molc17wixt`
   (jpg), `client-uploads/ahbv8wohgiq1mucj9yux` (mp4),
   `client-uploads/kmnw6r9o0dqzd9pefsng` (webm),
+  `client-uploads/y00jrrhincuyzv5siatg` (pdf),
   `client-uploads/uflsy3jznszrc3ubcgri.srt`,
   `client-uploads/q7eh1b8gvv4sbpomksb8.zip`,
   `client-uploads/w621u2wtd5mgltozwzl9.txt`.
