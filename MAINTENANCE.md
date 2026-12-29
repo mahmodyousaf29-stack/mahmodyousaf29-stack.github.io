@@ -50,6 +50,16 @@ Rule that has bitten before: an item without `src` must never be written to
 `content.json`, and a field the user deliberately cleared must save as empty,
 not as the old value.
 
+**A dashboard save rewrites all of `content.json` from the copy his browser
+loaded when the page opened.** So a save can silently undo a change an agent
+pushed in between (it happened on Dec 29 2026: the delivery choice added by an
+agent was wiped by a save from a tab opened before it). After any agent edit to
+`content.json` lands, re-read the file from `main` — raw.githubusercontent.com
+or the contents API — and check the change is still there; never trust the push
+alone, and never trust a local copy. If it is gone, re-apply it on top of the
+current file instead of restoring an old version, because the save also carries
+his own edits.
+
 ## Brief form
 
 `site.js` builds the brief message and sends it to WhatsApp. On a phone the

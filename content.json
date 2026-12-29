@@ -287,11 +287,13 @@
     "deliveryLabel": "متى تحتاج التسليم؟",
     "deliveryLabelEn": "When do you need it?",
     "deliveryOptions": [
+      "يوم",
       "يومين",
       "٣ أيام",
       "لحد أسبوع"
     ],
     "deliveryOptionsEn": [
+      "1 day",
       "2 days",
       "3 days",
       "Up to a week"
