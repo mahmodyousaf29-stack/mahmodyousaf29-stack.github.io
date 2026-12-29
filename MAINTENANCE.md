@@ -131,8 +131,9 @@ show a per-piece card.
 ## Dashboard and the token
 
 - URL: `/admin.html`. The dashboard is the only supported way to edit content;
-  the user works from his phone and also has his own PC (he has done the token
-  steps on the computer), so do not design phone-only flows.
+  the user works from his phone and also has his own Windows PC (he has done
+  the token steps on the computer, and he edits on that machine), so do not
+  design phone-only flows.
 - The GitHub token lives **only** in the browser: `localStorage` key
   `portfolio_pat_dev`, saved on the device after the first paste. The
   "مسح التوكن" button removes it. It is never written to the repo, to
@@ -156,10 +157,29 @@ show a per-piece card.
   may be added):
   - `work_videos` — used by the dashboard. `POST /video/upload`, folder
     `portfolio-work`, up to 100 MB.
-  - `client_videos` — used by the public brief form. Accepts `/video/upload`,
-    `/image/upload` and `/raw/upload` (probe-verified for mp4, jpg/png, pdf,
-    srt; the brand-file slot also accepts zip), tag `client-upload`, up to
-    100 MB.
+  - `client_videos` — used by the public brief form. Unsigned, so anyone who
+    reads the page can post through it; it is deliberately narrow:
+    - **Allowed formats:** `mp4,mov,webm,jpg,jpeg,png,webp,heic,pdf,zip,srt,txt`
+      (set on the preset, 29 Dec 2026). `jpeg` and `heic` are in the list
+      because phones hand over `.jpeg` and iPhone photos are `.heic`, so the
+      logo slot does not refuse a real client's photo; both were added on that
+      reasoning, and only `jpg` was probed.
+    - **Asset folder:** `client-uploads`, **tag:** `client-upload`. The form
+      also sends both in the request, so the preset is a backstop, not the only
+      source.
+    - It serves `/video/upload`, `/image/upload`, `/raw/upload` and
+      `/auto/upload` (the brand-file slot uses `auto`, so a zip lands as raw).
+    - Anything not on the list is refused by Cloudinary before it is stored:
+      `{"error":{"message":"Raw file format html not allowed"}}` (400), and
+      `Image file format gif not allowed` / `Image file format avi not allowed`
+      the same way. Probed 29 Dec 2026: jpg, mp4, webm, srt, txt and zip land;
+      html, gif and avi are refused.
+    - **No size cap is possible on the preset.** Cloudinary's own upload-preset
+      guide says presets don't support a per-preset file size limit, and the
+      Console has no such field (checked 29 Dec 2026, including Settings →
+      Upload Defaults). The only size guard is the 100 MB check in `site.js`
+      (`CLD.max`) before the upload starts, plus the Drive-link slot for bigger
+      files. Treat that as a client-side guard, not a server one.
 - Playback: `heroSrc()` rewrites a Cloudinary video URL to
   `w_720,q_auto:good,br_600k,f_auto` so a phone downloads one ~2.6 MB file
   instead of the 10 MB original. Any `/video/upload/<transform>/` URL is left
@@ -169,6 +189,24 @@ show a per-piece card.
 - The **Admin API is not available** to the agent (the vault refuses sandbox
   access to the API credentials), so test assets created while probing uploads
   cannot be deleted. Do not create test assets unless they are needed.
+- Preset settings are changed in the Console, signed in through the vault
+  login: Settings → Upload → Upload presets → the row's ⋮ → Edit. Work the
+  Console from the app's own sidebar; typing `/settings/...` into the address
+  bar sends the session back to the login page even while signed in, and the
+  first visit can sit behind a "Tailoring your experience" onboarding modal.
+- Upload presets never take a size limit (see above), so the types are the
+  only server-side restriction. Changing them is a client-visible change:
+  probe each format the form offers afterwards, from outside the browser, with
+  an unsigned `POST` to `/image/upload`, `/video/upload` and `/raw/upload`.
+- Probe uploads land in `client-uploads` with the `client-upload` tag, next to
+  real client files. The Media Library can delete them, but the folder also
+  holds the owner's files: delete by public ID, never by tag or folder. Left
+  over from the 29 Dec 2026 preset test: `client-uploads/kmm0mdan97molc17wixt`
+  (jpg), `client-uploads/ahbv8wohgiq1mucj9yux` (mp4),
+  `client-uploads/kmnw6r9o0dqzd9pefsng` (webm),
+  `client-uploads/uflsy3jznszrc3ubcgri.srt`,
+  `client-uploads/q7eh1b8gvv4sbpomksb8.zip`,
+  `client-uploads/w621u2wtd5mgltozwzl9.txt`.
 
 ## Uploading a video and its poster
 
