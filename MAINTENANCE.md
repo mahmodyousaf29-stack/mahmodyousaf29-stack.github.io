@@ -84,6 +84,19 @@ that is not a URL is still sent as typed rather than blocking the brief.
 - Google decides when, and whether, it indexes. Nothing on the page can promise
   a time. The one human step is Search Console, done once, by him.
 
+## Delivery choices in the brief
+
+- `brief.deliveryOptions` and `brief.deliveryOptionsEn` are paired **by index**, so
+  the two lists must always be the same length and order: يوم واحد / 1 day,
+  يومين / 2 days, ٣ أيام / 3 days, لحد أسبوع / Up to a week (the shortest one was
+  added Dec 29 2026 at his request).
+- The label of the chosen chip is what goes into the WhatsApp message
+  (`Delivery: …` / `التسليم: …`) and into the summary line; the free-text field
+  (`deliveryCustom`) overrides it. Nothing is preselected: `brief.delivery` starts
+  at -1.
+- The chips are a two-column grid under 560px, so four of them sit as two rows on a
+  390px phone.
+
 ## Brief by email
 
 - The brief still goes to WhatsApp exactly as before. On top of that it is
