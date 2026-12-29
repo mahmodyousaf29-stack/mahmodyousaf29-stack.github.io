@@ -273,9 +273,15 @@ Every commit to `main` triggers a Pages build. It usually takes **50-90 s**.
   a first amount, to `01032290970` before the work starts. No percentage, no total,
   no refund terms, no second instalment, no other payment method. Do not add any of
   those without his wording.
-- `renderFaq()` turns an Egyptian mobile number written in an answer into a `tel:`
-  link (`.faq-tel`), so it can be tapped to call and long-pressed to copy. It stays
-  `dir="ltr"` so the digits keep their order inside the Arabic line.
+- The number is **plain text, never a link or a tap target**, and it is meant to
+  catch the eye (his instructions, Dec 29 2026: «وما حدش يضغط عليه… هو يبقى موجود
+  رقم وخلاص» and then that it should be clear and easy to read for the client).
+  `renderFaq()` groups an Egyptian mobile number written in an answer as
+  `010 3229 0970` and wraps it in a plain `span.faq-num`; CSS renders that as a
+  gold chip on its own line, 16px and letter-spaced, `dir="ltr"` so the digits keep
+  their order inside the Arabic line, `white-space:nowrap` so the grouping never
+  breaks at a line wrap, and `pointer-events:none` so a finger landing on it does
+  nothing. No `tel:`, no WhatsApp link, no anchor, no pointer cursor.
 
 ## Visit counter (GoatCounter)
 
