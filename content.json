@@ -300,7 +300,10 @@
       "brand": "هوية البراند",
       "srt": "ملف ترجمة SRT",
       "styleClip": "كليب مرجعي"
-    }
+    },
+    "emailEndpoint": "",
+    "emailNote": "الرسالة بتوصلني على واتساب وعلى الإيميل — مفيش حساب ولا تسجيل.",
+    "emailNoteEn": "The message reaches me on WhatsApp and by email — no account, nothing to sign up for."
   },
   "stripEn": [
     "9:16 reels",

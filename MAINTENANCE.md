@@ -26,6 +26,8 @@ repository and served by GitHub Pages.
 | `assets/logo*`, `assets/og-cover.jpg` | brand mark and the older link-preview image (still the fallback) |
 | `assets/og-social.jpg` | the share card for the home and about pages (LinkedIn / Facebook / WhatsApp) |
 | `404.html` | the page GitHub serves for a link that does not exist |
+| `sitemap.xml` | the URLs Google should crawl; the dashboard rewrites it on every save |
+| `robots.txt` | allows everything except the dashboard, and points at the sitemap |
 | `assets/poster-*.jpg` | posters grabbed from uploaded videos |
 
 ## content.json drives the site
@@ -60,6 +62,48 @@ button is kept as a visible second route.
 The form has an optional "file link on Drive" slot, next to the video slot, for
 anything over the 100 MB upload cap. Empty adds no line to the message; a value
 that is not a URL is still sent as typed rather than blocking the brief.
+
+## Being found on Google
+
+- `index.html` and `about.html` each carry a canonical URL, a title and a
+  description naming him in both scripts (Mahmoud Yousaf / محمود يوسف), and one
+  JSON-LD block: `Person` + `Service` + `WebSite` on the home page, `AboutPage`
+  pointing at the same `Person` on the about page. The `Person` `@id` is
+  `https://mahmodyousaf29-stack.github.io/#person`; keep it stable so both
+  pages keep describing one person.
+- `site.js` (`renderBrand`) rewrites the home page title and description on
+  load in the visitor's language, and only when the page has `#heroTitle`, so
+  the about and privacy pages keep the title written in their own head.
+- `sitemap.xml` lists the home page, about, privacy and one URL per piece.
+  `assets/dash.js` rewrites it on every save (`buildSitemap`), so a new piece
+  is in it the moment he publishes and a deleted one drops out.
+- `robots.txt` allows everything except `/admin.html` and points at the sitemap.
+- Canonical URLs point at the current `github.io` address. If the site ever
+  moves to a domain of his, every canonical, `og:url`, `sitemap.xml` and the
+  sitemap line in `robots.txt` has to move with it.
+- Google decides when, and whether, it indexes. Nothing on the page can promise
+  a time. The one human step is Search Console, done once, by him.
+
+## Brief by email
+
+- The brief still goes to WhatsApp exactly as before. On top of that it is
+  posted to a form-to-email endpoint and lands in his inbox, so a client who
+  closes WhatsApp without pressing send is not lost.
+- The endpoint is `content.json` → `brief.emailEndpoint`, edited from the
+  dashboard panel «البريف» («لينك وصول البريف على الإيميل»). Empty means
+  nothing is sent and the site behaves exactly as it did before.
+- It has to be a public endpoint: Formspree (`https://formspree.io/f/xxxxxxxx`)
+  or FormSubmit's ajax address. No secret goes in the page; the endpoint only
+  accepts a submission.
+- `site.js` (`postBriefEmail`) posts JSON with `keepalive: true`, because the
+  phone jumps into the WhatsApp app right after and a plain fetch is dropped.
+  Fields: `_subject`, `name`, `type`, `platform`, `delivery`, `deadline`,
+  `budget`, and `brief` (the whole message text).
+- The note under the send button switches to `brief.emailNote` when the
+  endpoint is set, because the old note promised that nothing leaves the page.
+- `privacy.html` names Formspree in the brief section and in the list of
+  services that see an IP. If the route ever changes service, both sentences
+  change with it.
 
 ## Shareable link per piece (`w/<id>/`)
 

@@ -228,9 +228,17 @@
     setText("footTag", tg);
     var fav = document.querySelector('link[rel="icon"]');
     if (fav && logo) { fav.href = logo; }
-    if (nm) document.title = nm + " — " + tg;
-    var md = document.querySelector('meta[name="description"]');
-    if (md) md.setAttribute("content", nm + " — " + tg + (isEn() ? ". Reels, ads and motion graphics, ready to publish." : ". ريلز وإعلانات وموشن جرافيك، جاهز للنشر."));
+    /* the home page carries his name in both scripts, so a search for either
+       one lands here; the other pages keep the title written in their head */
+    if (nm && document.getElementById("heroTitle")) {
+      document.title = isEn()
+        ? nm + " — " + tg + " | محمود يوسف مونتير فيديو"
+        : nm + " — " + tg + " | Mahmoud Yousaf";
+      var md = document.querySelector('meta[name="description"]');
+      if (md) md.setAttribute("content", isEn()
+        ? "Mahmoud Yousaf (محمود يوسف), video editor for brands and companies: reels, social ads, motion graphics and long-form edits, ready to publish."
+        : "محمود يوسف (Mahmoud Yousaf)، مونتير فيديو للبراندات والشركات: ريلز وإعلانات وموشن جرافيك ومونتاج طويل، جاهز للنشر.");
+    }
   }
 
   function wa(text) {
@@ -678,6 +686,13 @@
     setText("ctTitle", tv(ct, "title"));
     setText("ctText", tv(ct, "text"));
     setText("formNote", tv(ct, "formNote"));
+    /* once the email route is live the note has to say the brief reaches him
+       by email too, otherwise it promises nothing leaves the page */
+    var fnEl = $("formNote");
+    if (fnEl && briefEndpoint()) {
+      var bfx = (c && c.brief) || {};
+      fnEl.textContent = tv(bfx, "emailNote") || fnEl.textContent;
+    }
     var sel = $("f-type");
     var ftypes = tvArr(ct, "formTypes");
     if (sel && ftypes.length) {
@@ -1142,6 +1157,41 @@
     matTotal();
   }
 
+  /* ---------- brief by email ----------
+     A static page cannot send mail by itself, so the brief is also posted to a
+     form-to-email endpoint he pastes in the dashboard. That endpoint is public
+     by design: it only accepts a submission and holds no secret. When it is
+     empty nothing is sent and the brief stays WhatsApp-only. */
+  function briefEndpoint() {
+    var bf = (C && C.brief) || {};
+    var ep = String(bf.emailEndpoint || "").trim();
+    return /^https:\/\/[^\s"'<>]+$/.test(ep) ? ep : "";
+  }
+  function postBriefEmail(body, meta) {
+    var ep = briefEndpoint();
+    if (!ep) return;
+    var m = meta || {};
+    var data = {
+      _subject: "بريف جديد من الموقع" + (m.name ? " — " + m.name : ""),
+      name: m.name || "",
+      type: m.type || "",
+      platform: m.platform || "",
+      delivery: m.delivery || "",
+      deadline: m.deadline || "",
+      budget: m.budget || "",
+      brief: body
+    };
+    try {
+      /* keepalive: the request has to survive the jump into the WhatsApp app */
+      fetch(ep, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(data),
+        keepalive: true
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   var form = $("cform");
   if (form) {
     form.addEventListener("submit", function (e) {
@@ -1203,6 +1253,10 @@
              (styleTxt ? "الستايل: " + styleTxt + "\n" : "") +
              matLines +
              "\n— " + name);
+        postBriefEmail(body, {
+          name: name, type: bType, platform: bPlat,
+          delivery: bDeliv, deadline: dl, budget: bd
+        });
         sendToWhatsApp(body);
       }
 

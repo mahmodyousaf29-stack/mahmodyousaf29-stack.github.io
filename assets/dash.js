@@ -373,6 +373,25 @@
     });
   }
 
+  /* the sitemap lists what is actually published: the three pages plus one
+     URL per piece, so a new piece is in it the moment he saves */
+  function buildSitemap(c) {
+    var base = "https://mahmodyousaf29-stack.github.io/";
+    var lastmod = String(((c && c.meta) || {}).updated || "").slice(0, 10) || new Date().toISOString().slice(0, 10);
+    var items = ((c && c.work && c.work.items) || []).filter(function (w) { return w && w.src && safeId(w.id); });
+    var urls = [
+      { loc: base, p: "1.0", cf: "weekly" },
+      { loc: base + "about.html", p: "0.8", cf: "monthly" },
+      { loc: base + "privacy.html", p: "0.3", cf: "yearly" }
+    ];
+    items.forEach(function (it) { urls.push({ loc: base + "w/" + safeId(it.id) + "/", p: "0.6", cf: "monthly" }); });
+    var out = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
+    urls.forEach(function (u) {
+      out += "  <url><loc>" + u.loc + "</loc><lastmod>" + lastmod + "</lastmod><changefreq>" + u.cf + "</changefreq><priority>" + u.p + "</priority></url>\n";
+    });
+    return out + "</urlset>\n";
+  }
+
   /* keeps w/<id>/index.html in step with the work list: writes what changed,
      and removes the page of a piece he deleted */
   function syncSharePages(c) {
@@ -399,7 +418,9 @@
           });
         });
       });
-      return runSeq(tasks);
+      return runSeq(tasks).then(function () {
+        return putSharePage("sitemap.xml", buildSitemap(c), "Sitemap: the published pages");
+      });
     });
   }
 
@@ -834,7 +855,11 @@
       fld("brief.labels.brand", "اسم خانة هوية البراند") +
       fld("brief.labels.srt", "اسم خانة ملف الترجمة") +
       fld("brief.labels.styleClip", "اسم خانة الكليب المرجعي") +
-      fld("brief.send", "نص زرار الإرسال"));
+      fld("brief.send", "نص زرار الإرسال") +
+      fld("brief.emailEndpoint", "لينك وصول البريف على الإيميل", { noEn: true, dir: "ltr", ph: "https://formspree.io/f/xxxxxxxx" }) +
+      '<p class="mini" style="font-size:11px;color:#8f96a1;margin:-2px 0 10px;line-height:1.9">' +
+      'البريف بيوصل على واتساب على طول. لو حطيت هنا لينك استقبال نماذج (Formspree) بيوصل نسخة على إيميلك كمان، حتى لو العميل قفل واتساب من غير ما يبعت. اللينك مش سر — بيستقبل بس. سيبه فاضي والبريف هيفضل على واتساب لوحده.' +
+      '<br><a class="inline" href="https://formspree.io/register" target="_blank" rel="noopener">افتح صفحة التسجيل</a></p>');
 
     html += panel("pContact", "التواصل",
       fld("contact.title", "العنوان") + fld("contact.text", "النص", { type: "area", rows: 2 }) +
