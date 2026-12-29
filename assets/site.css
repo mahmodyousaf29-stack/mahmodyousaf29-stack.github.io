@@ -688,6 +688,9 @@ html[dir="rtl"] .contact h2{font-size:clamp(24px,4.9vw,32px);word-spacing:.12em;
 .faq-row p{margin:7px 0 0;color:var(--mut);font-size:13.5px;line-height:1.9}
 html[dir="rtl"] .faq-row b{font-size:15px;line-height:1.7}
 html[dir="rtl"] .faq-row p{font-size:13.5px;line-height:2}
+.faq-row p a.faq-tel{color:var(--gold-l);font-weight:800;text-decoration:underline;
+  text-decoration-thickness:1px;text-underline-offset:3px;
+  direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 
 /* the "ask for a change" button in the player: full width under the two */
 .ovrev{display:flex;width:100%;margin-top:8px;padding:11px 10px;font-size:12.5px;border-radius:11px}

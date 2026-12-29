@@ -232,6 +232,12 @@
         "a": "لأ، أنا مبستخدمش موسيقى.",
         "qEn": "Do you use music?",
         "aEn": "No, I don’t use music."
+      },
+      {
+        "q": "الدفع إزاي؟",
+        "a": "بتبعت عربون، أول مبلغ، على 01032290970 قبل ما الشغل يبدأ.",
+        "qEn": "How do I pay?",
+        "aEn": "You send a deposit, a first amount, to 01032290970 before the work starts."
       }
     ]
   },

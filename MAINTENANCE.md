@@ -229,8 +229,13 @@ Every commit to `main` triggers a Pages build. It usually takes **50-90 s**.
   and the whole section hides when no row is complete. Nothing is ever invented:
   delivery and revisions repeat `process.delivery` / `process.revisions`, and the
   music answer repeats `brief.note`.
-- How payment works is **not** on the site yet and must not be guessed; add the row
-  when he gives the wording.
+- The payment row (Dec 29 2026) says only what he said: the client sends a deposit,
+  a first amount, to `01032290970` before the work starts. No percentage, no total,
+  no refund terms, no second instalment, no other payment method. Do not add any of
+  those without his wording.
+- `renderFaq()` turns an Egyptian mobile number written in an answer into a `tel:`
+  link (`.faq-tel`), so it can be tapped to call and long-pressed to copy. It stays
+  `dir="ltr"` so the digits keep their order inside the Arabic line.
 
 ## Visit counter (GoatCounter)
 

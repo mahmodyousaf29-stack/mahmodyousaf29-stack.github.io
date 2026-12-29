@@ -839,6 +839,15 @@
   }
 
   /* ---------- questions (only the ones he has an answer for) ---------- */
+  /* a phone number written in an answer becomes a tappable, long-press
+     copyable link; it keeps its digits in order inside Arabic RTL text */
+  function telLinks(escaped) {
+    return escaped.replace(/(?:\+20|0)1[0125]\d{8}/g, function (m) {
+      var d = m.replace(/\D/g, "");
+      var intl = d.charAt(0) === "0" ? "20" + d.slice(1) : d;
+      return '<a class="faq-tel" href="tel:+' + intl + '" dir="ltr">' + m + "</a>";
+    });
+  }
   function renderFaq(c) {
     var sec = $("faq"), box = $("faqList");
     if (!box) return;
@@ -851,7 +860,7 @@
     setText("faqTitle", tv(f, "title"));
     setText("faqSub", tv(f, "sub"));
     box.innerHTML = items.map(function (it) {
-      return '<div class="faq-row"><b>' + esc(tv(it, "q")) + '</b><p>' + esc(tv(it, "a")) + "</p></div>";
+      return '<div class="faq-row"><b>' + esc(tv(it, "q")) + '</b><p>' + telLinks(esc(tv(it, "a"))) + "</p></div>";
     }).join("");
   }
 
